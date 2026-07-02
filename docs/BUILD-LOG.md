@@ -247,3 +247,46 @@ emojis/imágenes ✅ (c) import CSV funcionando+probado ✅ (d) legal en el info
 - ¿Geometría v1 = bajo-panel-elevado OK? (spec §6).
 - **¿Aprobado el look enterprise visual-first (It-8)?**
 - **¿Desplegar a Streamlit Cloud (push GitHub público) para verla/que la abra el jurado?**
+
+## 2026-07-02 · It-9 — Teitu: producto profesional + convocatoria (sesión remota)
+
+- [x] **Nombre con pertenencia: "Teitu"** (pedido por Pablo, verificado en internet sin
+      colisión). El *teitu* = techo vegetal de las cabañas de Somiedo/Teverga que refugia
+      al ganado en las brañas → la placa elevada es un teitu moderno. Descartados:
+      "Braña Solar" (empresa solar LatAm existente), "PrauSol" (roza con el restaurante
+      "El Prau del Sol", Gijón). Marca en app, informe y README.
+- [x] **BUG RAÍZ del "bloqueo de visualización" (It-8) CAZADO Y ARREGLADO:** no era quirk
+      de Streamlit 1.58 — `streamlit_app.py` hacía `from app.ui.app import *` y Python
+      cachea el módulo en sys.modules → solo la 1ª ejecución del proceso pintaba; cualquier
+      rerun/sesión nueva quedaba EN BLANCO. Fix: `runpy.run_module("app.ui.app")` ejecuta
+      la UI fresca en cada rerun. Verificado headless: 2ª sesión y reruns pintan ✅.
+      **Desbloquea el deploy y el uso normal (subir CSV, mover sliders).**
+- [x] **Reestructura profesional de la UI**: parámetros agrupados en sidebar ("Tu granja" /
+      "El sistema" / "Economía" / consumo real) con `help=` en llano en todos los controles;
+      cabecera con marca + chips de fuentes; fila de 5 KPIs (añadidos inversión, ayuda € y
+      payback sin ayuda); contenido en 5 pestañas: Energía y ahorro · Suelo y ganado ·
+      Tu concejo · **Marco legal y ayudas (nuevo en la app, resolvía open-decision #1)** ·
+      Informe. Pie con fuentes y marco de la convocatoria.
+- [x] **Nuevas visuales**: flujo de caja acumulado a 25 años (con/sin ayuda, cruce por cero
+      anotado = payback; nueva función pura `economics.flujo_caja_acumulado` + 3 tests) y
+      comparativa de yield PVGIS de los 5 concejos (resalta el elegido).
+- [x] **Honestidad payback**: si supera la vida útil (25 años) la app y el informe dicen
+      "no se paga en 25 años" — nunca "inf" ni un número absurdo (44 años se mostraba).
+- [x] **Práctico**: CSV de ejemplo (24 h) descargable; error de CSV ilegible ahora avisa
+      (antes se tragaba en silencio); `use_container_width` deprecado → `width="stretch"`.
+- [x] **Informe rediseñado** con la identidad Teitu (sans, verde/azul/naranja, membrete) +
+      tabla de supuestos auditable (sobrecoste como asunción, ayuda € desglosada).
+- [x] **Tema** `.streamlit/config.toml` alineado con el dashboard (blanco + verde #107c41);
+      antes crema rural vs CSS blanco enterprise, los widgets nativos no casaban.
+- [x] **63/63 tests verde** + verificación headless Playwright (16 checks: render sin
+      traceback, 5 pestañas, marco legal con enlaces BOE, 2ª sesión, caso extremo
+      5 vacas/100 kWp/0 % ayuda/100 % sobrecoste sin "inf", móvil 390 px). Capturas
+      regeneradas en docs/screenshots/ (desktop, movil, impacto, legal, extremo, informe).
+- [x] **Benchmark apps de comunidades energéticas** (link de Pablo, quixotic.energy;
+      artículo tras Cloudflare — extraído lo esencial vía búsqueda): la vista estándar del
+      sector es el **balance mensual por miembro** (autoconsumido / vertido / comprado).
+      Añadido a Teitu: `perfil.balance_mensual()` (pura, cuadra con la simulación anual,
+      +2 tests = 65) + gráfica apilada "de dónde sale tu electricidad" que sustituye a la
+      barra simple de generación (la contiene). Lo demás del benchmark (monitorización en
+      tiempo real, reparto entre CUPS, facturación) no aplica: Teitu es prospectiva de una
+      granja, no operación de una comunidad.

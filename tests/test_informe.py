@@ -34,6 +34,26 @@ def test_informe_imprimible_tiene_estilo_print():
     assert "@media print" in html
 
 
+def test_payback_infinito_no_muestra_inf():
+    d = _datos()
+    d.payback_anios = float("inf")
+    d.payback_ayuda_anios = float("inf")
+    html = informe_html(d)
+    assert "inf" not in html.replace("informe", "").replace("Informe", "")
+    assert "no se amortiza" in html
+
+
+def test_marca_y_parametros_en_informe():
+    d = _datos()
+    d.ayuda_eur = 8840
+    d.ayuda_pct = 40
+    d.premium_pct = 60
+    html = informe_html(d)
+    assert "Teitu" in html
+    assert "8.840" in html          # ayuda en la tabla de parámetros
+    assert "+60 %" in html          # sobrecoste expuesto como asunción
+
+
 def test_bloque_impacto_solo_si_hay_datos():
     # Sin datos de impacto: no aparece el bloque.
     sin = informe_html(_datos())

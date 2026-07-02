@@ -7,7 +7,7 @@ updated: 2026-06-27
 related: [docs/2026-06-27-design-spec.md]
 ---
 
-# AGRIVOLTAICA GANADERA ASTURIANA — PROJECT
+# TEITU — AGRIVOLTAICA GANADERA ASTURIANA — PROJECT
 
 Documento de proyecto. El código vive en este repositorio (git propio).
 
@@ -31,7 +31,7 @@ ingeniería + economía, no en norma pendiente.
 | | |
 |---|---|
 | Fase | Respaldo COMPLETO — calculadora + entregables de la beca listos |
-| Hecho | Calculadora completa (núcleo solar PVGIS, modelo agrivoltaico, autoconsumo horario, economía, impacto de concejo, informe imprimible), **47 tests verde**; idea de proyecto redactada (≤3.000 palabras); guion del vídeo (2 min); bases oficiales verificadas; **vídeo animado en Remotion** (`video/`) |
+| Hecho | Calculadora **Teitu** (It-9: marca propia, sidebar+pestañas, marco legal en app, flujo de caja 25 años, comparativa de concejos, fix del bug de sesiones en blanco), **63 tests verde**; idea de proyecto redactada (≤3.000 palabras); guion del vídeo (2 min); bases oficiales verificadas; **vídeo animado en Remotion** (`video/`) |
 | Siguiente (Pablo) | Grabar clip cara-a-cámara → `video/public/pablo.mp4` + render final; confirmar si el formulario admite adjunto/enlace; gate elegibilidad (residencia + matrícula + cuenta Caja Rural); rellenar formulario |
 | Dinero/despliegue | N/A (proyecto de estudiante, multi-sesión, loop autopautado) |
 

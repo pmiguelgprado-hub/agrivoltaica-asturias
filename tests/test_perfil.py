@@ -6,6 +6,7 @@ from app.core.perfil import (
     generacion_horaria_dia,
     simular_autoconsumo,
     matriz_generacion_horaria,
+    balance_mensual,
     PESOS_CARGA_LACTEA,
     HORAS_LUZ_MES,
     DIAS_MES,
@@ -63,3 +64,19 @@ def test_kwp_no_positivo_falla():
 def test_constantes_coherentes():
     assert len(HORAS_LUZ_MES) == 12
     assert sum(DIAS_MES) == 365
+
+
+def test_balance_mensual_cuadra_con_la_simulacion_anual():
+    """La suma de los 12 meses reproduce los totales del cruce horario anual."""
+    autoc, exced, red = balance_mensual(17, 20_640)
+    assert len(autoc) == len(exced) == len(red) == 12
+    r = simular_autoconsumo(17, 20_640)
+    assert sum(autoc) == pytest.approx(r.autoconsumida_kwh, rel=1e-6)
+    assert sum(exced) == pytest.approx(r.excedente_kwh, rel=1e-6)
+    # lo comprado a la red = consumo - autoconsumida
+    assert sum(red) == pytest.approx(20_640 - r.autoconsumida_kwh, rel=1e-6)
+
+
+def test_balance_mensual_sin_negativos():
+    for serie in balance_mensual(40, 10_000):
+        assert all(v >= -1e-9 for v in serie)

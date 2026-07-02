@@ -7,6 +7,7 @@ from app.core.economics import (
     capex,
     lcoe,
     evaluar_economia,
+    flujo_caja_acumulado,
     PREMIUM_AGRIVOLTAICO,
 )
 
@@ -55,3 +56,22 @@ def test_consumo_override_se_usa():
     # consumo real importado (CSV) manda sobre la estimación por vacas
     r = evaluar_economia(15, 18_000, 40, consumo_anual_override=30_000)
     assert r.consumo_anual_kwh == pytest.approx(30_000)
+
+
+def test_flujo_caja_empieza_en_menos_capex():
+    fc = flujo_caja_acumulado(24_000, 2_000, anios=25)
+    assert len(fc) == 26
+    assert fc[0] == pytest.approx(-24_000)
+
+
+def test_flujo_caja_cruza_cero_en_el_payback():
+    # capex 24.000 / ahorro 2.000 -> payback simple 12 años exactos
+    fc = flujo_caja_acumulado(24_000, 2_000, anios=25)
+    assert fc[11] < 0
+    assert fc[12] == pytest.approx(0.0)
+    assert fc[13] > 0
+
+
+def test_flujo_caja_creciente_si_hay_ahorro():
+    fc = flujo_caja_acumulado(10_000, 1_500, anios=10)
+    assert all(b > a for a, b in zip(fc, fc[1:]))

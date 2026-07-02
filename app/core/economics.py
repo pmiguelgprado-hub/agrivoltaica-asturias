@@ -48,6 +48,19 @@ class ResultadoEconomico:
     ayuda_eur: float
 
 
+def flujo_caja_acumulado(capex_eur: float, ahorro_anual_eur: float,
+                         anios: int = VIDA_UTIL_ANIOS) -> list[float]:
+    """Flujo de caja acumulado año a año [año 0 .. año n], en euros corrientes.
+
+    Año 0 = -capex (la inversión); cada año siguiente suma el ahorro anual neto
+    (que ya descuenta el O&M en evaluar_economia). El año en que la curva cruza
+    cero es el payback simple: es la gráfica que hace visible la amortización.
+    """
+    if anios < 0:
+        raise ValueError("anios debe ser >= 0")
+    return [ahorro_anual_eur * a - capex_eur for a in range(anios + 1)]
+
+
 def consumo_granja(n_vacas: float, kwh_vaca: float = KWH_POR_VACA_ANIO) -> float:
     if n_vacas < 0:
         raise ValueError("n_vacas debe ser >= 0")

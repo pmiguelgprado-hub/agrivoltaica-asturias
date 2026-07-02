@@ -83,6 +83,36 @@ def matriz_generacion_horaria(kwp: float, ubic: Ubicacion | None = None) -> list
             for m in range(12)]
 
 
+def balance_mensual(kwp: float, consumo_anual_kwh: float,
+                    ubic: Ubicacion | None = None,
+                    pesos_carga: list[float] | None = None
+                    ) -> tuple[list[float], list[float], list[float]]:
+    """Balance eléctrico mes a mes: (autoconsumida, excedente vertido, comprada a red).
+
+    Mismo cruce horario que simular_autoconsumo, desglosado por mes. Es la vista
+    'de dónde sale tu electricidad' habitual en las apps de comunidades energéticas.
+
+    >>> a, e, r = balance_mensual(17, 20640)
+    >>> len(a) == len(e) == len(r) == 12
+    True
+    """
+    if kwp <= 0:
+        raise ValueError("kwp debe ser > 0")
+    ubic = ubic or ubicacion_asturias_central()
+    prod = produccion_fv(kwp, ubic)
+    carga_dia = perfil_carga_diaria(consumo_anual_kwh, pesos_carga)
+    consumo_dia = sum(carga_dia)
+    autoc, exced, red = [], [], []
+    for m in range(12):
+        gen_dia = generacion_horaria_dia(prod.energia_mensual_kwh[m], DIAS_MES[m],
+                                         HORAS_LUZ_MES[m])
+        a_dia = sum(min(g, c) for g, c in zip(gen_dia, carga_dia))
+        autoc.append(a_dia * DIAS_MES[m])
+        exced.append(prod.energia_mensual_kwh[m] - a_dia * DIAS_MES[m])
+        red.append(max(0.0, (consumo_dia - a_dia) * DIAS_MES[m]))
+    return autoc, exced, red
+
+
 @dataclass
 class ResultadoAutoconsumo:
     fraccion_autoconsumo: float     # autoconsumida / generada
