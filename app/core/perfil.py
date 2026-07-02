@@ -90,15 +90,51 @@ class ResultadoAutoconsumo:
     excedente_kwh: float
     generacion_anual_kwh: float
     cobertura_demanda: float        # autoconsumida / consumo
+    aporte_bateria_kwh: float = 0.0     # parte del autoconsumo que pasó por batería
+    perdidas_bateria_kwh: float = 0.0   # pérdidas del ciclo (round-trip)
+
+
+# Eficiencia round-trip de una batería de litio doméstica/agraria (~90 %).
+EFICIENCIA_BATERIA = 0.90
+
+
+def _dia_con_bateria(gen_dia: list[float], carga_dia: list[float], cap_kwh: float,
+                     eficiencia: float) -> tuple[float, float, float]:
+    """Un día tipo con batería: (autoconsumo directo, energía cargada, descargada).
+
+    Ciclo diario simple: el exceso solar carga (con la pérdida aplicada al entrar);
+    el déficit descarga 1:1. Dos pasadas para que el estado de carga inicial sea el
+    de régimen (el del final del día anterior idéntico).
+    """
+    soc = 0.0
+    directa = cargada = descargada = 0.0
+    for _ in range(2):
+        directa = cargada = descargada = 0.0
+        for g, c in zip(gen_dia, carga_dia):
+            d = min(g, c)
+            directa += d
+            exceso, deficit = g - d, c - d
+            if exceso > 0 and soc < cap_kwh:
+                toma = min(exceso, (cap_kwh - soc) / eficiencia)
+                soc += toma * eficiencia
+                cargada += toma
+            elif deficit > 0 and soc > 0:
+                entrega = min(deficit, soc)
+                soc -= entrega
+                descargada += entrega
+    return directa, cargada, descargada
 
 
 def simular_autoconsumo(kwp: float, consumo_anual_kwh: float,
                         ubic: Ubicacion | None = None,
-                        pesos_carga: list[float] | None = None) -> ResultadoAutoconsumo:
-    """Cruza generación y carga hora a hora sobre 12 días tipo. Autoconsumo sin batería.
+                        pesos_carga: list[float] | None = None,
+                        bateria_kwh: float = 0.0,
+                        eficiencia_bateria: float = EFICIENCIA_BATERIA) -> ResultadoAutoconsumo:
+    """Cruza generación y carga hora a hora sobre 12 días tipo, con batería opcional.
 
     `pesos_carga` opcional: curva de 24 h de la granja (p.ej. de su factura/CSV). Si no se
-    pasa, usa el perfil láctea por defecto.
+    pasa, usa el perfil láctea por defecto. `bateria_kwh` = capacidad útil; 0 = sin batería.
+    Con batería: autoconsumida = directa + descargada; el excedente pierde lo cargado.
 
     >>> r = simular_autoconsumo(17, 20640)
     >>> 0.0 < r.fraccion_autoconsumo < 1.0
@@ -106,27 +142,41 @@ def simular_autoconsumo(kwp: float, consumo_anual_kwh: float,
     """
     if kwp <= 0:
         raise ValueError("kwp debe ser > 0")
+    if bateria_kwh < 0:
+        raise ValueError("bateria_kwh debe ser >= 0")
     ubic = ubic or ubicacion_asturias_central()
     prod = produccion_fv(kwp, ubic)
     carga_dia = perfil_carga_diaria(consumo_anual_kwh, pesos_carga)
 
     autoc = 0.0
     gen_total = 0.0
+    descargada_total = 0.0
+    perdidas_total = 0.0
     for m in range(12):
         gen_dia = generacion_horaria_dia(prod.energia_mensual_kwh[m], DIAS_MES[m],
                                          HORAS_LUZ_MES[m])
-        autoc_dia = sum(min(g, c) for g, c in zip(gen_dia, carga_dia))
-        autoc += autoc_dia * DIAS_MES[m]
+        if bateria_kwh > 0:
+            directa, cargada, descargada = _dia_con_bateria(
+                gen_dia, carga_dia, bateria_kwh, eficiencia_bateria)
+            autoc += (directa + descargada) * DIAS_MES[m]
+            descargada_total += descargada * DIAS_MES[m]
+            perdidas_total += (cargada - descargada) * DIAS_MES[m]
+        else:
+            autoc += sum(min(g, c) for g, c in zip(gen_dia, carga_dia)) * DIAS_MES[m]
         gen_total += sum(gen_dia) * DIAS_MES[m]
 
     sc = autoc / gen_total if gen_total > 0 else 0.0
     autoc_kwh = prod.energia_anual_kwh * sc
-    exced = prod.energia_anual_kwh - autoc_kwh
+    exced = prod.energia_anual_kwh - autoc_kwh - perdidas_total * (
+        prod.energia_anual_kwh / gen_total if gen_total > 0 else 0.0)
     cobertura = autoc_kwh / consumo_anual_kwh if consumo_anual_kwh > 0 else 0.0
+    escala = prod.energia_anual_kwh / gen_total if gen_total > 0 else 0.0
     return ResultadoAutoconsumo(
         fraccion_autoconsumo=sc,
         autoconsumida_kwh=autoc_kwh,
-        excedente_kwh=exced,
+        excedente_kwh=max(0.0, exced),
         generacion_anual_kwh=prod.energia_anual_kwh,
         cobertura_demanda=cobertura,
+        aporte_bateria_kwh=descargada_total * escala,
+        perdidas_bateria_kwh=perdidas_total * escala,
     )

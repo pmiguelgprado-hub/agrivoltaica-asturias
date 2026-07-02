@@ -247,3 +247,56 @@ emojis/imágenes ✅ (c) import CSV funcionando+probado ✅ (d) legal en el info
 - ¿Geometría v1 = bajo-panel-elevado OK? (spec §6).
 - **¿Aprobado el look enterprise visual-first (It-8)?**
 - **¿Desplegar a Streamlit Cloud (push GitHub público) para verla/que la abra el jurado?**
+
+## It-9 (2026-07-02) — Economía a vida completa + rediseño dataviz
+
+Objetivo: dejar la app "lista para presentar con el mayor nivel" frente a las bases reales
+de la beca (Anexo 2: viabilidad + recursos/financiación eran los puntos flojos del software).
+
+### Núcleo de cálculo
+- [x] **Flujo de caja a 25 años** (`economics.flujo_caja`): degradación de módulos 0,4 %/año
+      + escalada del precio eléctrico (2 %/año, ajustable) → **VAN, TIR (bisección pura),
+      payback descontado con interpolación**. `evaluar_economia` devuelve los flujos con y
+      sin ayuda (la ayuda sigue siendo upside, no cimiento — y ahora se VE en el gráfico).
+- [x] **Tope legal de compensación (RD 244/2019)** (`compensacion_excedente`): lo compensado
+      nunca supera el valor de la energía comprada a la red. Hallazgo importante: sin este
+      tope, con ayuda del 40 % el VAN crecía monótonamente con la potencia (vender excedente
+      a 6 c€ salía "gratis") y el dimensionado recomendaba siempre el máximo. Con la norma
+      real, el óptimo es interior y honesto.
+- [x] **LCOE con degradación** (definición completa costes-descontados/energía-descontada;
+      con degradación 0 se reduce exactamente al CRF clásico — testeado).
+- [x] **Sensibilidad tornado** (`sensibilidad.tornado_van`): 5 supuestos a su extremo
+      pesimista/optimista con rangos citados (pérgola 1,3–2,0; luz 0,14–0,25 €/kWh; CAPEX
+      800–1.400; producción ±10 %; excedente 0,03–0,10) → efecto en VAN, ordenado.
+- [x] **Dimensionado recomendado** (`sensibilidad.dimensionado_recomendado`): barrido de
+      potencias con la simulación horaria; devuelve el kWp de VAN máximo + curva completa.
+- [x] **Batería opcional** (`perfil.simular_autoconsumo(bateria_kwh=…)`): ciclo diario con
+      round-trip 90 %, dos pasadas para régimen estacionario; contabilidad separada de
+      aporte y pérdidas.
+- [x] **Informe**: bloque nuevo "La inversión a 25 años" (VAN/TIR/retorno descontado, nota
+      del tope RD 244/2019, batería si la hay, VAN sin ayuda con lectura en llano).
+- [x] Tests 58 → **83** (flujo de caja, TIR casos conocidos, tope legal, no-inflado del VAN
+      al sobredimensionar, batería con conservación de energía, tornado, dimensionado).
+
+### UI (método dataviz aplicado)
+- [x] Paleta categórica **validada** con `validate_palette.js` sobre blanco: azul #2a78d6 /
+      verde #1baf7a / naranja #eb6834 — CVD ΔE adyacente 25,0 (objetivo ≥12). El verde queda
+      a 2,8:1 de contraste → regla de alivio: etiquetas visibles + **vista de tabla en cada
+      gráfico** (expander). Rojo #e34948 SOLO como polo divergente del tornado.
+- [x] Donuts → **meters** (ratio único contra límite: cobertura y autoconsumo), pista del
+      mismo ramp en paso claro.
+- [x] Parámetros → **sidebar** (granja / instalación / economía + supuestos avanzados:
+      precios, CAPEX base, tasa, inflación). Contenido → **pestañas**: Energía · Economía ·
+      Suelo y ganado · Impacto en el concejo · Informe. KPI row de 5 (ahorro, cobertura,
+      VAN, TIR, payback) siempre visible.
+- [x] Gráficos nuevos: **flujo acumulado con/sin ayuda** (énfasis azul + contexto gris,
+      marcador del año de recuperación), **tornado divergente**, **curva de dimensionado**
+      con óptimo y "tu elección" marcados. Heatmap a ramp secuencial de un tono con gaps de
+      superficie 2px; rejilla hairline recesiva; líneas 2px; barras con esquina 4px.
+- [x] Verificación end-to-end con Playwright (5 pestañas × capturas): sin tracebacks;
+      corregidos en el proceso un `showgrid` duplicado, colisión leyenda/título del tornado,
+      título del gauge truncado y `use_container_width` deprecado.
+- [x] Capturas del repo refrescadas (`desktop/economia/sensibilidad/suelo/impacto.png`).
+
+Nota local: sigue el quirk de It-8 (server local solo aguanta la primera sesión; para
+capturar hay que arrancar server fresco). En Streamlit Cloud no aplica.

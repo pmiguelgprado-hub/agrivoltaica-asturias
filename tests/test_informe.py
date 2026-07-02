@@ -34,6 +34,26 @@ def test_informe_imprimible_tiene_estilo_print():
     assert "@media print" in html
 
 
+def test_bloque_inversion_solo_si_hay_van():
+    # Sin VAN calculado: el bloque no aparece (informe antiguo sigue válido).
+    sin = informe_html(_datos())
+    assert "La inversión a 25 años" not in sin
+    # Con VAN/TIR: aparece con cifras y el aviso del tope RD 244/2019.
+    d = _datos()
+    d.van_eur = 18_450
+    d.tir_pct = 9.3
+    d.payback_descontado_anios = 8.1
+    d.van_sin_ayuda_eur = 4_200
+    d.bateria_kwh = 10
+    con = informe_html(d)
+    assert "La inversión a 25 años" in con
+    assert "18.450 €" in con
+    assert "9,3 %" in con
+    assert "RD 244/2019" in con
+    assert "batería de 10 kWh" in con
+    assert "positivo" in con   # VAN sin ayuda > 0 -> la ayuda no sostiene el proyecto
+
+
 def test_bloque_impacto_solo_si_hay_datos():
     # Sin datos de impacto: no aparece el bloque.
     sin = informe_html(_datos())

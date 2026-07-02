@@ -42,6 +42,12 @@ class DatosInforme:
     impacto_co2_t: float = 0.0
     impacto_ahorro_eur: float = 0.0
     impacto_concejo: str = ""
+    # inversión a 25 años (opcional; None = no calculado)
+    van_eur: float | None = None
+    tir_pct: float | None = None
+    payback_descontado_anios: float | None = None
+    van_sin_ayuda_eur: float | None = None
+    bateria_kwh: float = 0.0
 
 
 def _es(n: float, dec: int = 0) -> str:
@@ -60,6 +66,32 @@ def _bloque_impacto(d: DatosInforme) -> str:
  evitarían unas <b>{_es(d.impacto_co2_t)} t de CO₂</b> anuales y dejarían cerca de
  <b>{_es(d.impacto_ahorro_eur)} €</b> al año en la economía del concejo. Es un escenario de
  adopción, no una promesa.</p>"""
+
+
+def _bloque_inversion(d: DatosInforme) -> str:
+    """Bloque opcional de la inversión a 25 años (VAN, TIR, retorno descontado)."""
+    if d.van_eur is None:
+        return ""
+    tir_txt = f"{_es(d.tir_pct, 1)} %" if d.tir_pct is not None else "—"
+    pbd_txt = (f"{_es(d.payback_descontado_anios, 1)} años"
+               if d.payback_descontado_anios is not None else "más de 25 años")
+    extra_sin_ayuda = ""
+    if d.van_sin_ayuda_eur is not None:
+        signo = "positivo" if d.van_sin_ayuda_eur > 0 else "negativo"
+        extra_sin_ayuda = (f" Sin ninguna ayuda el VAN sería de {_es(d.van_sin_ayuda_eur)} € "
+                           f"({signo}): la ayuda mejora el proyecto, no lo sostiene.")
+    bateria = ""
+    if d.bateria_kwh > 0:
+        bateria = (f"<p>El escenario incluye una batería de {_es(d.bateria_kwh)} kWh que "
+                   "guarda excedente del mediodía para el ordeño de la tarde.</p>")
+    return f"""<h2>La inversión a 25 años</h2>
+<div class="kpi">Valor neto (VAN)<b>{_es(d.van_eur)} €</b></div>
+<div class="kpi">Rentabilidad (TIR)<b>{tir_txt}</b></div>
+<div class="kpi">Retorno descontado<b>{pbd_txt}</b></div>
+<p class="src">Flujo de caja a 25 años con degradación de módulos del 0,4 % anual, subida
+ del precio eléctrico y compensación de excedentes con el tope del RD 244/2019 (nunca por
+ encima del valor de la energía comprada a la red).{extra_sin_ayuda}</p>
+{bateria}"""
 
 
 def _bloque_legal() -> str:
@@ -124,6 +156,7 @@ def informe_html(d: DatosInforme) -> str:
  (estrés {d.thi_nivel}, no severo). El beneficio principal de la placa elevada aquí es
  el <b>refugio</b> de lluvia y viento, no la sombra contra el calor.</p>
 
+{_bloque_inversion(d)}
 {_bloque_impacto(d)}
 {_bloque_legal()}
 <p class="src">Fuentes: recurso solar de PVGIS v5.2 · consumo 516 kWh/vaca·año (estudio

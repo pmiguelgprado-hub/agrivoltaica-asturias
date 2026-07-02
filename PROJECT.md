@@ -30,8 +30,8 @@ ingeniería + economía, no en norma pendiente.
 
 | | |
 |---|---|
-| Fase | Respaldo COMPLETO — calculadora + entregables de la beca listos |
-| Hecho | Calculadora completa (núcleo solar PVGIS, modelo agrivoltaico, autoconsumo horario, economía, impacto de concejo, informe imprimible), **47 tests verde**; idea de proyecto redactada (≤3.000 palabras); guion del vídeo (2 min); bases oficiales verificadas; **vídeo animado en Remotion** (`video/`) |
+| Fase | Respaldo COMPLETO — calculadora nivel presentación + entregables de la beca listos |
+| Hecho | Calculadora completa (núcleo solar PVGIS, modelo agrivoltaico, autoconsumo horario **con batería opcional**, economía a **25 años: VAN/TIR/payback descontado + tope RD 244/2019**, **tornado de sensibilidad**, **dimensionado óptimo**, impacto de concejo, informe con bloque de inversión), **83 tests verde**; UI rediseñada (método dataviz: paleta validada CVD, meters, pestañas, tablas accesibles); idea de proyecto redactada (≤3.000 palabras); guion del vídeo (2 min); bases oficiales verificadas; **vídeo animado en Remotion** (`video/`) |
 | Siguiente (Pablo) | Grabar clip cara-a-cámara → `video/public/pablo.mp4` + render final; confirmar si el formulario admite adjunto/enlace; gate elegibilidad (residencia + matrícula + cuenta Caja Rural); rellenar formulario |
 | Dinero/despliegue | N/A (proyecto de estudiante, multi-sesión, loop autopautado) |
 
