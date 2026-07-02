@@ -37,11 +37,14 @@ Rural de Asturias** (reto de despoblación rural · modernización del sector pr
 
 ## Diseño de la interfaz
 
-Dashboard con paleta categórica **validada para daltonismo** (ΔE adyacente 25,0; script
-`validate_palette.js` del método dataviz), medidores en lugar de donuts, gráficos con marcas
-finas y rejilla recesiva, escalas secuenciales de un solo tono, divergente rojo/azul solo
-para polaridad (tornado) y **vista de tabla accesible en cada gráfico** (los tooltips nunca
-son la única vía). Español llano y texto grande: pensada para leerse en la mesa de la cocina.
+Dashboard **visual-first** (estilo balance de REE): banda hero personalizada con el nombre
+de tu granja y un **dibujo de la finca que cambia con tus parámetros** (placas, luz al
+pasto, vacas, batería), **Sankey de flujos de energía**, comparativa de tu concejo con
+énfasis, presets de tamaño y botón de "usar el óptimo". Paleta categórica **validada para
+daltonismo** (ΔE adyacente 25,0; script `validate_palette.js` del método dataviz),
+medidores en lugar de donuts, marcas finas y rejilla recesiva, secuencial de un solo tono,
+divergente rojo/azul solo para polaridad (tornado) y **vista de tabla accesible en cada
+gráfico**. Español llano y texto grande: pensada para leerse en la mesa de la cocina.
 
 ## Honestidad por diseño
 
@@ -55,7 +58,7 @@ y etiqueta como escenario (no promesa) las cifras de adopción. Cada número lle
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/streamlit run streamlit_app.py     # app en http://localhost:8501
-.venv/bin/python -m pytest -q                 # 83 pruebas
+.venv/bin/python -m pytest -q                 # 86 pruebas
 ```
 
 ## Estructura
@@ -65,8 +68,8 @@ app/core/    backbone puro y testeable (solar, agrivoltaic, perfil, economics, s
              confort, impacto, informe, legal, importador)
 app/ui/      vista Streamlit (accesible: español llano, texto grande, imprimible)
 docs/        spec de diseño, bases de la convocatoria, idea de proyecto, build-log, capturas
-tests/       83 pruebas guard (rango físico, coherencia PVGIS, honestidad del trade-off,
-             VAN/TIR, tope RD 244/2019, batería, tornado, dimensionado)
+tests/       86 pruebas guard (rango físico, coherencia PVGIS, honestidad del trade-off,
+             VAN/TIR, tope RD 244/2019, batería, tornado, dimensionado, smoke de UI)
 ```
 
 ## Fuentes

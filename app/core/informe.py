@@ -48,6 +48,7 @@ class DatosInforme:
     payback_descontado_anios: float | None = None
     van_sin_ayuda_eur: float | None = None
     bateria_kwh: float = 0.0
+    nombre_granja: str = ""       # personalización del encabezado (opcional)
 
 
 def _es(n: float, dec: int = 0) -> str:
@@ -127,10 +128,10 @@ def informe_html(d: DatosInforme) -> str:
  .src {{ font-size: 11pt; color:#666 }}
 </style></head><body>
 <h1>Sol y pasto en la misma finca</h1>
-<p class="src">Estudio de agrivoltaica ganadera · {d.ubicacion} · {hoy}</p>
+<p class="src">Estudio de agrivoltaica ganadera{(" · " + d.nombre_granja) if d.nombre_granja else ""} · {d.ubicacion} · {hoy}</p>
 
 <h2>La granja</h2>
-<p>{d.vacas} vacas · sistema fotovoltaico de <b>{_es(d.kwp)} kWp</b> elevado sobre el prado.</p>
+<p>{(d.nombre_granja + ": ") if d.nombre_granja else ""}{d.vacas} vacas · sistema fotovoltaico de <b>{_es(d.kwp)} kWp</b> elevado sobre el prado.</p>
 
 <h2>Lo que produce y ahorra</h2>
 <div class="kpi">Energía al año<b>{_es(d.energia_anual_kwh)} kWh</b></div>

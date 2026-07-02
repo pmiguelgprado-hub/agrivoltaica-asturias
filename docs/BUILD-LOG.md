@@ -300,3 +300,35 @@ de la beca (Anexo 2: viabilidad + recursos/financiación eran los puntos flojos 
 
 Nota local: sigue el quirk de It-8 (server local solo aguanta la primera sesión; para
 capturar hay que arrancar server fresco). En Streamlit Cloud no aplica.
+
+## It-10 (2026-07-02) — Visual-first estilo REE/Power BI + BUG RAÍZ del rerun resuelto
+
+Pedido de Pablo: menos datos escritos, más personalización y visualización (referencia:
+dashboards de REE / Power BI).
+
+### Visual y personalización
+- [x] **Banda hero personalizada**: "Tu granja de 40 vacas · Tineo" (o el nombre que
+      escribas), cifra grande de ahorro año 1 y **dibujo SVG paramétrico de la finca**
+      (nº de placas ~ kWp, hueco de luz ~ GCR, vacas ~ censo, batería si la hay).
+- [x] **Sankey de flujos de energía** (estilo balance REE): Placas → Granja / Red,
+      Red → Granja, y Batería con sus pérdidas cuando existe.
+- [x] **"Tu concejo, comparado"**: barras de yield con énfasis (el tuyo en color, el
+      resto en gris de contexto, etiqueta directa solo en el tuyo).
+- [x] **Presets de granja** (pills pequeña/mediana/grande), **nombre de la granja** que
+      viaja hasta el informe, y **botón "Usar el óptimo"** que aplica el kWp de VAN máximo
+      a toda la app (session_state).
+- [x] **Dieta de prosa**: los párrafos largos pasan a captions de una línea; el detalle
+      queda en tooltips, expanders de tabla y el informe.
+
+### BUG RAÍZ RESUELTO (el "quirk" de It-8/It-9)
+`streamlit_app.py` hacía `from app.ui.app import *`. Python cachea el módulo en
+`sys.modules`, así que en el **primer rerun** (cualquier clic/botón/upload) el cuerpo del
+módulo —los widgets— **no se re-ejecutaba** y la app quedaba en blanco. No era el server
+local ni el websocket. Arreglo: `runpy.run_module("app.ui.app")`, que re-ejecuta la UI en
+cada rerun como Streamlit espera. Verificado con clic real en navegador (Playwright): la
+app se re-renderiza en vivo. Esto también arregla la subida de CSV interactiva en local.
+
+### Tests
+- [x] 83 → **86**: smoke de UI con `streamlit.testing.v1.AppTest` (la app corre sin
+      excepción; el botón de óptimo aplica el kWp recomendado; el preset cambia las vacas).
+      Fue precisamente este harness el que destapó el bug del import cacheado.
