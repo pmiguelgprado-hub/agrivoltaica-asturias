@@ -70,10 +70,12 @@ _CSS = f"""
   .kpi.teal {{ border-top-color:{TEAL}; }} .kpi.sol {{ border-top-color:{SOL}; }}
   .kpi-l {{ font-size:.74rem; font-weight:600; color:{GRIS}; text-transform:uppercase;
            letter-spacing:.045em; }}
-  .kpi-v {{ font-size:1.85rem; font-weight:700; color:{PIZARRA}; line-height:1.1; margin-top:.15rem;
-           letter-spacing:-.01em; }}
+  /* el valor nunca parte el número: nowrap + tamaño fluido según ancho de ventana */
+  .kpi-v {{ font-size:clamp(1.25rem, 1.1vw + .85rem, 1.85rem); font-weight:700;
+           color:{PIZARRA}; line-height:1.1; margin-top:.15rem; letter-spacing:-.01em;
+           white-space:nowrap; font-variant-numeric:tabular-nums; }}
   .kpi-u {{ font-size:.8rem; color:{GRIS}; }}
-  .kpi.hero .kpi-v {{ font-size:2.25rem; }}
+  .kpi.hero .kpi-v {{ font-size:clamp(1.35rem, 1.5vw + .85rem, 2.25rem); }}
   /* veredicto accesible */
   .verdict {{ background:{MUSGO}; border:1px solid #cfe6da;
              border-radius:.7rem; padding:1.15rem 1.3rem; font-size:1.05rem; line-height:1.6;

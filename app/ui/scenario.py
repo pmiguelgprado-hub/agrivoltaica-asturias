@@ -19,6 +19,7 @@ from app.core.perfil import (simular_autoconsumo, matriz_generacion_horaria,
                             generacion_horaria_dia, perfil_carga_diaria,
                             DIAS_MES, HORAS_LUZ_MES)
 from app.core.confort import thi, clasifica_thi, ASTURIAS_VERANO_T, ASTURIAS_VERANO_RH
+from app.core.geocodificador import buscar_lugar, GeocodeError, Lugar
 from app.core.impacto import impacto_agregado, GRANJAS_LECHE_CONCEJO
 from app.core.importador import parse_consumo
 from app.ui.theme import es
@@ -55,6 +56,12 @@ def _pvgis_cached(lat: float, lon: float) -> Ubicacion:
     return ubicacion_pvgis(lat, lon)
 
 
+@st.cache_data(show_spinner="Buscando el lugar…")
+def _lugar_cached(texto: str) -> Lugar:
+    # una llamada por texto buscado (cacheada) → muy por debajo del 1 req/s de Nominatim
+    return buscar_lugar(texto)
+
+
 def _resolver_ubicacion(eleccion: str, lat: float, lon: float) -> tuple[Ubicacion, str, str]:
     """Devuelve (ubicacion, etiqueta, aviso). Preset = horneado; otra = PVGIS con fallback."""
     if eleccion != OTRA:
@@ -83,11 +90,27 @@ def render_sidebar() -> ScenarioInputs:
         eleccion = st.selectbox("Ubicación", opciones,
                                 index=opciones.index("Teverga"))
         lat, lon = COORDS_CONCEJOS.get(eleccion, (43.16, -6.09))
+        lugar_encontrado = None
         if eleccion == OTRA:
-            c1, c2 = st.columns(2)
-            lat = c1.number_input("Latitud", -60.0, 75.0, 43.16, step=0.01, format="%.3f")
-            lon = c2.number_input("Longitud", -180.0, 180.0, -6.09, step=0.01, format="%.3f")
+            busqueda = st.text_input(
+                "Busca tu pueblo o lugar", placeholder="p. ej. Vegadeo, Asturias",
+                help="Escribe el pueblo o concejo y pulsa Intro. Si no aparece, "
+                     "mete las coordenadas a mano.")
+            if busqueda.strip():
+                try:
+                    lugar_encontrado = _lugar_cached(busqueda.strip())
+                    lat, lon = lugar_encontrado.lat, lugar_encontrado.lon
+                    st.caption(f"{lugar_encontrado.nombre} · © OpenStreetMap")
+                except GeocodeError:
+                    st.warning("No se encontró ese lugar. Prueba con \"pueblo, provincia\" "
+                               "o mete las coordenadas.")
+            if lugar_encontrado is None:
+                c1, c2 = st.columns(2)
+                lat = c1.number_input("Latitud", -60.0, 75.0, 43.16, step=0.01, format="%.3f")
+                lon = c2.number_input("Longitud", -180.0, 180.0, -6.09, step=0.01, format="%.3f")
         ubic, loc_label, aviso = _resolver_ubicacion(eleccion, lat, lon)
+        if lugar_encontrado is not None and not aviso:
+            loc_label = lugar_encontrado.nombre
         yield_kwp = produccion_fv(1.0, ubic).yield_kwh_kwp
 
         vacas = st.slider("Vacas", 5, 200, 40, step=5,

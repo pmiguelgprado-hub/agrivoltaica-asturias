@@ -331,3 +331,25 @@ DESIGN.md creados en raíz como contexto de diseño durable.
 ### Pendiente It-10
 - Push a GitHub + deploy Streamlit Cloud (decisión de Pablo; el repo ya es público).
 - Nombre "Prau Solar" = propuesta; cambiar en `theme.BRAND` si no convence.
+
+## 2026-07-04 · It-11 — buscador de lugar por nombre (loop 2 h, iteración 1)
+
+El mayor hueco para el usuario común: nadie sabe sus coordenadas. Ahora en "Otra
+ubicación" escribe "Vegadeo, Asturias", pulsa Intro y la app geocodifica y consulta PVGIS.
+
+- **Nuevo `app/core/geocodificador.py`**: Nominatim/OSM con el patrón de `ubicacion_pvgis`
+  (fetch separado de `parse_nominatim` puro, `GeocodeError` tipado, fixture real
+  `tests/fixtures/nominatim_vegadeo.json`). **Política Nominatim verificada en fuente**
+  (operations.osmfoundation.org): máx 1 req/s, User-Agent propio, atribución, prohibido
+  autocomplete → cumplimos (búsqueda al Intro, cacheada por texto, UA identificable,
+  "© OpenStreetMap" junto al resultado). 5 tests nuevos (**70 verde**).
+- **UI**: buscador en el sidebar con degradación a lat/lon manual si falla o no hay
+  resultado; la etiqueta de ubicación pasa a ser el nombre encontrado (recortado a 3
+  piezas del display_name).
+- **Fix responsive KPI**: en ventana estrecha el valor partía el número ("1.80/5 €") →
+  `white-space:nowrap` + `clamp()` fluido + `tabular-nums` en `.kpi-v`.
+- **Verificado e2e headless**: server fresco → Otra ubicación → "Vegadeo, Asturias" →
+  caption con © OSM → PVGIS vivo recalcula KPIs (payback 10,1 años, coherente con menos
+  recurso en la costa occidental); live-check también Cangas de Onís (43,314/-5,066).
+  KPIs enteros a 1150 y 1440 px.
+- Loop de mejora activo: cron de sesión cada 2 h (job 93b66e1d).
