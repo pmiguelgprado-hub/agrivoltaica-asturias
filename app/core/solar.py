@@ -17,7 +17,9 @@ ubicación exacta (tarea It-2). Marcados con PROVISIONAL para no anclar números
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+from urllib import error, request
 
 MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun",
          "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
@@ -84,6 +86,15 @@ class Ubicacion:
     poa_mensual: list[float]      # kWh/m2/mes en plano
     tamb_mensual: list[float]     # C, media mensual
     provisional: bool = True
+    # Metadatos opcionales (rellenados por PVGIS) para la ventana de recurso.
+    fuente: str = ""
+    lat: float | None = None
+    lon: float | None = None
+    slope: float | None = None        # inclinación [°]
+    azimuth: float | None = None      # orientación [°] (0 = sur)
+    elevacion: float | None = None    # altitud [m]
+    perdidas_pct: float | None = None # pérdidas totales PVGIS [%]
+    tamb_estimada: bool = False       # True si Tamb es un default regional, no de la ubicación
 
     def __post_init__(self) -> None:
         if len(self.poa_mensual) != 12 or len(self.tamb_mensual) != 12:
@@ -114,6 +125,78 @@ def concejos() -> list[str]:
 def ubicacion_asturias_central() -> Ubicacion:
     """Compat: Tineo por defecto."""
     return ubicacion("Tineo")
+
+
+# --- Recurso para CUALQUIER ubicación vía PVGIS en vivo ---
+# La app sirve cualquier coordenada (no solo los concejos horneados). PVGIS PVcalc
+# (JRC, v5.2, gratis, sin clave) devuelve la irradiación mensual en plano H(i)_m para
+# inclinación óptima, que es justo la entrada del modelo físico de produccion_fv.
+PVGIS_API = "https://re.jrc.ec.europa.eu/api/v5_2/PVcalc"
+
+
+class PvgisError(RuntimeError):
+    """Fallo al obtener el recurso solar de PVGIS (red, timeout o respuesta inválida)."""
+
+
+def parse_pvgis(data: dict) -> dict:
+    """Extrae POA mensual y metadatos de la respuesta JSON de PVGIS PVcalc.
+
+    Separado del fetch para poder testear el parseo sin red (fixture).
+    """
+    out = data["outputs"]
+    meses = sorted(out["monthly"]["fixed"], key=lambda d: d["month"])
+    poa_mensual = [float(m["H(i)_m"]) for m in meses]
+    if len(poa_mensual) != 12:
+        raise PvgisError(f"PVGIS devolvió {len(poa_mensual)} meses, esperaba 12")
+    tot = out["totals"]["fixed"]
+    fixed = data["inputs"]["mounting_system"]["fixed"]
+    loc = data["inputs"]["location"]
+    return {
+        "poa_mensual": poa_mensual,
+        "poa_anual": float(tot["H(i)_y"]),
+        "yield_ref": float(tot["E_y"]),          # kWh/kWp·año (referencia PVGIS)
+        "perdidas_pct": abs(float(tot.get("l_total", 0.0))),
+        "slope": float(fixed["slope"]["value"]),
+        "azimuth": float(fixed["azimuth"]["value"]),
+        "lat": float(loc["latitude"]),
+        "lon": float(loc["longitude"]),
+        "elevacion": float(loc.get("elevation")) if loc.get("elevation") is not None else None,
+    }
+
+
+def ubicacion_pvgis(lat: float, lon: float, *, loss: float = 14.0,
+                    tamb_mensual: list[float] | None = None,
+                    timeout: float = 20.0) -> Ubicacion:
+    """Recurso solar real de PVGIS para unas coordenadas cualesquiera.
+
+    Inclinación óptima, azimut sur. `loss` = pérdidas de sistema PVGIS (solo afectan al
+    yield de referencia, NO al POA que usa nuestro modelo). Si no se pasa `tamb_mensual`,
+    se usa una climatología del norte de España (efecto de 2º orden en el derating térmico;
+    se marca `tamb_estimada=True`). Lanza `PvgisError` ante cualquier fallo de red/datos;
+    la UI degrada a entrada manual o a un concejo horneado.
+    """
+    params = (f"?lat={lat}&lon={lon}&peakpower=1&loss={loss}"
+              f"&optimalinclination=1&outputformat=json")
+    try:
+        with request.urlopen(PVGIS_API + params, timeout=timeout) as resp:
+            if resp.status != 200:
+                raise PvgisError(f"PVGIS HTTP {resp.status}")
+            data = json.loads(resp.read().decode("utf-8"))
+    except (error.URLError, TimeoutError, ValueError, OSError) as exc:
+        raise PvgisError(f"no se pudo obtener PVGIS para ({lat}, {lon}): {exc}") from exc
+
+    p = parse_pvgis(data)
+    tamb = list(tamb_mensual) if tamb_mensual is not None else list(TAMB_ASTURIAS)
+    return Ubicacion(
+        nombre=f"{p['lat']:.3f}, {p['lon']:.3f} (PVGIS v5.2)",
+        poa_mensual=p["poa_mensual"],
+        tamb_mensual=tamb,
+        provisional=False,
+        fuente="PVGIS v5.2 (PVcalc, JRC)",
+        lat=p["lat"], lon=p["lon"], slope=p["slope"], azimuth=p["azimuth"],
+        elevacion=p["elevacion"], perdidas_pct=p["perdidas_pct"],
+        tamb_estimada=tamb_mensual is None,
+    )
 
 
 @dataclass

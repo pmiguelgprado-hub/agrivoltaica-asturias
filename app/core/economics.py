@@ -28,6 +28,9 @@ PRECIO_COMPRA = 0.18            # €/kWh
 PRECIO_EXCEDENTE = 0.06         # €/kWh
 VIDA_UTIL_ANIOS = 25
 TASA_DESCUENTO = 0.04
+DEGRADACION_ANUAL = 0.005       # 0,5 %/año, degradación lineal típica de módulo c-Si
+REEMPLAZO_INVERSOR_FRAC = 0.10  # coste de cambiar el inversor ≈ 10 % del CAPEX bruto
+ANIO_REEMPLAZO_INVERSOR = 12    # vida típica del inversor
 
 
 @dataclass
@@ -86,6 +89,71 @@ def lcoe(capex_eur: float, opex_anual_eur: float, energia_anual_kwh: float,
         raise ValueError("energia_anual_kwh debe ser > 0")
     crf = factor_recuperacion_capital(r, n)
     return (capex_eur * crf + opex_anual_eur) / energia_anual_kwh
+
+
+@dataclass
+class FlujoCaja:
+    acumulado_eur: list[float]      # flujo de caja acumulado, año 0..n (len n+1)
+    payback_anio: float | None      # año (interpolado) en que cruza 0; None si no recupera
+
+
+def flujo_caja_25a(capex_eur: float, ayuda_eur: float, ahorro_anual_eur: float,
+                   opex_anual_eur: float, n: int = VIDA_UTIL_ANIOS,
+                   degradacion: float = DEGRADACION_ANUAL,
+                   inv_frac: float = REEMPLAZO_INVERSOR_FRAC,
+                   inv_anio: int = ANIO_REEMPLAZO_INVERSOR) -> FlujoCaja:
+    """Flujo de caja acumulado a `n` años (€), nominal.
+
+    Año 0 = −inversión neta (CAPEX − ayuda). Cada año: ahorro de la energía DEGRADADO
+    (la generación cae ~0,5 %/año) menos O&M; en `inv_anio` se resta el reemplazo del
+    inversor. `ahorro_anual_eur` ya viene neto de O&M, así que el bruto de energía =
+    ahorro + opex. Modelo nominal (sin descuento ni escalada de precio): conservador y
+    fácil de leer para el jurado; la sensibilidad financiera vive en el payback/LCOE.
+    """
+    bruto_energia = ahorro_anual_eur + opex_anual_eur
+    acum = [-(capex_eur - ayuda_eur)]
+    for t in range(1, n + 1):
+        flujo = bruto_energia * (1.0 - degradacion) ** (t - 1) - opex_anual_eur
+        if t == inv_anio:
+            flujo -= capex_eur * inv_frac
+        acum.append(acum[-1] + flujo)
+
+    payback = None
+    for t in range(1, len(acum)):
+        if acum[t] >= 0 and acum[t - 1] < 0:
+            tramo = acum[t] - acum[t - 1]
+            payback = (t - 1) + (-acum[t - 1] / tramo if tramo else 0.0)
+            break
+    return FlujoCaja(acumulado_eur=acum, payback_anio=payback)
+
+
+def sensibilidad_payback(kwp: float, energia_anual_kwh: float, n_vacas: float,
+                         precio_compra: float = PRECIO_COMPRA,
+                         precio_excedente: float = PRECIO_EXCEDENTE,
+                         fraccion_autoconsumo_override: float | None = None,
+                         consumo_anual_override: float | None = None,
+                         ayudas_pct: tuple[int, ...] = (0, 20, 40, 65),
+                         premiums_pct: tuple[int, ...] = tuple(range(30, 101, 10)),
+                         ) -> tuple[list[int], dict[int, list[float]]]:
+    """Payback (con ayuda) sobre una rejilla ayuda × sobrecoste de estructura.
+
+    El sobrecoste de la pérgola es la asunción que más mueve el retorno; esta rejilla
+    alimenta la gráfica de sensibilidad de la ventana Economía. Devuelve
+    (premiums_pct, {ayuda_pct: [payback por premium]}).
+    """
+    curvas: dict[int, list[float]] = {}
+    for a in ayudas_pct:
+        fila = []
+        for p in premiums_pct:
+            ec = evaluar_economia(
+                kwp, energia_anual_kwh, n_vacas, precio_compra=precio_compra,
+                precio_excedente=precio_excedente, premium=1 + p / 100,
+                ayuda_frac=a / 100,
+                fraccion_autoconsumo_override=fraccion_autoconsumo_override,
+                consumo_anual_override=consumo_anual_override)
+            fila.append(ec.payback_con_ayuda_anios)
+        curvas[a] = fila
+    return list(premiums_pct), curvas
 
 
 def evaluar_economia(kwp: float, energia_anual_kwh: float, n_vacas: float,

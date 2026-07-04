@@ -80,3 +80,54 @@ def test_doce_meses():
     u = ubicacion_asturias_central()
     assert len(u.poa_mensual) == 12
     assert len(u.tamb_mensual) == 12
+
+
+# --- PVGIS para cualquier ubicación (parseo sin red, sobre fixture real) ---
+import json
+from pathlib import Path
+
+from app.core.solar import (
+    parse_pvgis,
+    Ubicacion,
+    PvgisError,
+    POA_CONCEJOS,
+    TAMB_ASTURIAS,
+)
+
+_FIXT = Path(__file__).parent / "fixtures" / "pvgis_teverga.json"
+
+
+def test_parse_pvgis_estructura():
+    p = parse_pvgis(json.loads(_FIXT.read_text()))
+    assert len(p["poa_mensual"]) == 12
+    assert all(x > 0 for x in p["poa_mensual"])
+    assert 20 < p["slope"] < 50
+    assert 900 < p["yield_ref"] < 1400
+    assert 0 <= p["perdidas_pct"] < 40
+
+
+def test_pvgis_reproduce_concejo_horneado():
+    """PVGIS en vivo (fixture Teverga) reproduce el POA y el yield horneados (±3 %).
+
+    Es la garantía de que generalizar a cualquier ubicación no rompe los números: la
+    misma coordenada por API da lo mismo que el dato horneado verificado en It-2.
+    """
+    p = parse_pvgis(json.loads(_FIXT.read_text()))
+    u = Ubicacion(nombre="Teverga (PVGIS)", poa_mensual=p["poa_mensual"],
+                  tamb_mensual=list(TAMB_ASTURIAS), provisional=False)
+    r = produccion_fv(1.0, u)
+    ref = PVGIS_YIELD_REF_CONCEJOS["Teverga"]
+    assert abs(r.yield_kwh_kwp - ref) / ref < 0.03, (r.yield_kwh_kwp, ref)
+    for vivo, horneado in zip(p["poa_mensual"], POA_CONCEJOS["Teverga"]):
+        assert abs(vivo - horneado) < 6, (vivo, horneado)
+
+
+def test_parse_pvgis_meses_incompletos_falla():
+    data = {
+        "outputs": {"monthly": {"fixed": [{"month": 1, "H(i)_m": 50.0}]},
+                    "totals": {"fixed": {"H(i)_y": 1.0, "E_y": 1.0, "l_total": 0.0}}},
+        "inputs": {"mounting_system": {"fixed": {"slope": {"value": 34}, "azimuth": {"value": 0}}},
+                   "location": {"latitude": 43.0, "longitude": -6.0}},
+    }
+    with pytest.raises(PvgisError):
+        parse_pvgis(data)

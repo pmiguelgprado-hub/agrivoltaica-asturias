@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup v2 · Agrivoltaica ganadera — app multi-ventana</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde:#15734a;   /* brand primario, verde natural asturiano */
+    --verde2:#2e9e6b;  /* energía / positivo */
+    --musgo:#eaf3ee;   /* tinte verde claro */
+    --teal:#2b7a78;    /* secundario frío */
+    --sol:#d98a26;     /* acento solar, MUY puntual */
+    --pizarra:#1c2a30; --gris:#5c6b71; --linea:#e3e9e7;
+    --rail:#f3f7f5; --bg:#ffffff; --chip:#eaf1ed;
+    --r:12px; --sh:0 1px 3px rgba(28,42,48,.06);
+    --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:36px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0; font-family:'IBM Plex Sans',sans-serif; color:var(--pizarra); background:var(--bg); -webkit-font-smoothing:antialiased}
+  .app{display:grid; grid-template-columns:264px 1fr; min-height:100vh}
+
+  /* ---------- left rail ---------- */
+  .rail{background:var(--rail); border-right:1px solid var(--linea); padding:var(--s5) var(--s4); display:flex; flex-direction:column; gap:var(--s5)}
+  .brand{display:flex; gap:10px; align-items:flex-start}
+  .brand .mk{width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,var(--verde),var(--verde2)); flex:none; position:relative}
+  .brand .mk:after{content:""; position:absolute; inset:8px; border:2px solid #fff; border-radius:3px; opacity:.85}
+  .brand b{font-weight:700; font-size:1rem; line-height:1.15}
+  .brand small{display:block; font-weight:500; color:var(--gris); font-size:.73rem; margin-top:3px}
+  .nav{display:flex; flex-direction:column; gap:2px}
+  .nav button{all:unset; cursor:pointer; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:9px; font-size:.92rem; color:var(--gris); font-weight:500}
+  .nav button .dot{width:7px; height:7px; border-radius:50%; background:#cfdcd5}
+  .nav button:hover{background:#e7efea; color:var(--pizarra)}
+  .nav button.active{background:#fff; color:var(--verde); font-weight:600; box-shadow:var(--sh); border:1px solid var(--linea)}
+  .nav button.active .dot{background:var(--verde2)}
+  .scn{border-top:1px solid var(--linea); padding-top:var(--s4)}
+  .scn h4{margin:0 0 var(--s3); font-size:.7rem; text-transform:uppercase; letter-spacing:.07em; color:var(--gris)}
+  .ctl{margin-bottom:var(--s3)}
+  .ctl label{display:block; font-size:.73rem; color:var(--gris); margin-bottom:4px}
+  .ctl .val{display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--linea); border-radius:8px; padding:7px 10px; font-size:.85rem; font-weight:600}
+  .ctl .val.loc{flex-direction:column; align-items:flex-start; gap:2px}
+  .ctl .val.loc em{font-style:normal; font-weight:500; font-size:.72rem; color:var(--gris)}
+  .ctl .bar{height:5px; background:#dfe7e3; border-radius:3px; margin-top:7px; position:relative}
+  .ctl .bar i{position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--verde2)}
+  .ctl .two{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+
+  /* ---------- main ---------- */
+  .main{padding:var(--s5) var(--s6); max-width:1140px}
+  .top{display:flex; align-items:flex-end; justify-content:space-between; gap:var(--s4); border-bottom:1px solid var(--linea); padding-bottom:var(--s4); margin-bottom:var(--s5)}
+  .top h1{margin:0; font-size:1.5rem; font-weight:700; letter-spacing:-.015em}
+  .top p{margin:5px 0 0; color:var(--gris); font-size:.92rem}
+  .chips{display:flex; gap:var(--s2); flex-wrap:wrap}
+  .chip{background:var(--chip); border-radius:20px; padding:5px 13px; font-size:.79rem; font-weight:600; color:var(--verde)}
+
+  .panel{display:none} .panel.active{display:block}
+  .sec{font-size:.96rem; font-weight:600; margin:var(--s6) 0 var(--s3); padding-left:11px; border-left:3px solid var(--verde); color:var(--pizarra)}
+  .sec:first-child{margin-top:0}
+  .sec.teal{border-color:var(--teal)} .sec.sol{border-color:var(--sol)}
+  .sub{color:var(--gris); font-size:.85rem; margin:-6px 0 var(--s4) 14px}
+
+  .grid{display:grid; gap:var(--s4)}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+  @media(max-width:880px){.g4,.g5,.g3,.g2{grid-template-columns:1fr 1fr}}
+
+  .card{background:#fff; border:1px solid var(--linea); border-radius:var(--r); padding:var(--s5); box-shadow:var(--sh)}
+  .kpi{padding:var(--s4); border-top:3px solid var(--verde)}
+  .kpi.teal{border-top-color:var(--teal)} .kpi.sol{border-top-color:var(--sol)} .kpi.g2c{border-top-color:var(--verde2)}
+  .kpi .l{font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--gris)}
+  .kpi .v{font-size:1.8rem; font-weight:700; line-height:1.1; margin-top:5px; letter-spacing:-.01em}
+  .kpi .u{font-size:.78rem; color:var(--gris)}
+  .hero .v{font-size:2.3rem} .hero .l{font-size:.8rem}
+  .accli{font-size:1.04rem; line-height:1.55}
+
+  .protag .ph{font-weight:600; font-size:.98rem; margin:0 0 var(--s4)}
+  .verdict{background:var(--musgo); border:1px solid #cfe6da; border-left:3px solid var(--verde); border-radius:var(--r); padding:var(--s5); font-size:1.06rem; line-height:1.6}
+  .note{font-size:.77rem; color:var(--gris); margin-top:var(--s2)}
+  .src{font-size:.73rem; color:var(--gris); margin-top:var(--s2)}
+  .src b{color:var(--verde)}
+  .bars{display:flex; align-items:flex-end; gap:6px; height:190px; padding-top:10px}
+  .bars .b{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px}
+  .bars .b i{width:100%; background:var(--verde2); border-radius:4px 4px 0 0; display:block}
+  .bars .b span{font-size:.62rem; color:var(--gris)}
+  .donut{width:124px; height:124px; border-radius:50%; display:grid; place-items:center; margin:auto}
+  .donut .in{width:80px; height:80px; background:#fff; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:1.25rem}
+  .heat{display:grid; grid-template-columns:auto repeat(24,1fr); gap:2px; font-size:.58rem}
+  .heat .hc{aspect-ratio:1; border-radius:2px}
+  .heat .lab{color:var(--gris); display:flex; align-items:center; justify-content:flex-end; padding-right:4px}
+  .landbar{height:36px; border-radius:8px; overflow:hidden; display:flex; font-size:.78rem; color:#fff; font-weight:600}
+  .landbar .l1{background:var(--verde2); display:flex; align-items:center; padding-left:12px}
+  .landbar .l2{background:#9bb0a6; display:flex; align-items:center; padding-left:12px}
+  table.tbl{width:100%; border-collapse:collapse; font-size:.85rem}
+  table.tbl th,table.tbl td{text-align:left; padding:9px 6px; border-bottom:1px solid var(--linea); font-weight:500}
+  table.tbl td.n{text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+  .legend{display:flex; gap:var(--s4); font-size:.77rem; color:var(--gris); margin-top:var(--s3)}
+  .legend i{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px}
+  .banner{background:#fbf4e9; border:1px solid #ecd6ad; border-radius:var(--r); padding:11px 15px; font-size:.81rem; color:#8a5f1c; margin-bottom:var(--s4)}
+  .pill{display:inline-block; background:var(--musgo); color:var(--verde); border-radius:7px; padding:8px 14px; font-weight:600; font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ============ RAIL ============ -->
+  <aside class="rail">
+    <div class="brand"><span class="mk"></span><div><b>Agrivoltaica ganadera</b><small>Asturias rural · cualquier ubicación</small></div></div>
+    <nav class="nav">
+      <button data-p="resumen" class="active"><span class="dot"></span>Resumen</button>
+      <button data-p="recurso"><span class="dot"></span>Recurso y mercado</button>
+      <button data-p="economia"><span class="dot"></span>Economía</button>
+      <button data-p="dobleuso"><span class="dot"></span>Doble uso</button>
+      <button data-p="informe"><span class="dot"></span>Informe</button>
+    </nav>
+    <div class="scn">
+      <h4>Tus datos</h4>
+      <div class="ctl"><label>Ubicación</label><div class="val loc">Teverga, Asturias<em>lat 43,16 · lon −6,09 · buscar ▾</em></div></div>
+      <div class="ctl"><label>Vacas</label><div class="val">40</div><div class="bar"><i style="width:20%"></i></div></div>
+      <div class="ctl"><label>Potencia FV</label><div class="val">18 kWp</div><div class="bar"><i style="width:18%"></i></div></div>
+      <div class="ctl"><label>Luz al pasto</label><div class="val">65 %</div><div class="bar"><i style="width:65%"></i></div></div>
+      <div class="ctl two">
+        <div><label>Precio compra</label><div class="val">0,18 €</div></div>
+        <div><label>Excedente</label><div class="val">0,06 €</div></div>
+      </div>
+      <div class="ctl two">
+        <div><label>Ayuda</label><div class="val">40 %</div></div>
+        <div><label>Pérgola +</label><div class="val">60 %</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="top" id="top">
+      <div><h1 id="wt">Resumen</h1><p id="ws">Qué consigue tu granja con placas sobre el pasto.</p></div>
+      <div class="chips"><span class="chip">Teverga</span><span class="chip">40 vacas</span><span class="chip">18 kWp</span></div>
+    </div>
+
+    <!-- ---------- RESUMEN ---------- -->
+    <section class="panel active" id="resumen">
+      <div class="grid g5">
+        <div class="card kpi hero"><div class="l">Ahorro al año</div><div class="v">1.878 €</div><div class="u">en la factura de la luz</div></div>
+        <div class="card kpi teal hero"><div class="l">Cubre tu consumo</div><div class="v">43 %</div><div class="u">de la electricidad</div></div>
+        <div class="card kpi sol hero"><div class="l">Se paga en</div><div class="v">9,2 años</div><div class="u">con la ayuda del 40 %</div></div>
+        <div class="card kpi g2c hero"><div class="l">Tu kWh cuesta</div><div class="v">0,109 €</div><div class="u">la red ≈ 0,18 €</div></div>
+        <div class="card kpi hero"><div class="l">Doble uso suelo</div><div class="v">1,35×</div><div class="u">pasto + energía</div></div>
+      </div>
+
+      <div class="sec">El día de tu granja</div>
+      <div class="card protag">
+        <p class="ph">Cuándo produce el sol y cuándo gastas tú</p>
+        <svg viewBox="0 0 720 240" width="100%" height="240">
+          <line x1="40" y1="200" x2="700" y2="200" stroke="#e3e9e7"/>
+          <path d="M40,198 C200,198 240,40 360,40 C480,40 520,198 700,198" fill="rgba(217,138,38,.12)" stroke="#d98a26" stroke-width="3"/>
+          <path d="M40,150 C120,90 160,95 220,150 C300,200 420,200 500,150 C560,105 620,95 700,150" fill="none" stroke="#2b7a78" stroke-width="3"/>
+          <text x="360" y="225" fill="#5c6b71" font-size="12" text-anchor="middle">mediodía</text>
+          <text x="120" y="225" fill="#5c6b71" font-size="12" text-anchor="middle">ordeño mañana</text>
+          <text x="600" y="225" fill="#5c6b71" font-size="12" text-anchor="middle">ordeño tarde</text>
+        </svg>
+        <div class="legend"><span><i style="background:#d98a26"></i>Generación solar</span><span><i style="background:#2b7a78"></i>Consumo de la granja</span></div>
+        <p class="note accli">El sol pega al mediodía; el ordeño es al alba y al ocaso. Parte se autoconsume y el resto se vierte a la red.</p>
+      </div>
+
+      <div class="sec">En una frase</div>
+      <div class="verdict">
+        Con <b>18 kWp</b> de placas elevadas sobre el pasto, tu granja de <b>40 vacas</b> en Teverga
+        ahorra <b>1.878 € al año</b>, cubre el <b>43 %</b> de su electricidad y se recupera en
+        <b>9,2 años</b> con la ayuda — <b>sin perder pasto</b>: las vacas siguen pastando bajo las placas.
+      </div>
+
+      <div class="sec">Si el entorno se suma</div>
+      <p class="sub">Efecto agregado si varias granjas de tu zona instalan lo mismo. Tú indicas cuántas granjas y qué adopción.</p>
+      <div class="grid g3">
+        <div class="card kpi"><div class="l">Energía limpia</div><div class="v">63 MWh</div><div class="u">al año (30 granjas · 10 %)</div></div>
+        <div class="card kpi teal"><div class="l">CO₂ evitado</div><div class="v">15 t</div><div class="u">al año</div></div>
+        <div class="card kpi sol"><div class="l">Queda en la zona</div><div class="v">5.600 €</div><div class="u">al año</div></div>
+      </div>
+    </section>
+
+    <!-- ---------- RECURSO Y MERCADO ---------- -->
+    <section class="panel" id="recurso">
+      <div class="sec sol">Recurso solar de tu ubicación</div>
+      <p class="sub">Irradiación y firma horaria calculadas con PVGIS para las coordenadas que metas. Funciona en cualquier sitio.</p>
+      <div class="grid g4" style="margin-bottom:var(--s4)">
+        <div class="card kpi sol"><div class="l">Productividad</div><div class="v">1.160</div><div class="u">kWh/kWp·año</div></div>
+        <div class="card kpi sol"><div class="l">Irradiación POA</div><div class="v">1.310</div><div class="u">kWh/m²·año</div></div>
+        <div class="card kpi teal"><div class="l">PR estimado</div><div class="v">79 %</div><div class="u">rendimiento</div></div>
+        <div class="card kpi g2c"><div class="l">Horas sol equiv.</div><div class="v">1.180</div><div class="u">h/año</div></div>
+      </div>
+      <div class="card protag">
+        <p class="ph">Firma solar — energía por hora y mes (protagonista)</p>
+        <div class="heat" id="heat"></div>
+        <div class="legend"><span>Claro = menos kWh</span><span><i style="background:#d98a26"></i>Oscuro = más kWh</span></div>
+      </div>
+      <div class="grid g2" style="margin-top:var(--s4)">
+        <div class="card"><p class="ph">Energía por mes</p><div class="bars" id="barsR"></div></div>
+        <div class="card">
+          <p class="ph">Detalle del recurso (tu ubicación)</p>
+          <table class="tbl">
+            <tr><th>Coordenadas</th><td class="n">43,16 · −6,09</td></tr>
+            <tr><th>Inclinación óptima</th><td class="n">36°</td></tr>
+            <tr><th>Orientación</th><td class="n">Sur (0°)</td></tr>
+            <tr><th>Pérdidas sistema</th><td class="n">14 %</td></tr>
+            <tr><th>Base de datos</th><td class="n">PVGIS-SARAH3</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="sec teal">Precio de la electricidad</div>
+      <p class="sub">El precio lo fijas tú (lo traes de tu factura). Damos una referencia oficial como punto de partida.</p>
+      <div class="grid g3" style="margin-bottom:var(--s4)">
+        <div class="card kpi"><div class="l">Precio compra</div><div class="v">0,18 €</div><div class="u">por kWh (lo metes tú)</div></div>
+        <div class="card kpi sol"><div class="l">Excedente</div><div class="v">0,06 €</div><div class="u">por kWh vertido</div></div>
+        <div class="card kpi teal"><div class="l">Spread</div><div class="v">3×</div><div class="u">conviene autoconsumir</div></div>
+      </div>
+      <div class="card">
+        <p class="ph">Referencia PVPC mensual 2026 (orientativa)</p>
+        <svg viewBox="0 0 720 160" width="100%" height="160">
+          <line x1="40" y1="130" x2="700" y2="130" stroke="#e3e9e7"/>
+          <path d="M40,55 L95,45 L150,65 L205,90 L260,105 L315,112 L370,108 L425,95 L480,80 L535,68 L590,48 L645,40" fill="none" stroke="#2b7a78" stroke-width="3"/>
+        </svg>
+        <p class="src"><b>Referencia:</b> Red Eléctrica / ESIOS — serie PVPC 2026 (a verificar en fuente). Solo orientativa; el cálculo usa el precio que tú metes.</p>
+      </div>
+    </section>
+
+    <!-- ---------- ECONOMÍA ---------- -->
+    <section class="panel" id="economia">
+      <div class="sec">Inversión y retorno</div>
+      <div class="grid g4" style="margin-bottom:var(--s4)">
+        <div class="card kpi"><div class="l">CAPEX</div><div class="v">28.800 €</div><div class="u">pérgola +60 %</div></div>
+        <div class="card kpi sol"><div class="l">Payback simple</div><div class="v">15,3 a</div><div class="u">sin ayuda</div></div>
+        <div class="card kpi g2c"><div class="l">Con ayuda</div><div class="v">9,2 a</div><div class="u">ayuda 40 %</div></div>
+        <div class="card kpi teal"><div class="l">LCOE</div><div class="v">0,109 €</div><div class="u">coste kWh propio</div></div>
+      </div>
+      <div class="card protag">
+        <p class="ph">Flujo de caja acumulado a 25 años (NUEVO) — protagonista</p>
+        <svg viewBox="0 0 720 240" width="100%" height="240">
+          <line x1="40" y1="150" x2="700" y2="150" stroke="#9aa7b4" stroke-dasharray="4 4"/>
+          <text x="46" y="145" fill="#5c6b71" font-size="11">0 €</text>
+          <rect x="40" y="150" width="660" height="62" fill="rgba(217,138,38,.06)"/>
+          <path d="M40,210 L100,200 L160,189 L220,178 L280,168 L300,150 L340,145 L420,118 L500,90 L580,62 L660,38 L700,28" fill="none" stroke="#15734a" stroke-width="3"/>
+          <circle cx="300" cy="150" r="5" fill="#d98a26"/>
+          <text x="300" y="232" fill="#d98a26" font-size="12" text-anchor="middle">recupera ≈ año 9</text>
+        </svg>
+        <p class="note">Incluye degradación anual del módulo y reemplazo de inversor (~año 12). A modelar con tests propios.</p>
+      </div>
+      <div class="grid g2" style="margin-top:var(--s4)">
+        <div class="card">
+          <p class="ph">Reparto del CAPEX</p>
+          <div class="landbar" style="margin-bottom:12px"><div class="l1" style="width:62%">Módulos+inversor 62%</div><div class="l2" style="width:38%">Estructura 38%</div></div>
+          <table class="tbl">
+            <tr><th>OPEX anual (O&M 1,5%)</th><td class="n">432 €</td></tr>
+            <tr><th>Ayuda a fondo perdido</th><td class="n">11.520 €</td></tr>
+            <tr><th>Inversión neta</th><td class="n">17.280 €</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <p class="ph">Sensibilidad (controles en vivo)</p>
+          <p class="note accli">Mueve <b>ayuda</b> y <b>sobrecoste de la pérgola</b> en el panel de tus datos y el payback se recalcula. El sobrecoste de la estructura es lo que más mueve el retorno → variable, no dato.</p>
+          <div class="legend" style="margin-top:14px"><span><i style="background:#d98a26"></i>+ sobrecoste → + payback</span><span><i style="background:#15734a"></i>+ ayuda → − payback</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- DOBLE USO ---------- -->
+    <section class="panel" id="dobleuso">
+      <div class="sec">Uso del suelo</div>
+      <p class="sub">El pasto sigue ahí: las placas elevadas dejan pasar luz y dan refugio.</p>
+      <div class="card" style="margin-bottom:var(--s4)">
+        <p class="ph">Reparto de luz en la franja con placas</p>
+        <div class="landbar"><div class="l1" style="width:65%">Pasto con luz 65 %</div><div class="l2" style="width:35%">Sombra de placa 35 %</div></div>
+      </div>
+      <div class="grid g3" style="margin-bottom:var(--s4)">
+        <div class="card kpi"><div class="l">Doble uso (LER)</div><div class="v">1,35×</div><div class="u">índice técnico</div></div>
+        <div class="card kpi teal"><div class="l">Prado ocupado</div><div class="v">245 m²</div><div class="u">por 18 kWp</div></div>
+        <div class="card kpi sol"><div class="l">Luz al pasto</div><div class="v">65 %</div><div class="u">transmitancia</div></div>
+      </div>
+      <div class="sec sol">Confort del ganado</div>
+      <div class="grid g2">
+        <div class="card protag">
+          <p class="ph">Estrés térmico (THI) — verano</p>
+          <div class="donut" style="background:conic-gradient(#e7c25a 0 48%, #e3e9e7 0)"><div class="in">74</div></div>
+          <p class="note" style="text-align:center">Nivel <b>moderado</b>. Clima oceánico: el beneficio principal es <b>refugio de lluvia y viento</b>, no sombra anti-calor.</p>
+        </div>
+        <div class="card">
+          <p class="ph">Beneficio agronómico</p>
+          <table class="tbl">
+            <tr><th>Refugio lluvia/viento</th><td class="n">Sí</td></tr>
+            <tr><th>Sombra en olas de calor</th><td class="n">Puntual</td></tr>
+            <tr><th>Pérdida de pasto</th><td class="n">≈ 0</td></tr>
+            <tr><th>Geometría</th><td class="n">Pérgola 4 m</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- INFORME ---------- -->
+    <section class="panel" id="informe">
+      <div class="sec">Informe y datos</div>
+      <p class="sub">Descarga la memoria, afina con tu factura y consulta el marco legal.</p>
+      <div class="grid g2">
+        <div class="card">
+          <p class="ph">Memoria imprimible</p>
+          <p class="note accli">Genera el informe con todas las cifras de tu escenario, listo para la beca.</p>
+          <div style="margin-top:12px"><span class="pill" style="background:var(--verde); color:#fff">Descargar informe ▾</span></div>
+        </div>
+        <div class="card">
+          <p class="ph">Afina con tus datos reales</p>
+          <p class="note accli">Sube tu factura o un CSV de consumo y el cálculo usa tu consumo y forma horaria reales (solo en tu sesión).</p>
+          <div class="val" style="border-style:dashed; margin-top:12px; color:var(--gris); background:#fafcfb">Arrastra factura / CSV aquí</div>
+        </div>
+      </div>
+      <div class="sec">Marco legal</div>
+      <div class="card">
+        <table class="tbl">
+          <tr><th>Autoconsumo con excedentes (RD 244/2019)</th><td class="n">Compensación simplificada</td></tr>
+          <tr><th>Agrivoltaica — uso compatible del suelo</th><td class="n">Verificado en fuente</td></tr>
+          <tr><th>Ayudas a fondo perdido</th><td class="n">Upside, no cimiento</td></tr>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const titles={
+    resumen:["Resumen","Qué consigue tu granja con placas sobre el pasto."],
+    recurso:["Recurso y mercado","Recurso solar (PVGIS, cualquier ubicación) y precio."],
+    economia:["Economía","Inversión, retorno y coste de tu energía."],
+    dobleuso:["Doble uso","Pasto y energía a la vez: suelo, luz y confort."],
+    informe:["Informe","Memoria, datos propios y marco legal."]
+  };
+  document.querySelectorAll('.nav button').forEach(b=>{
+    b.onclick=()=>{
+      document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      const p=b.dataset.p; document.getElementById(p).classList.add('active');
+      document.getElementById('wt').textContent=titles[p][0];
+      document.getElementById('ws').textContent=titles[p][1];
+      window.scrollTo(0,0);
+    };
+  });
+  const meses=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+  const mens=[928,1176,1764,1980,2181,2152,2411,2422,2136,1691,1028,1015];
+  const mx=Math.max(...mens);
+  document.getElementById('barsR').innerHTML=mens.map((v,i)=>
+    `<div class="b"><i style="height:${Math.round(v/mx*160)}px"></i><span>${meses[i]}</span></div>`).join('');
+  const heat=document.getElementById('heat'); let html='<div></div>';
+  for(let h=0;h<24;h++) html+=`<div class="lab">${h%6===0?h+'h':''}</div>`;
+  for(let m=0;m<12;m++){
+    html+=`<div class="lab">${meses[m]}</div>`;
+    const seas=0.5+0.5*Math.sin((m-2)/12*2*Math.PI);
+    for(let h=0;h<24;h++){
+      const day=Math.max(0,Math.cos((h-13)/7*Math.PI/2));
+      const v=Math.max(0,Math.min(1,seas*day*day));
+      html+=`<div class="hc" style="background:rgba(217,138,38,${v.toFixed(2)}); ${v<0.02?'background:#f4f7f5':''}"></div>`;
+    }
+  }
+  heat.innerHTML=html;
+</script>
+</body>
+</html>

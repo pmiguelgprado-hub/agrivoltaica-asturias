@@ -56,8 +56,8 @@ MARCO_LEGAL: tuple[ItemLegal, ...] = (
         tema="Agrivoltaica elegible para la PAC",
         resumen=(
             "Desde octubre de 2025, una finca con placas elevadas mantiene el 100% de su "
-            "superficie elegible para las ayudas de la PAC —en lugar de descontarse como "
-            "suelo improductivo—, siempre que la actividad agraria siga siendo la principal."
+            "superficie elegible para las ayudas de la PAC (en lugar de descontarse como "
+            "suelo improductivo), siempre que la actividad agraria siga siendo la principal."
         ),
         estado="principio",
         norma="RD 916/2025 (modifica el art. 9.12 del RD 1048/2022)",

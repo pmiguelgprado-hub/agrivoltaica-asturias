@@ -36,6 +36,8 @@ class DatosInforme:
     # confort
     thi: float
     thi_nivel: str
+    # precio de red usado en el escenario (lo fija el usuario)
+    precio_red_eur_kwh: float = 0.18
     # impacto de concejo (opcional)
     impacto_granjas: int = 0
     impacto_mwh: float = 0.0
@@ -83,7 +85,7 @@ def informe_html(d: DatosInforme) -> str:
     hoy = date.today().isoformat()
     return f"""<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Informe agrivoltaica — {d.ubicacion}</title>
+<title>Informe agrivoltaica · {d.ubicacion}</title>
 <style>
  @media print {{ .noprint {{ display:none }} }}
  body {{ font-family: Georgia, serif; font-size: 15pt; color:#222; max-width: 820px;
@@ -108,7 +110,8 @@ def informe_html(d: DatosInforme) -> str:
 <div class="kpi">Se paga en<b>{_es(d.payback_ayuda_anios,1)} años*</b></div>
 <div class="kpi">Coste de tu kWh<b>{_es(d.lcoe_eur_kwh,3)} €</b></div>
 <p class="src">*Con ayuda a fondo perdido. Sin ninguna ayuda: {_es(d.payback_anios,1)} años.
- Autoconsumo {_es(d.autoconsumo_pct)} % (calculado hora a hora). Red ~0,18 €/kWh.</p>
+ Autoconsumo {_es(d.autoconsumo_pct)} % (calculado hora a hora). Precio de red del
+ escenario: {_es(d.precio_red_eur_kwh, 2)} €/kWh.</p>
 
 <h2>Y sigues teniendo pasto</h2>
 <div class="kpi">Prado ocupado<b>{_es(d.area_m2)} m²</b></div>

@@ -247,3 +247,87 @@ emojis/imágenes ✅ (c) import CSV funcionando+probado ✅ (d) legal en el info
 - ¿Geometría v1 = bajo-panel-elevado OK? (spec §6).
 - **¿Aprobado el look enterprise visual-first (It-8)?**
 - **¿Desplegar a Streamlit Cloud (push GitHub público) para verla/que la abra el jurado?**
+
+## 2026-06-30 · It-9 — app multi-página, cualquier ubicación
+
+Pablo redirigió It-8: "muy mal organizada, todo amontonado, una sola vista" + (s2) "que
+sirva para diferentes ubicaciones, que el usuario meta todos los datos" + UI más profesional
++ paleta renovable verde Asturias. Validado por mockup antes de construir
+(`docs/mockups/2026-06-29-multipagina-mockup.html` v2). Diseño:
+`docs/2026-06-29-multipagina-design.md`.
+
+- **Mecanismo**: `st.navigation` + `st.Page` (5 ventanas: Resumen·Recurso y mercado·
+  Economía·Doble uso·Informe), sidebar global "Tus datos" → cómputo del núcleo 1× por
+  escenario. Nuevos módulos UI: `theme.py` (paleta verde), `charts.py` (gráficas canteadas),
+  `scenario.py` (entradas + cómputo), `app/ui/views/*.py` (una por ventana). Entry
+  `streamlit_app.py` reescrito (antes importaba el dashboard single-page).
+- **Cualquier ubicación** (núcleo): `solar.ubicacion_pvgis(lat,lon)` (stdlib urllib+json,
+  **sin deps nuevas**) → PVGIS PVcalc v5.2 en vivo, cacheado (`st.cache_data`), con fallback.
+  `Ubicacion` extendida (slope/azimuth/lat/lon/pérdidas/tamb_estimada). Presets de concejo =
+  dato horneado (sin red); "Otra ubicación" = PVGIS. Tamb = default norte-España (2º orden).
+- **Precio = lo mete el usuario** (compra/excedente editables, default 0,18/0,06 + referencia
+  PVPC citada de texto). PENDIENTE: snapshot/serie PVPC verificada en fuente.
+- **NUEVO cálculo**: `economics.flujo_caja_25a` (degradación 0,5 %/año + reemplazo inversor
+  año 12) + 3 tests. Núcleo reutilizado intacto.
+- **Verificación** (Playwright headless + Chrome del sistema, NO el Chrome de Pablo):
+  - 5 ventanas renderizan, **0 excepciones**, server recién arrancado.
+  - **Interacción** (lo que de verdad importa): slider→KPIs cambian (1.878→3.756 €), **subir
+    CSV** sin blank, **PVGIS-on-rerun** (Otra ubicación→Madrid) sin blank, coords 40,4 en
+    Recurso. → **El blank-gotcha de It-8 NO reprodujo** en server fresco con reruns/CSV/PVGIS
+    (era específico del código/sesión de It-8, no de todo rerun). Cloud sigue recomendado
+    (PVGIS necesita red; jurado abre URL estable).
+  - PVGIS live coherente: Teverga 1.160 / Madrid 1.676 / Sevilla 1.739 kWh/kWp.
+  - **64 tests verde** (58 + 3 PVGIS + 3 cashflow). Fixes: clamp kwp (default>max crash),
+    ligaduras de iconos Material, `split_bar` parametrizado, títulos duplicados.
+
+### Pendiente It-9
+- Fijar **precio PVPC en fuente** (decisión de Pablo: ¿shippear con default+cita o verificar
+  serie antes de deploy?).
+- Borrar/archivar `app/ui/app.py` (single-page It-8, superseded).
+- Deploy a Streamlit Cloud (push GitHub) — manual de Pablo.
+
+## 2026-07-04 · It-10 — identidad Prau Solar + profundidad técnica + pulido de producto
+
+Goal de sesión: app completa lista para desplegar, con personalidad y sin rastro de
+plantilla. Skill `impeccable` (registro product) como guía del pulido; PRODUCT.md y
+DESIGN.md creados en raíz como contexto de diseño durable.
+
+- **Identidad**: nombre de producto **Prau Solar** ("prau" = prado en asturiano; propuesta,
+  1 constante en `theme.py`), tagline reutiliza "Sol y pasto en la misma finca". Wordmark
+  en sidebar (CSS ::before sobre stSidebarNav), overline de marca sobre el título de cada
+  página, `footer()` con fuentes y descargo, `page_title` + menú About. Nav estilizada
+  (activa verde sobre musgo).
+- **Precio EN FUENTE (cerrado el pendiente It-9)**: referencia oficial en Recurso y mercado:
+  precio medio final del mercado 2025 = **83,45 €/MWh** (+9,4 % vs 2024), Red Eléctrica,
+  Informe del sistema eléctrico (datos provisionales enero 2026), enlazado; excedente
+  referido al PVPC/ESIOS (enlace al indicador vivo). El cálculo sigue usando el precio del
+  usuario; el informe HTML ahora imprime ese precio (`DatosInforme.precio_red_eur_kwh`),
+  no el 0,18 fijo.
+- **Profundidad Economía**: `economics.sensibilidad_payback` (rejilla ayuda × sobrecoste)
+  + test de monotonía/coherencia; gráfica de sensibilidad real (línea por nivel de ayuda,
+  punto SOL = tu escenario) en vez del st.info de texto.
+- **Recurso**: KPI duplicado (horas sol ≡ yield) → **Estacionalidad** (mejor mes / peor);
+  coordenadas "43,16° N · 6,09° O" (antes "43,160" que parecía miles).
+- **Informe**: marco legal renderizado desde `legal.MARCO_LEGAL` (5 normas con badge de
+  estado y enlace BOE/Principado) en vez de la tabla plana con jerga interna ("Upside, no
+  cimiento", "listo para la beca" fuera del copy de usuario).
+- **Pulido anti-plantilla** (bans de impeccable): fuera side-stripes (sech → kicker
+  uppercase, verdict → tinte + borde completo), copy sin em dashes en todo lo visible,
+  file_uploader con botón "Elegir archivo" (CSS), slider Luz al pasto corre 50→80 % (antes
+  invertido), tooltips de ayuda en todos los controles, KPI "9,2 a" → "9,2" + unidad en
+  subtítulo, `.streamlit/config.toml` alineado a los tokens de theme.py (antes paleta crema
+  divergente).
+- **Limpieza**: `app/ui/app.py` (It-8) retirado; README reescrito (Prau Solar, 5 ventanas,
+  65 tests, sin emojis); capturas regeneradas (desktop/informe/móvil).
+- **Verificación**: 65 tests verde; server fresco + Playwright: 5 páginas renderizan sin
+  errores de consola (los 404 `/pagina/_stcore/*` en deep-load son ruido interno de
+  Streamlit, reintenta en raíz); uploader "Elegir archivo" y coords verificados en DOM;
+  móvil 390px apila correcto. Informe HTML: precio dinámico, sin leaks, sin em dashes
+  (verificado por script).
+- **Gotcha de sesión**: `pkill -f "streamlit run"` mató el dashboard de regime-trader
+  (launchd lo relevantó solo). Matar por PID/cwd, nunca por patrón global; la app de
+  desarrollo va en 8511, no 8501 (ocupado por regime-trader).
+
+### Pendiente It-10
+- Push a GitHub + deploy Streamlit Cloud (decisión de Pablo; el repo ya es público).
+- Nombre "Prau Solar" = propuesta; cambiar en `theme.BRAND` si no convence.

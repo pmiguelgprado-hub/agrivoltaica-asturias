@@ -1,0 +1,190 @@
+"""Escenario compartido: sidebar de entradas + cómputo del núcleo (una vez por escenario).
+
+`render_sidebar()` dibuja los controles globales (corren antes de cada página) y devuelve
+las entradas; `compute()` ejecuta el núcleo intacto. La única llamada cara (PVGIS) va
+cacheada. Presets de concejo = datos horneados (sin red); "otra ubicación" = PVGIS en vivo.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import streamlit as st
+
+from app.core.solar import (produccion_fv, ubicacion, ubicacion_pvgis, concejos,
+                            Ubicacion, PvgisError, MESES, SLOPE_CONCEJOS)
+from app.core.agrivoltaic import evaluar_por_potencia
+from app.core.economics import (evaluar_economia, consumo_granja, flujo_caja_25a,
+                                ResultadoEconomico, FlujoCaja)
+from app.core.perfil import (simular_autoconsumo, matriz_generacion_horaria,
+                            generacion_horaria_dia, perfil_carga_diaria,
+                            DIAS_MES, HORAS_LUZ_MES)
+from app.core.confort import thi, clasifica_thi, ASTURIAS_VERANO_T, ASTURIAS_VERANO_RH
+from app.core.impacto import impacto_agregado, GRANJAS_LECHE_CONCEJO
+from app.core.importador import parse_consumo
+from app.ui.theme import es
+
+# Coordenadas aproximadas de los concejos horneados (solo para mostrar; el recurso de
+# preset sale del dato horneado, no de la red).
+COORDS_CONCEJOS = {
+    "Tineo": (43.34, -6.41), "Cangas del Narcea": (43.18, -6.55),
+    "Somiedo": (43.10, -6.26), "Teverga": (43.16, -6.09), "Grado": (43.39, -6.07),
+}
+OTRA = "Otra ubicación (PVGIS)"
+
+
+@dataclass
+class ScenarioInputs:
+    ubic: Ubicacion
+    loc_label: str
+    vacas: int
+    kwp: int
+    gcr: float
+    precio_compra: float
+    precio_excedente: float
+    ayuda_pct: int
+    premium_pct: int
+    consumo_anual: float
+    pesos_carga: list[float] | None
+    fuente_consumo: str
+    aviso_recurso: str = ""
+
+
+@st.cache_data(show_spinner="Consultando recurso solar (PVGIS)…")
+def _pvgis_cached(lat: float, lon: float) -> Ubicacion:
+    # cache_data NO cachea excepciones: un fallo de red reintenta en el siguiente rerun.
+    return ubicacion_pvgis(lat, lon)
+
+
+def _resolver_ubicacion(eleccion: str, lat: float, lon: float) -> tuple[Ubicacion, str, str]:
+    """Devuelve (ubicacion, etiqueta, aviso). Preset = horneado; otra = PVGIS con fallback."""
+    if eleccion != OTRA:
+        u = ubicacion(eleccion)
+        lat_c, lon_c = COORDS_CONCEJOS.get(eleccion, (None, None))
+        u.lat, u.lon = lat_c, lon_c
+        u.slope = SLOPE_CONCEJOS.get(eleccion)
+        u.azimuth = 0.0
+        u.fuente = "PVGIS v5.2 (Asturias, horneado)"
+        u.perdidas_pct = 14.0
+        return u, f"{eleccion}, Asturias", ""
+    try:
+        u = _pvgis_cached(round(lat, 3), round(lon, 3))
+        return u, f"{lat:.3f}, {lon:.3f}", ""
+    except PvgisError:
+        u = ubicacion("Tineo")
+        return u, f"{lat:.3f}, {lon:.3f}", (
+            "No se pudo contactar con PVGIS para esa coordenada. Usando Tineo (Asturias) "
+            "como referencia provisional: reintenta o elige un concejo.")
+
+
+def render_sidebar() -> ScenarioInputs:
+    with st.sidebar:
+        st.markdown("### Tus datos")
+        opciones = concejos() + [OTRA]
+        eleccion = st.selectbox("Ubicación", opciones,
+                                index=opciones.index("Teverga"))
+        lat, lon = COORDS_CONCEJOS.get(eleccion, (43.16, -6.09))
+        if eleccion == OTRA:
+            c1, c2 = st.columns(2)
+            lat = c1.number_input("Latitud", -60.0, 75.0, 43.16, step=0.01, format="%.3f")
+            lon = c2.number_input("Longitud", -180.0, 180.0, -6.09, step=0.01, format="%.3f")
+        ubic, loc_label, aviso = _resolver_ubicacion(eleccion, lat, lon)
+        yield_kwp = produccion_fv(1.0, ubic).yield_kwh_kwp
+
+        vacas = st.slider("Vacas", 5, 200, 40, step=5,
+                          help="Vacas en ordeño. Fija la estimación de consumo eléctrico "
+                               "(516 kWh por vaca y año) si no subes tu factura.")
+        # clamp al rango del slider: con muchas vacas y poco yield, sugerido podría pasar de 100
+        sugerido = min(100, max(3, round(consumo_granja(vacas) / yield_kwp)))
+        kwp = st.slider("Potencia FV (kWp)", 3, 100, int(sugerido), step=1,
+                        help="Tamaño del sistema. El valor inicial produce al año "
+                             "aproximadamente lo que consume tu granja.")
+        # opciones de mayor a menor GCR: el slider crece hacia la derecha en % de luz
+        gcr = st.select_slider("Luz al pasto", options=[0.50, 0.45, 0.40, 0.35, 0.30, 0.25, 0.20],
+                               value=0.35, format_func=lambda g: f"{int((1 - g) * 100)} %",
+                               help="Parte de la luz que sigue llegando al pasto en la franja "
+                                    "con placas. Más luz: mejor pasto, más terreno ocupado.")
+
+        st.markdown("**Precio de la electricidad** (lo metes tú)")
+        c3, c4 = st.columns(2)
+        precio_compra = c3.number_input("Compra €/kWh", 0.05, 0.60, 0.18, step=0.01, format="%.2f",
+                                        help="Precio final que pagas por kWh, con peajes e "
+                                             "impuestos. Sale en tu factura.")
+        precio_excedente = c4.number_input("Excedente €/kWh", 0.0, 0.30, 0.06, step=0.01,
+                                           format="%.2f",
+                                           help="Lo que te compensan por cada kWh vertido a la "
+                                                "red (compensación simplificada).")
+
+        c5, c6 = st.columns(2)
+        ayuda_pct = c5.slider("Ayuda %", 0, 65, 40, step=5,
+                              help="Porcentaje de la inversión cubierto a fondo perdido "
+                                   "(p. ej. ayudas de modernización de explotaciones).")
+        premium_pct = c6.slider("Pérgola +%", 30, 100, 60, step=5,
+                                help="Sobrecoste de la estructura elevada frente a una "
+                                     "instalación en suelo. Es la asunción más incierta: "
+                                     "pruébala en la ventana Economía.")
+
+        up = st.file_uploader("Factura / CSV de consumo (opcional)", type=["csv", "txt"])
+
+    # consumo: importado si hay CSV, si no estimado por vacas
+    consumo_anual = consumo_granja(vacas)
+    pesos_carga = None
+    fuente_consumo = f"Estimado: {es(consumo_anual)} kWh/año ({vacas} vacas)"
+    if up is not None:
+        try:
+            imp = parse_consumo(up.getvalue().decode("utf-8", errors="ignore"))
+            if imp.consumo_anual_kwh and imp.consumo_anual_kwh > 0:
+                consumo_anual = imp.consumo_anual_kwh
+                pesos_carga = imp.perfil_24h
+                fuente_consumo = f"Importado ({imp.fuente}): {es(consumo_anual)} kWh/año"
+        except Exception:
+            fuente_consumo = "No se pudo leer el archivo; usando la estimación por vacas"
+
+    return ScenarioInputs(
+        ubic=ubic, loc_label=loc_label, vacas=int(vacas), kwp=int(kwp), gcr=float(gcr),
+        precio_compra=float(precio_compra), precio_excedente=float(precio_excedente),
+        ayuda_pct=int(ayuda_pct), premium_pct=int(premium_pct),
+        consumo_anual=float(consumo_anual), pesos_carga=pesos_carga,
+        fuente_consumo=fuente_consumo, aviso_recurso=aviso,
+    )
+
+
+@dataclass
+class ScenarioResults:
+    inp: ScenarioInputs
+    ubic: Ubicacion
+    prod: object
+    ag: object
+    sc: object
+    ec: ResultadoEconomico
+    fc: FlujoCaja
+    thi_valor: float
+    thi_nivel: str
+    gen_dia: list[float]
+    carga: list[float]
+    matriz: list[list[float]]
+    yield_kwp: float
+
+
+def compute(inp: ScenarioInputs) -> ScenarioResults:
+    ubic = inp.ubic
+    prod = produccion_fv(inp.kwp, ubic)
+    ag = evaluar_por_potencia(inp.kwp, inp.gcr, ubic)
+    sc = simular_autoconsumo(inp.kwp, inp.consumo_anual, ubic, pesos_carga=inp.pesos_carga)
+    ec = evaluar_economia(
+        inp.kwp, ag.energia_anual_kwh, inp.vacas, precio_compra=inp.precio_compra,
+        precio_excedente=inp.precio_excedente, ayuda_frac=inp.ayuda_pct / 100,
+        premium=1 + inp.premium_pct / 100,
+        fraccion_autoconsumo_override=sc.fraccion_autoconsumo,
+        consumo_anual_override=inp.consumo_anual)
+    fc = flujo_caja_25a(ec.capex_eur, ec.ayuda_eur, ec.ahorro_anual_eur, ec.opex_anual_eur)
+
+    gen_dia = [sum(generacion_horaria_dia(prod.energia_mensual_kwh[m], DIAS_MES[m],
+                   HORAS_LUZ_MES[m])[h] for m in range(12)) / 12 for h in range(24)]
+    carga = perfil_carga_diaria(inp.consumo_anual, inp.pesos_carga)
+    matriz = matriz_generacion_horaria(inp.kwp, ubic)
+    tv = thi(ASTURIAS_VERANO_T, ASTURIAS_VERANO_RH)
+
+    return ScenarioResults(
+        inp=inp, ubic=ubic, prod=prod, ag=ag, sc=sc, ec=ec, fc=fc,
+        thi_valor=tv, thi_nivel=clasifica_thi(tv), gen_dia=gen_dia, carga=carga,
+        matriz=matriz, yield_kwp=produccion_fv(1.0, ubic).yield_kwh_kwp)
