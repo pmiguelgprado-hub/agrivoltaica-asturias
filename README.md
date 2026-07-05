@@ -12,14 +12,16 @@ primario).
 
 ![PrauSolar](docs/screenshots/desktop.png)
 
-## Cinco ventanas
+## Seis ventanas y una portada
 
 | Ventana | Qué cuenta |
 |---|---|
+| **Inicio** | Portada: qué hace la herramienta, tres granjas tipo con cifras reales y los tres pasos de uso. |
 | **Resumen** | Las cinco cifras que importan, el día tipo de la granja y una frase-veredicto. Español llano y texto grande. |
-| **Recurso y mercado** | Irradiación y firma solar hora a hora de tu ubicación (PVGIS en vivo por coordenadas) y el precio de la electricidad, con referencia oficial citada. |
+| **Recurso y mercado** | Irradiación y firma solar hora a hora de tu ubicación (PVGIS en vivo por coordenadas), P90 interanual, tu finca en el mapa y el precio de la electricidad con referencia oficial citada. |
 | **Economía** | Inversión, flujo de caja a 25 años (degradación y reemplazo de inversor incluidos) y sensibilidad al sobrecoste de la estructura. |
-| **Doble uso** | Reparto de luz entre placa y pasto, índice LER y confort del ganado (THI). |
+| **Doble uso** | Croquis técnico de la pérgola, reparto de luz entre placa y pasto, índice LER y confort del ganado (THI). |
+| **Comparar** | Tu escenario frente a una variante (tamaño, ayuda, sobrecoste, precio): tabla de diferencias y flujos de caja superpuestos. |
 | **Informe** | Memoria imprimible con todas las cifras y sus fuentes, y el marco legal enlazado al BOE. |
 
 Todas las ventanas leen el mismo escenario: tus datos van en el panel lateral (ubicación,
@@ -45,7 +47,7 @@ vacas, potencia, precios, ayuda) y puedes subir tu factura o CSV de consumo real
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/streamlit run streamlit_app.py     # app en http://localhost:8501
-.venv/bin/python -m pytest -q                 # 65 pruebas
+.venv/bin/python -m pytest -q                 # 85 pruebas
 ```
 
 ## Estructura
@@ -54,7 +56,7 @@ python3 -m venv .venv
 app/core/    cálculo puro y testeado (solar, agrivoltaic, perfil, economics, confort, impacto, informe, legal, importador)
 app/ui/      capa Streamlit: theme, charts, scenario y una vista por ventana (views/)
 docs/        spec de diseño, build-log, bases de la convocatoria, capturas
-tests/       65 pruebas guard (rango físico, coherencia PVGIS, honestidad del trade-off)
+tests/       85 pruebas guard (rango físico, coherencia PVGIS, honestidad del trade-off)
 ```
 
 ## Fuentes

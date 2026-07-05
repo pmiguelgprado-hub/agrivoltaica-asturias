@@ -8,14 +8,15 @@ related: [../BUILD-LOG.md, 2026-06-29-app-multipagina-real.md]
 
 # Handoff — PrauSolar deploy-ready (post pulido impeccable)
 
-## Estado al cierre (2026-07-05, HEAD `4f25c7e`, main PUSHEADO a GitHub)
+## Estado al cierre (2026-07-05, HEAD `c9801d1`+README, main PUSHEADO a GitHub)
 
-App **PrauSolar** completa y verificada: portada animada + 5 ventanas (Resumen, Recurso
-y mercado, Economía, Doble uso, Informe), PVGIS en vivo para cualquier ubicación,
-buscador Nominatim, escenario compartible por URL, croquis SVG de la pérgola, informe
-imprimible con marca, marco legal citado en fuente. **81 tests verde.** Capturas README
-al día. Cronología completa y detalle de cada iteración: `docs/BUILD-LOG.md` (fuente de
-verdad; la numeración It-x de la auto-memory va 3 por delante — manda el hash).
+App **PrauSolar** completa y verificada: portada animada + 6 ventanas (Resumen, Recurso
+y mercado, Economía, Doble uso, **Comparar**, Informe), PVGIS en vivo para cualquier
+ubicación, buscador Nominatim, escenario compartible por URL, croquis SVG de la pérgola,
+**P90 interanual con SD de PVGIS**, informe imprimible con marca, marco legal citado en
+fuente. **85 tests verde.** Capturas README al día. Cronología completa y detalle de
+cada iteración: `docs/BUILD-LOG.md` (fuente de verdad; la numeración It-x de la
+auto-memory va por delante — manda el hash).
 
 ## Qué hizo la última sesión (It-13/It-14 del BUILD-LOG, 4 commits)
 
@@ -34,13 +35,17 @@ sin anglicismos, decimales españoles en todas las gráficas Plotly (`separators
 3. Beca FCRA (el entregable REAL): gate de elegibilidad (cuenta Caja Rural + ruralvia +
    débito antes del 31-jul), vídeo 2 min (proyecto Remotion en `video/`), formulario.
 
-## Backlog técnico (por prioridad sugerida)
+## Backlog técnico — CERRADO en la sesión de la tarde (It-15/It-16 del BUILD-LOG)
 
-1. Comparador de escenarios A/B (dos columnas del mismo núcleo; reutilizar
-   `scenario.compute`).
-2. THI estacional (verano vs invierno) en Doble uso — `confort.py` ya calcula THI.
-3. P50/P90 en Recurso (skill `solar-fotovoltaica`).
-4. Export PNG de gráficas (plotly `toImage`).
+1. ~~Comparador A/B~~ → **hecho** (`231cdeb`, ventana Comparar).
+2. ~~THI estacional~~ → **descartado con criterio técnico**: THI es un índice de estrés
+   por CALOR; un THI de invierno sería pseudo-rigor. El beneficio invernal ya está
+   cualitativo en "Beneficio agronómico". NO reabrir sin dato nuevo.
+3. ~~P50/P90~~ → **hecho** (`c9801d1`, SD_y de PVGIS; sd_rel horneada por concejo).
+4. ~~Export PNG~~ → **ya existía** (modebar Plotly, icono cámara al pasar el cursor).
+
+Sin backlog técnico abierto. Ideas nuevas solo si Pablo las pide (la app ya cumplió el
+done-bar dos veces; no engordar sin dirección).
 
 ## Reglas y gotchas que ahorran horas (verificados, no supersticiones)
 
