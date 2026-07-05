@@ -82,7 +82,7 @@ def _bloque_legal() -> str:
 
 
 def informe_html(d: DatosInforme) -> str:
-    """Construye el HTML imprimible del informe (identidad Prau Solar, ver marca.py)."""
+    """Construye el HTML imprimible del informe (identidad PrauSolar, ver marca.py)."""
     hoy = date.today().isoformat()
     return f"""<!doctype html>
 <html lang="es"><head><meta charset="utf-8">

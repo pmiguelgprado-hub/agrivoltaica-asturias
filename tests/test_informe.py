@@ -31,7 +31,7 @@ def test_informe_html_valido_y_con_cifras():
 
 def test_informe_lleva_la_marca():
     html = informe_html(_datos())
-    assert "Prau Solar" in html
+    assert "PrauSolar" in html
     assert "Sol y pasto en la misma finca" in html
 
 

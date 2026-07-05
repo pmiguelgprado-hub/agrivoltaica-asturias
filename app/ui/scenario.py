@@ -48,6 +48,10 @@ class ScenarioInputs:
     pesos_carga: list[float] | None
     fuente_consumo: str
     aviso_recurso: str = ""
+    # Panel "Ajuste fino" (defaults = los del núcleo)
+    base_kwp: float = 1000.0
+    horizonte: int = 25
+    degradacion_pct: float = 0.5
 
 
 @st.cache_data(show_spinner="Consultando recurso solar (PVGIS)…")
@@ -85,68 +89,91 @@ def _resolver_ubicacion(eleccion: str, lat: float, lon: float) -> tuple[Ubicacio
 
 def render_sidebar() -> ScenarioInputs:
     with st.sidebar:
-        st.markdown("### Tus datos")
-        opciones = concejos() + [OTRA]
-        eleccion = st.selectbox("Ubicación", opciones,
-                                index=opciones.index("Teverga"))
-        lat, lon = COORDS_CONCEJOS.get(eleccion, (43.16, -6.09))
-        lugar_encontrado = None
-        if eleccion == OTRA:
-            busqueda = st.text_input(
-                "Busca tu pueblo o lugar", placeholder="p. ej. Vegadeo, Asturias",
-                help="Escribe el pueblo o concejo y pulsa Intro. Si no aparece, "
-                     "mete las coordenadas a mano.")
-            if busqueda.strip():
-                try:
-                    lugar_encontrado = _lugar_cached(busqueda.strip())
-                    lat, lon = lugar_encontrado.lat, lugar_encontrado.lon
-                    st.caption(f"{lugar_encontrado.nombre} · © OpenStreetMap")
-                except GeocodeError:
-                    st.warning("No se encontró ese lugar. Prueba con \"pueblo, provincia\" "
-                               "o mete las coordenadas.")
-            if lugar_encontrado is None:
-                c1, c2 = st.columns(2)
-                lat = c1.number_input("Latitud", -60.0, 75.0, 43.16, step=0.01, format="%.3f")
-                lon = c2.number_input("Longitud", -180.0, 180.0, -6.09, step=0.01, format="%.3f")
+        with st.expander("Ubicación", expanded=True):
+            opciones = concejos() + [OTRA]
+            eleccion = st.selectbox("Concejo o lugar", opciones,
+                                    index=opciones.index("Teverga"),
+                                    label_visibility="collapsed")
+            lat, lon = COORDS_CONCEJOS.get(eleccion, (43.16, -6.09))
+            lugar_encontrado = None
+            if eleccion == OTRA:
+                busqueda = st.text_input(
+                    "Busca tu pueblo o lugar", placeholder="p. ej. Vegadeo, Asturias",
+                    help="Escribe el pueblo o concejo y pulsa Intro. Si no aparece, "
+                         "mete las coordenadas a mano.")
+                if busqueda.strip():
+                    try:
+                        lugar_encontrado = _lugar_cached(busqueda.strip())
+                        lat, lon = lugar_encontrado.lat, lugar_encontrado.lon
+                        st.caption(f"{lugar_encontrado.nombre} · © OpenStreetMap")
+                    except GeocodeError:
+                        st.warning("No se encontró ese lugar. Prueba con \"pueblo, "
+                                   "provincia\" o mete las coordenadas.")
+                if lugar_encontrado is None:
+                    c1, c2 = st.columns(2)
+                    lat = c1.number_input("Latitud", -60.0, 75.0, 43.16, step=0.01,
+                                          format="%.3f")
+                    lon = c2.number_input("Longitud", -180.0, 180.0, -6.09, step=0.01,
+                                          format="%.3f")
         ubic, loc_label, aviso = _resolver_ubicacion(eleccion, lat, lon)
         if lugar_encontrado is not None and not aviso:
             loc_label = lugar_encontrado.nombre
         yield_kwp = produccion_fv(1.0, ubic).yield_kwh_kwp
 
-        vacas = st.slider("Vacas", 5, 200, 40, step=5,
-                          help="Vacas en ordeño. Fija la estimación de consumo eléctrico "
-                               "(516 kWh por vaca y año) si no subes tu factura.")
-        # clamp al rango del slider: con muchas vacas y poco yield, sugerido podría pasar de 100
-        sugerido = min(100, max(3, round(consumo_granja(vacas) / yield_kwp)))
-        kwp = st.slider("Potencia FV (kWp)", 3, 100, int(sugerido), step=1,
-                        help="Tamaño del sistema. El valor inicial produce al año "
-                             "aproximadamente lo que consume tu granja.")
-        # opciones de mayor a menor GCR: el slider crece hacia la derecha en % de luz
-        gcr = st.select_slider("Luz al pasto", options=[0.50, 0.45, 0.40, 0.35, 0.30, 0.25, 0.20],
-                               value=0.35, format_func=lambda g: f"{int((1 - g) * 100)} %",
-                               help="Parte de la luz que sigue llegando al pasto en la franja "
-                                    "con placas. Más luz: mejor pasto, más terreno ocupado.")
+        with st.expander("Granja", expanded=True):
+            vacas = st.slider("Vacas", 5, 200, 40, step=5,
+                              help="Vacas en ordeño. Fija la estimación de consumo eléctrico "
+                                   "(516 kWh por vaca y año) si no subes tu factura.")
+            up = st.file_uploader("Factura / CSV de consumo (opcional)",
+                                  type=["csv", "txt"])
 
-        st.markdown("**Precio de la electricidad** (lo metes tú)")
-        c3, c4 = st.columns(2)
-        precio_compra = c3.number_input("Compra €/kWh", 0.05, 0.60, 0.18, step=0.01, format="%.2f",
-                                        help="Precio final que pagas por kWh, con peajes e "
-                                             "impuestos. Sale en tu factura.")
-        precio_excedente = c4.number_input("Excedente €/kWh", 0.0, 0.30, 0.06, step=0.01,
-                                           format="%.2f",
-                                           help="Lo que te compensan por cada kWh vertido a la "
-                                                "red (compensación simplificada).")
+        with st.expander("Sistema solar", expanded=True):
+            # clamp al rango del slider: con muchas vacas y poco yield, el sugerido
+            # podría pasar de 100
+            sugerido = min(100, max(3, round(consumo_granja(vacas) / yield_kwp)))
+            kwp = st.slider("Potencia FV (kWp)", 3, 100, int(sugerido), step=1,
+                            help="Tamaño del sistema. El valor inicial produce al año "
+                                 "aproximadamente lo que consume tu granja.")
+            # opciones de mayor a menor GCR: el slider crece hacia la derecha en % de luz
+            gcr = st.select_slider("Luz al pasto",
+                                   options=[0.50, 0.45, 0.40, 0.35, 0.30, 0.25, 0.20],
+                                   value=0.35, format_func=lambda g: f"{int((1 - g) * 100)} %",
+                                   help="Parte de la luz que sigue llegando al pasto en la "
+                                        "franja con placas. Más luz: mejor pasto, más "
+                                        "terreno ocupado.")
+            premium_pct = st.slider("Sobrecoste pérgola", 30, 100, 60, step=5,
+                                    format="+%d %%",
+                                    help="Sobrecoste de la estructura elevada frente a una "
+                                         "instalación en suelo. Es la asunción más incierta: "
+                                         "pruébala en la ventana Economía.")
 
-        c5, c6 = st.columns(2)
-        ayuda_pct = c5.slider("Ayuda %", 0, 65, 40, step=5,
-                              help="Porcentaje de la inversión cubierto a fondo perdido "
-                                   "(p. ej. ayudas de modernización de explotaciones).")
-        premium_pct = c6.slider("Pérgola +%", 30, 100, 60, step=5,
-                                help="Sobrecoste de la estructura elevada frente a una "
-                                     "instalación en suelo. Es la asunción más incierta: "
-                                     "pruébala en la ventana Economía.")
+        with st.expander("Precios y ayudas", expanded=True):
+            c3, c4 = st.columns(2)
+            precio_compra = c3.number_input("Compra €/kWh", 0.05, 0.60, 0.18, step=0.01,
+                                            format="%.2f",
+                                            help="Precio final que pagas por kWh, con peajes "
+                                                 "e impuestos. Sale en tu factura.")
+            precio_excedente = c4.number_input("Excedente €/kWh", 0.0, 0.30, 0.06, step=0.01,
+                                               format="%.2f",
+                                               help="Lo que te compensan por cada kWh vertido "
+                                                    "a la red (compensación simplificada).")
+            ayuda_pct = st.slider("Ayuda a fondo perdido", 0, 65, 40, step=5, format="%d %%",
+                                  help="Porcentaje de la inversión cubierto a fondo perdido "
+                                       "(p. ej. ayudas de modernización de explotaciones).")
 
-        up = st.file_uploader("Factura / CSV de consumo (opcional)", type=["csv", "txt"])
+        with st.expander("Ajuste fino", expanded=False):
+            base_kwp = st.slider("CAPEX base €/kWp", 800, 1400, 1000, step=50,
+                                 help="Coste de una instalación FV estándar en suelo, antes "
+                                      "del sobrecoste de la pérgola. Mercado ES 2026: "
+                                      "800-1.400 €/kWp según tamaño.")
+            horizonte = st.slider("Horizonte de análisis", 15, 30, 25, step=1,
+                                  format="%d años",
+                                  help="Años del flujo de caja. 25 es la vida útil típica "
+                                       "garantizada de los módulos.")
+            degradacion_pct = st.slider("Degradación anual", 0.3, 0.8, 0.5, step=0.1,
+                                        format="%.1f %%",
+                                        help="Pérdida de rendimiento de los módulos por "
+                                             "envejecimiento. Garantías típicas: ~0,5 %/año.")
 
     # consumo: importado si hay CSV, si no estimado por vacas
     consumo_anual = consumo_granja(vacas)
@@ -168,6 +195,8 @@ def render_sidebar() -> ScenarioInputs:
         ayuda_pct=int(ayuda_pct), premium_pct=int(premium_pct),
         consumo_anual=float(consumo_anual), pesos_carga=pesos_carga,
         fuente_consumo=fuente_consumo, aviso_recurso=aviso,
+        base_kwp=float(base_kwp), horizonte=int(horizonte),
+        degradacion_pct=float(degradacion_pct),
     )
 
 
@@ -195,11 +224,13 @@ def compute(inp: ScenarioInputs) -> ScenarioResults:
     sc = simular_autoconsumo(inp.kwp, inp.consumo_anual, ubic, pesos_carga=inp.pesos_carga)
     ec = evaluar_economia(
         inp.kwp, ag.energia_anual_kwh, inp.vacas, precio_compra=inp.precio_compra,
-        precio_excedente=inp.precio_excedente, ayuda_frac=inp.ayuda_pct / 100,
+        precio_excedente=inp.precio_excedente, base_kwp=inp.base_kwp,
+        ayuda_frac=inp.ayuda_pct / 100,
         premium=1 + inp.premium_pct / 100,
         fraccion_autoconsumo_override=sc.fraccion_autoconsumo,
         consumo_anual_override=inp.consumo_anual)
-    fc = flujo_caja_25a(ec.capex_eur, ec.ayuda_eur, ec.ahorro_anual_eur, ec.opex_anual_eur)
+    fc = flujo_caja_25a(ec.capex_eur, ec.ayuda_eur, ec.ahorro_anual_eur, ec.opex_anual_eur,
+                        n=inp.horizonte, degradacion=inp.degradacion_pct / 100)
 
     gen_dia = [sum(generacion_horaria_dia(prod.energia_mensual_kwh[m], DIAS_MES[m],
                    HORAS_LUZ_MES[m])[h] for m in range(12)) / 12 for h in range(24)]

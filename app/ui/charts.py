@@ -11,15 +11,16 @@ from app.core.solar import MESES
 from app.ui.theme import PLOT, VERDE, VERDE2, TEAL, SOL, GRIS, GRIS_CLARO, PIZARRA, es
 
 
-def donut(pct: float, color: str, titulo: str) -> go.Figure:
+def donut(pct: float, color: str, titulo: str, height: int = 210) -> go.Figure:
     pct = max(0.0, min(100.0, pct))
     fig = go.Figure(go.Pie(values=[pct, 100 - pct], hole=.72, sort=False,
                            marker=dict(colors=[color, GRIS_CLARO]),
                            textinfo="none", hoverinfo="skip"))
-    fig.update_layout(showlegend=False, height=210,
+    fig.update_layout(showlegend=False, height=height,
                       title=dict(text=titulo, x=.5, y=.97, font=dict(size=14, color=PIZARRA)),
                       annotations=[dict(text=f"<b>{es(pct)}%</b>", x=.5, y=.5,
-                                        font=dict(size=30, color=PIZARRA), showarrow=False)],
+                                        font=dict(size=max(18, height // 7), color=PIZARRA),
+                                        showarrow=False)],
                       **PLOT)
     return fig
 
@@ -118,7 +119,7 @@ def sensibilidad_lines(premiums: list[int], curvas: dict[int, list[float]],
 
 
 def cashflow_line(acumulado: list[float], payback_anio: float | None) -> go.Figure:
-    """Flujo de caja acumulado a 25 años (€). Cruza cero en el payback."""
+    """Flujo de caja acumulado al horizonte elegido (€). Cruza cero en el payback."""
     anios = list(range(len(acumulado)))
     fig = go.Figure()
     fig.add_scatter(x=anios, y=acumulado, mode="lines", line=dict(color=VERDE, width=3),
@@ -130,6 +131,7 @@ def cashflow_line(acumulado: list[float], payback_anio: float | None) -> go.Figu
                         textposition="top center", showlegend=False)
     fig.update_layout(height=340, xaxis=dict(title="Año", dtick=5),
                       yaxis=dict(title="€ acumulados"),
-                      title=dict(text="Flujo de caja acumulado a 25 años", font=dict(size=14)),
+                      title=dict(text=f"Flujo de caja acumulado a {len(acumulado) - 1} años",
+                                 font=dict(size=14)),
                       showlegend=False, **PLOT)
     return fig

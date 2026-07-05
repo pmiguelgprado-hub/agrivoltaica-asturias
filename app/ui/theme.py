@@ -8,7 +8,7 @@ from __future__ import annotations
 import streamlit as st
 
 # Identidad de producto: fuente única en core (la comparte el informe imprimible).
-from app.core.marca import BRAND, TAGLINE
+from app.core.marca import BRAND, BRAND_A, BRAND_B, TAGLINE
 
 # Paleta (verde natural asturiano + teal secundario + acento solar puntual)
 VERDE = "#15734a"      # brand primario
@@ -30,7 +30,7 @@ PLOT = dict(
 
 _CSS = f"""
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
   html, body, [class*="css"], [class*="st-"] {{ font-family: 'IBM Plex Sans', sans-serif; }}
   /* no romper las ligaduras de los iconos Material (botón colapsar sidebar, etc.) */
   [data-testid="stIconMaterial"], .material-icons, .material-symbols-rounded,
@@ -38,20 +38,36 @@ _CSS = f"""
     font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', 'Material Icons' !important;
   }}
   .stApp {{ background: #ffffff; }}
-  .block-container {{ max-width: 1140px; padding-top: 3.4rem; }}
-  /* sidebar (escenario) */
-  [data-testid="stSidebar"] {{ background: #f3f7f5; border-right: 1px solid {LINEA}; }}
-  [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {{ color: {PIZARRA}; }}
-  /* wordmark en el panel lateral, encima de la navegación */
-  [data-testid="stSidebarNav"]::before {{
-    content: "{BRAND}"; display: block; font-weight: 700; font-size: 1.2rem;
-    color: {VERDE}; letter-spacing: -.01em; padding: .35rem .95rem .55rem;
+  .block-container {{ max-width: 1180px; padding-top: 3.2rem; }}
+  /* ---- panel lateral: cabina en pino oscuro (colores base en config.toml) ---- */
+  [data-testid="stSidebar"] {{ border-right: 1px solid #0a2117; }}
+  /* wordmark dos tonos en la cabecera del panel (pseudos ordenados por flex) */
+  [data-testid="stSidebarHeader"] {{ align-items: center; padding-bottom: .25rem; }}
+  [data-testid="stSidebarHeader"]::before {{
+    content: "{BRAND_A}"; order: -2; font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 1.45rem; letter-spacing: -.02em; color: #f2f8f4;
+    padding-left: .35rem;
   }}
-  /* navegación: página activa en verde sobre tinte musgo */
-  [data-testid="stSidebarNav"] a span {{ color: {PIZARRA}; font-weight: 500; }}
-  [data-testid="stSidebarNav"] a:hover {{ background: #e9f1ec; }}
-  [data-testid="stSidebarNav"] a[aria-current="page"] {{ background: {MUSGO}; }}
-  [data-testid="stSidebarNav"] a[aria-current="page"] span {{ color: {VERDE}; font-weight: 700; }}
+  [data-testid="stSidebarHeader"]::after {{
+    content: "{BRAND_B}"; order: -1; margin-right: auto;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.45rem;
+    letter-spacing: -.02em; color: #eda73f;
+  }}
+  /* navegación sobre oscuro: activa con barra lateral clara */
+  [data-testid="stSidebarNav"] {{ padding-top: .2rem; }}
+  [data-testid="stSidebarNav"] a span {{ color: #c9dcd2; font-weight: 500; }}
+  [data-testid="stSidebarNav"] a {{ border-left: 3px solid transparent; border-radius: 0 .5rem .5rem 0; }}
+  [data-testid="stSidebarNav"] a:hover {{ background: rgba(234,243,238,.07); }}
+  [data-testid="stSidebarNav"] a[aria-current="page"] {{
+    background: rgba(234,243,238,.10); border-left-color: #eda73f; }}
+  [data-testid="stSidebarNav"] a[aria-current="page"] span {{ color: #ffffff; font-weight: 700; }}
+  /* grupos del escenario (expanders) integrados en el panel oscuro */
+  [data-testid="stSidebar"] [data-testid="stExpander"] {{ border: none; }}
+  [data-testid="stSidebar"] [data-testid="stExpander"] summary {{
+    font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .07em;
+    color: #9fc6b2; }}
+  [data-testid="stSidebar"] [data-testid="stExpander"] summary:hover {{ color: #d9ece1; }}
+  [data-testid="stSidebar"] hr {{ border-color: rgba(234,243,238,.12); }}
   /* sin botón Deploy (chrome de Streamlit) */
   [data-testid="stAppDeployButton"] {{ display: none; }}
   /* marca sobre el título de cada página */
@@ -62,19 +78,30 @@ _CSS = f"""
           letter-spacing: .08em; margin: 1.7rem 0 .2rem 0; }}
   .sech.teal {{ color: {TEAL}; }} .sech.sol {{ color: #8f5a10; }}
   .subc {{ color: {GRIS}; font-size: .88rem; margin: .15rem 0 .9rem 0; }}
-  /* KPI cards */
+  /* KPI cards: sombra tintada de verde, respuesta al cursor, numerales display */
   .kpi {{ background:#fff; border:1px solid {LINEA}; border-top:3px solid {GRIS};
-         border-radius:.7rem; padding:.95rem 1.05rem; box-shadow:0 1px 3px rgba(28,42,48,.06); }}
+         border-radius:.7rem; padding:.95rem 1.05rem;
+         box-shadow:0 1px 3px rgba(15,43,31,.08);
+         transition: box-shadow .2s ease, transform .2s ease; }}
+  .kpi:hover {{ transform: translateY(-2px); box-shadow:0 6px 16px rgba(15,43,31,.14); }}
   .kpi.green {{ border-top-color:{VERDE}; }} .kpi.g2 {{ border-top-color:{VERDE2}; }}
   .kpi.teal {{ border-top-color:{TEAL}; }} .kpi.sol {{ border-top-color:{SOL}; }}
+  /* label reserva 2 líneas exactas: los valores de una fila quedan a la misma altura */
   .kpi-l {{ font-size:.74rem; font-weight:600; color:{GRIS}; text-transform:uppercase;
-           letter-spacing:.045em; }}
+           letter-spacing:.045em; line-height:1.35; min-height:2.7em;
+           display:flex; align-items:flex-end; }}
+  .kpi.hero {{ min-height:8.6rem; display:flex; flex-direction:column; }}
+  .kpi.hero .kpi-u {{ margin-top:auto; }}
   /* el valor nunca parte el número: nowrap + tamaño fluido según ancho de ventana */
-  .kpi-v {{ font-size:clamp(1.25rem, 1.1vw + .85rem, 1.85rem); font-weight:700;
+  .kpi-v {{ font-family:'Space Grotesk', sans-serif;
+           font-size:clamp(1.25rem, 1.1vw + .85rem, 1.85rem); font-weight:700;
            color:{PIZARRA}; line-height:1.1; margin-top:.15rem; letter-spacing:-.01em;
            white-space:nowrap; font-variant-numeric:tabular-nums; }}
   .kpi-u {{ font-size:.8rem; color:{GRIS}; }}
   .kpi.hero .kpi-v {{ font-size:clamp(1.35rem, 1.5vw + .85rem, 2.25rem); }}
+  /* título de página en tipografía display */
+  .pagetitle {{ font-family:'Space Grotesk', sans-serif; font-size:1.65rem; font-weight:700;
+               letter-spacing:-.02em; color:{PIZARRA}; }}
   /* veredicto accesible */
   .verdict {{ background:{MUSGO}; border:1px solid #cfe6da;
              border-radius:.7rem; padding:1.15rem 1.3rem; font-size:1.05rem; line-height:1.6;
@@ -128,8 +155,8 @@ def kpi(col, clase: str, label: str, value: str, unit: str = "", hero: bool = Fa
 def header(titulo: str, sub: str) -> None:
     st.markdown(
         f'<div class="brandline">{BRAND}</div>'
-        f'<div style="font-size:1.5rem;font-weight:700;letter-spacing:-.015em;color:{PIZARRA}">'
-        f'{titulo}</div><div style="color:{GRIS};font-size:.95rem;margin:.3rem 0 .2rem">{sub}</div>',
+        f'<div class="pagetitle">{titulo}</div>'
+        f'<div style="color:{GRIS};font-size:.95rem;margin:.3rem 0 .2rem">{sub}</div>',
         unsafe_allow_html=True)
     st.divider()
 

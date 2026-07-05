@@ -2,7 +2,7 @@
 import streamlit as st
 
 from app.ui import charts
-from app.ui.theme import header, kpi, sech, subc, es
+from app.ui.theme import header, kpi, sech, subc, es, SOL, TEAL
 from app.core.impacto import impacto_agregado, GRANJAS_LECHE_CONCEJO
 
 res = st.session_state["res"]
@@ -20,7 +20,14 @@ kpi(c[3], "g2", "Tu kWh cuesta", f"{es(ec.lcoe_eur_kwh, 3)} €", f"la red ≈ {
 kpi(c[4], "green", "Doble uso", f"{es(ag.ler, 2)}×", "pasto + energía", hero=True)
 
 sech("El día de tu granja")
-st.plotly_chart(charts.dia_curva(res.gen_dia, res.carga), width="stretch")
+cg = st.columns([5, 2])
+with cg[0]:
+    st.plotly_chart(charts.dia_curva(res.gen_dia, res.carga), width="stretch")
+with cg[1]:
+    st.plotly_chart(charts.donut(res.sc.fraccion_autoconsumo * 100, SOL,
+                                 "Autoconsumo", height=160), width="stretch")
+    st.plotly_chart(charts.donut(ec.cobertura_demanda * 100, TEAL,
+                                 "Cobertura", height=160), width="stretch")
 st.caption("Parte de lo que produce el sol se autoconsume; el resto se vierte a la red.")
 
 sech("En una frase")

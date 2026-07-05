@@ -5,8 +5,10 @@ informe imprimible (informe.py, que no puede importar theme por la separación c
 "prau" = prado en asturiano.
 """
 
-BRAND = "Prau Solar"
+BRAND = "PrauSolar"
 TAGLINE = "Sol y pasto en la misma finca"
+# Mitades del wordmark, para pintar "Prau" y "Solar" en tonos distintos en la UI.
+BRAND_A, BRAND_B = "Prau", "Solar"
 
 # Tokens de color compartidos con app/ui/theme.py (allí está la paleta completa).
 VERDE = "#15734a"

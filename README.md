@@ -1,4 +1,4 @@
-# Prau Solar
+# PrauSolar
 
 **Sol y pasto en la misma finca.** Calculadora de agrivoltaica ganadera: estima, para una
 granja de vacuno concreta, cuánta energía produciría un sistema fotovoltaico elevado sobre
@@ -10,7 +10,7 @@ cualquier ubicación gracias a PVGIS. Proyecto de respaldo para las Becas Excele
 Fundación Caja Rural de Asturias (reto de despoblación rural y modernización del sector
 primario).
 
-![Prau Solar](docs/screenshots/desktop.png)
+![PrauSolar](docs/screenshots/desktop.png)
 
 ## Cinco ventanas
 
