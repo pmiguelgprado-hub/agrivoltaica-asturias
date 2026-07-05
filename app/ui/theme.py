@@ -39,36 +39,36 @@ _CSS = f"""
     font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', 'Material Icons' !important;
   }}
   .stApp {{ background: #ffffff; }}
-  .block-container {{ max-width: 1180px; padding-top: 3.2rem; }}
-  /* ---- panel lateral: cabina en pino oscuro (colores base en config.toml) ---- */
-  [data-testid="stSidebar"] {{ border-right: 1px solid #0a2117; }}
-  /* wordmark dos tonos en la cabecera del panel (pseudos ordenados por flex) */
-  [data-testid="stSidebarHeader"] {{ align-items: center; padding-bottom: .25rem; }}
-  [data-testid="stSidebarHeader"]::before {{
-    content: "{BRAND_A}"; order: -2; font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700; font-size: 1.45rem; letter-spacing: -.02em; color: #f2f8f4;
-    padding-left: .35rem;
-  }}
-  [data-testid="stSidebarHeader"]::after {{
-    content: "{BRAND_B}"; order: -1; margin-right: auto;
-    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.45rem;
-    letter-spacing: -.02em; color: #eda73f;
-  }}
-  /* navegación sobre oscuro: activa con barra lateral clara */
-  [data-testid="stSidebarNav"] {{ padding-top: .2rem; }}
-  [data-testid="stSidebarNav"] a span {{ color: #c9dcd2; font-weight: 500; }}
-  [data-testid="stSidebarNav"] a {{ border-left: 3px solid transparent; border-radius: 0 .5rem .5rem 0; }}
-  [data-testid="stSidebarNav"] a:hover {{ background: rgba(234,243,238,.07); }}
-  [data-testid="stSidebarNav"] a[aria-current="page"] {{
-    background: rgba(234,243,238,.10); border-left-color: #eda73f; }}
-  [data-testid="stSidebarNav"] a[aria-current="page"] span {{ color: #ffffff; font-weight: 700; }}
-  /* grupos del escenario (expanders) integrados en el panel oscuro */
-  [data-testid="stSidebar"] [data-testid="stExpander"] {{ border: none; }}
-  [data-testid="stSidebar"] [data-testid="stExpander"] summary {{
-    font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .07em;
-    color: #9fc6b2; }}
-  [data-testid="stSidebar"] [data-testid="stExpander"] summary:hover {{ color: #d9ece1; }}
-  [data-testid="stSidebar"] hr {{ border-color: rgba(234,243,238,.12); }}
+  .block-container {{ max-width: 1180px; padding-top: 4.4rem; }}
+  /* ---- navegación superior: cabecera de web real (wordmark + menús + borde) ---- */
+  [data-testid="stHeader"] {{
+    background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid {LINEA}; }}
+  /* wordmark delante de la navegación (un solo pseudo: el dos-tonos vive en la
+     portada; aquí los stTopNavLinkContainer son uno POR enlace y no sirven) */
+  [data-testid="stToolbar"] {{ align-items: center; }}
+  [data-testid="stToolbar"]::before {{
+    content: "{BRAND}"; font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 1.3rem; letter-spacing: -.02em; color: {VERDE};
+    padding-left: .35rem; margin-right: 1.1rem; }}
+  [data-testid="stToolbar"] .rc-overflow {{ align-items: center; }}
+  [data-testid="stTopNavLink"] span, [data-testid="stTopNavSection"] button span {{
+    color: {PIZARRA}; font-weight: 500; }}
+  [data-testid="stTopNavLink"][aria-current="page"] span {{
+    color: {VERDE}; font-weight: 700; }}
+  [data-testid="stTopNavLink"][aria-current="page"] {{
+    box-shadow: inset 0 -2px 0 {SOL}; border-radius: 0; }}
+  /* barra "Tus datos": chips píldora tipo filtros SaaS */
+  .tb-label {{ font-size: .72rem; font-weight: 700; color: {GRIS}; text-transform: uppercase;
+              letter-spacing: .1em; margin-right: .2rem; }}
+  [data-testid="stPopover"] > div > button {{
+    border-radius: 999px; border: 1px solid {LINEA}; background: #fff;
+    color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .24rem .7rem;
+    box-shadow: 0 1px 2px rgba(15,43,31,.06);
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }}
+  [data-testid="stPopover"] > div > button:hover {{
+    border-color: {VERDE}; color: {VERDE};
+    box-shadow: 0 2px 6px rgba(15,43,31,.12); transform: translateY(-1px); }}
   /* sin botón Deploy (chrome de Streamlit) */
   [data-testid="stAppDeployButton"] {{ display: none; }}
   /* marca sobre el título de cada página */
@@ -245,17 +245,6 @@ _CSS = f"""
             box-shadow:0 1px 2px rgba(15,43,31,.12), 0 6px 14px -6px rgba(15,43,31,.25); }}
   /* tablas markdown de dos columnas sin cabecera: fuera la fila de th vacíos */
   [data-testid="stMarkdownContainer"] table thead tr:not(:has(th:not(:empty))) {{ display: none; }}
-  /* En pantallas pequeñas la sidebar arranca cerrada y el ganadero no ve dónde están
-     sus datos: aviso una línea, solo móvil y solo con el panel cerrado. */
-  @media (max-width: 640px) {{
-    .stApp:has([data-testid="stSidebar"][aria-expanded="false"])
-    [data-testid="stMainBlockContainer"]::before {{
-      content: "Tus datos (vacas, placas, precio) están en el menú: toca las flechas de arriba a la izquierda.";
-      display: block; background: {MUSGO}; border: 1px solid #cfe6da; border-radius: .6rem;
-      padding: .6rem .8rem; margin-bottom: 1rem; font-size: .84rem; color: {PIZARRA};
-      line-height: 1.45;
-    }}
-  }}
   /* file_uploader en español: fuera instrucciones en inglés, botón "Elegir archivo" */
   [data-testid="stFileUploaderDropzoneInstructions"] {{ display:none; }}
   [data-testid="stFileUploaderDropzone"] {{ padding:.5rem 1rem; }}

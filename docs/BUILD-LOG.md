@@ -459,3 +459,34 @@ P90:
   llano ("producción que se supera 9 de cada 10 años").
 - **4 tests nuevos (85 verde)**: sd_rel del fixture real, P90 Teverga = 1.102 kWh/kWp
   (verificado también en la UI), None sin dato, los 5 concejos tienen sd_rel.
+
+## It-13 (2026-07-06) — CERA: rebrand, nav superior, comunidad (CRM/ERP) y cuadro de mando
+
+Pablo redirigió el producto: nombre **CERA (Comunidades Energéticas Rurales
+Agroganaderas)**, look de web real con desplegables horizontales arriba (no sidebar),
+SaaS con integración estilo CRM/ERP de mercado, cuadro de mando económico tipo Power BI,
+y teoría defendible desde MUII/grado. Antes de tocar diseño se estudiaron 4 vídeos de
+diseñadores web con IA (/watch): jerarquía visual, 60/30/10, hero=50 % del esfuerzo,
+CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real".
+
+- **Rebrand**: `marca.py` BRAND="CERA" + SUBTITULO + tagline "Sol, pasto y energía
+  compartida"; User-Agent Nominatim `cera-asturias/1.0`; informe `cera_*.html`.
+- **Nav superior**: `st.navigation(position="top")` con secciones desplegables
+  (Estudio ▾, Comunidad ▾, Informe ▾). Wordmark = pseudo sobre `stToolbar` (los
+  `stTopNavLinkContainer` son uno por enlace; el wrapper real es `.rc-overflow`).
+- **Barra "Tus datos"**: el escenario dejó la sidebar y vive en popovers píldora
+  horizontales (Ubicación/Granja/Sistema/Precios/Ajuste fino/Compartir). GOTCHA: la
+  portada no pinta la barra → los widgets se descartarían al visitarla; el escenario
+  vigente se vuelca cada rerun a `_escenario_url` (mismas claves que el parser URL).
+- **Comunidad**: `app/core/cartera.py` (pipeline CRM: prospecto→estudio→propuesta→
+  instalada; JSON ida/vuelta; CSV de negocios formato importación HubSpot/Odoo CRM;
+  CSV de líneas de presupuesto para Odoo/Holded) + vista Cartera (data_editor con
+  `_id` oculto para casar filas tras borrados; comunidad de ejemplo calculada con el
+  núcleo sin red) + vista Cuadro de mando (st.pills segmentadores, 6 KPI, barras por
+  granja, donut por fase, dispersión retorno-inversión).
+- **Fundamento MUII**: `docs/fundamentos-muii.md` (modelo→teoría→código→asignatura) +
+  sección "Fundamento técnico" en el informe HTML (Huld/PVGIS, NOCT, IEC 61724-1,
+  Duffie&Beckman, RD 244/2019, IEA/NREL LCOE, Dupraz LER, NRC THI, P90 z=1,282).
+- **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
+  server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
+  tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).

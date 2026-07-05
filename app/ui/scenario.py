@@ -1,8 +1,9 @@
-"""Escenario compartido: sidebar de entradas + cómputo del núcleo (una vez por escenario).
+"""Escenario compartido: barra de datos horizontal + cómputo del núcleo (1× por escenario).
 
-`render_sidebar()` dibuja los controles globales (corren antes de cada página) y devuelve
-las entradas; `compute()` ejecuta el núcleo intacto. La única llamada cara (PVGIS) va
-cacheada. Presets de concejo = datos horneados (sin red); "otra ubicación" = PVGIS en vivo.
+`render_toolbar()` dibuja los controles globales como popovers en una barra horizontal
+bajo la navegación (corren antes de cada página) y devuelve las entradas; `compute()`
+ejecuta el núcleo intacto. La única llamada cara (PVGIS) va cacheada. Presets de
+concejo = datos horneados (sin red); "otra ubicación" = PVGIS en vivo.
 """
 from __future__ import annotations
 
@@ -158,16 +159,20 @@ def _resolver_ubicacion(eleccion: str, lat: float, lon: float) -> tuple[Ubicacio
             "como referencia provisional: reintenta o elige un concejo.")
 
 
-def render_sidebar() -> ScenarioInputs:
+def render_toolbar() -> ScenarioInputs:
     # Un enlace compartido (?vacas=60&kwp=25…) restaura el escenario completo. Se parsea
     # UNA vez por sesión: al cambiar de página el enlace interno no lleva la query y,
-    # sin la caché, los controles volverían a los defaults.
+    # sin la caché, los controles volverían a los defaults. Al final del render se
+    # vuelca el escenario vigente a la misma caché: la portada no pinta la barra y,
+    # sin ese volcado, visitar Inicio descartaría los widgets y con ellos tus cambios.
     if "_escenario_url" not in st.session_state:
         st.session_state["_escenario_url"] = escenario_de_url(dict(st.query_params),
                                                               concejos())
     url = st.session_state["_escenario_url"]
-    with st.sidebar:
-        with st.expander("Ubicación", expanded=True):
+    barra = st.container(horizontal=True, vertical_alignment="center", gap="small")
+    with barra:
+        st.markdown('<span class="tb-label">Tus datos</span>', unsafe_allow_html=True)
+        with st.popover("Ubicación", icon=":material/location_on:"):
             opciones = concejos() + [OTRA]
             eleccion = st.selectbox("Concejo o lugar", opciones,
                                     index=opciones.index(url.get("loc", "Teverga")),
@@ -202,14 +207,14 @@ def render_sidebar() -> ScenarioInputs:
             loc_label = lugar_encontrado.nombre
         yield_kwp = produccion_fv(1.0, ubic).yield_kwh_kwp
 
-        with st.expander("Granja", expanded=True):
+        with st.popover("Granja", icon=":material/agriculture:"):
             vacas = st.slider("Vacas", 5, 200, url.get("vacas", 40), step=5,
                               help="Vacas en ordeño. Fija la estimación de consumo eléctrico "
                                    "(516 kWh por vaca y año) si no subes tu factura.")
             up = st.file_uploader("Factura / CSV de consumo (opcional)",
                                   type=["csv", "txt"])
 
-        with st.expander("Sistema solar", expanded=True):
+        with st.popover("Sistema solar", icon=":material/solar_power:"):
             # clamp al rango del slider: con muchas vacas y poco yield, el sugerido
             # podría pasar de 100
             sugerido = min(100, max(3, round(consumo_granja(vacas) / yield_kwp)))
@@ -230,7 +235,7 @@ def render_sidebar() -> ScenarioInputs:
                                          "instalación en suelo. Es la asunción más incierta: "
                                          "pruébala en la ventana Economía.")
 
-        with st.expander("Precios y ayudas", expanded=True):
+        with st.popover("Precios y ayudas", icon=":material/payments:"):
             c3, c4 = st.columns(2)
             precio_compra = c3.number_input("Compra €/kWh", 0.05, 0.60,
                                             url.get("compra", 0.18), step=0.01,
@@ -247,7 +252,7 @@ def render_sidebar() -> ScenarioInputs:
                                   help="Porcentaje de la inversión cubierto a fondo perdido "
                                        "(p. ej. ayudas de modernización de explotaciones).")
 
-        with st.expander("Ajuste fino", expanded=False):
+        with st.popover("Ajuste fino", icon=":material/tune:"):
             base_kwp = st.slider("CAPEX base €/kWp", 800, 1400, url.get("capex", 1000),
                                  step=50,
                                  help="Coste de una instalación FV estándar en suelo, antes "
@@ -274,12 +279,25 @@ def render_sidebar() -> ScenarioInputs:
             if busqueda.strip():
                 params["q"] = busqueda.strip()[:80]
         st.query_params.from_dict(params)
-        with st.expander("Compartir escenario", expanded=False):
+        with st.popover("Compartir", icon=":material/share:"):
             st.caption("Este enlace guarda todos tus datos: mándalo por WhatsApp o "
                        "guárdalo en favoritos.")
             base_url = getattr(st.context, "url", "") or ""
             st.code(url_del_escenario(base_url, params), language=None,
                     wrap_lines=True)
+
+    # Escenario vigente a la caché de sesión (mismas claves que escenario_de_url):
+    # los defaults de los widgets sobreviven a páginas sin barra (portada).
+    vivo: dict = {"loc": eleccion, "vacas": int(vacas), "kwp": int(kwp),
+                  "gcr": float(gcr), "pergola": int(premium_pct),
+                  "compra": float(precio_compra), "exc": float(precio_excedente),
+                  "ayuda": int(ayuda_pct), "capex": int(base_kwp),
+                  "anios": int(horizonte), "deg": float(degradacion_pct)}
+    if eleccion == OTRA:
+        vivo["lat"], vivo["lon"] = float(lat), float(lon)
+        if busqueda.strip():
+            vivo["q"] = busqueda.strip()[:80]
+    st.session_state["_escenario_url"] = vivo
 
     # consumo: importado si hay CSV, si no estimado por vacas
     consumo_anual = consumo_granja(vacas)

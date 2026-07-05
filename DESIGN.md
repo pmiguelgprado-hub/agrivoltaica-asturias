@@ -5,10 +5,10 @@ definen colores propios). Identidad (nombre, mitades del wordmark): `app/core/ma
 
 ## Marca
 
-- Nombre: **PrauSolar** (junto). Wordmark dos tonos: "Prau" claro + "Solar" ámbar,
-  Space Grotesk 700, en la cabecera del panel lateral (pseudos ::before/::after con
-  `order` sobre `stSidebarHeader`).
-- Tagline: "Sol y pasto en la misma finca".
+- Nombre: **CERA** (Comunidades Energéticas Rurales Agroganaderas). Wordmark en la
+  cabecera de navegación superior: pseudo `::before` sobre `stToolbar`, Space Grotesk
+  700 verde. En la portada, dos tonos "CE" verde + "RA" ámbar (`.hero-brand`).
+- Tagline: "Sol, pasto y energía compartida". Subtítulo = el acrónimo desarrollado.
 
 ## Color
 
@@ -24,11 +24,12 @@ definen colores propios). Identidad (nombre, mitades del wordmark): `app/core/ma
 | LINEA | #e3e9e7 | bordes |
 | GRIS_CLARO | #eef2f0 | fondos neutros de gráfica |
 
-Panel lateral (cabina, `[theme.sidebar]` en config.toml): fondo pino `#0e2b1f`,
-superficies `#1b4433`, texto `#dcebe2`, control activo `#4fc48f`, nav activa con barra
-ámbar `#eda73f`. El lienzo principal sigue claro (la app se usa de día, en cocina u
-oficina de cooperativa, a menudo en pantallas viejas con brillo alto); el contraste
-oscuro/claro separa "mis datos" (izquierda) de "los resultados" (derecha).
+Cabecera de navegación superior (`stHeader`): blanco translúcido con blur y borde
+inferior LINEA; página activa con subrayado ámbar (`inset box-shadow`). El lienzo
+principal sigue claro (la app se usa de día, en cocina u oficina de cooperativa, a
+menudo en pantallas viejas con brillo alto). Ya no hay panel lateral: los datos del
+usuario viven en la barra horizontal "Tus datos" (chips píldora `stPopover`), como la
+fila de filtros de un SaaS.
 
 ## Typography
 
@@ -40,12 +41,42 @@ oscuro/claro separa "mis datos" (izquierda) de "los resultados" (derecha).
 
 ## Layout
 
-- `block-container` max 1180px. Sidebar = escenario global agrupado en expanders:
-  Ubicación / Granja / Sistema solar / Precios y ayudas / **Ajuste fino** (CAPEX base,
-  horizonte, degradación — cerrado por defecto; el que no lo toca no lo ve).
+- Navegación **superior horizontal** (`st.navigation(position="top")`): Inicio ·
+  Resumen · Estudio ▾ (Recurso, Economía, Doble uso, Comparar) · Comunidad ▾
+  (Cartera, Cuadro de mando) · Informe ▾. Los testids reales del top-nav son
+  `stTopNavLink`/`stTopNavSection`; el wrapper de la fila es `.rc-overflow`
+  (los `stTopNavLinkContainer` son uno POR enlace).
+- `block-container` max 1180px, `padding-top` 4.4rem (deja sitio a la cabecera fija).
+- Barra "Tus datos" = escenario global en popovers píldora: Ubicación / Granja /
+  Sistema solar / Precios y ayudas / **Ajuste fino** / Compartir. Corre en todas las
+  páginas menos la portada; el escenario vigente se vuelca a
+  `st.session_state["_escenario_url"]` para sobrevivir a la portada (sin barra, los
+  widgets se descartan).
 - Una gráfica protagonista por ventana, ancho completo; secundarias en 2 columnas.
-- KPI tiles en fila (5 hero en Resumen, 3-4 en ventanas profundas); labels reservan
-  2 líneas para que los valores de una fila queden a la misma altura.
+- KPI tiles en fila (5 hero en Resumen, 3-4 en ventanas profundas, 6 en Cuadro de
+  mando); labels reservan 2 líneas para que los valores queden a la misma altura.
+- Cuadro de mando = gramática Power BI: fila de segmentadores (st.pills multi),
+  banda de KPI, gráficas que responden al filtro (barras por granja coloreadas por
+  fase, donut de potencia por fase, dispersión retorno-inversión).
+
+## Principios de web real (síntesis de referencia, 2026-07-06)
+
+Destilado de estudiar cómo diseñan webs los profesionales que construyen con IA
+(vídeos: Apex Studio "Premium Websites in Lovable"; Payton Clark Smith "7 Minutes";
+Tuncay "AI design workflow"; Ming×Liam Ottley "Gemini 3 websites"):
+
+- **Jerarquía visual, no patrón F**: lo más importante, lo más grande y lo más negrita;
+  el resto baja el volumen. CTA sólido de alto contraste (nunca ghost buttons).
+- **60/30/10**: ~60 % neutros (blanco/crema), ~30 % marca (verde), ~10 % acento (ámbar,
+  solo CTAs y protagonismo).
+- **El hero es el 50 % del esfuerzo**: titular display con frase-acento, subtítulo
+  corto, CTA primario + secundario, y la "demo" del producto debajo.
+- **Secciones con nombre propio** (hero → prueba social/datos → features → demo →
+  fuentes/FAQ → footer) en vez de texto plano corrido.
+- **Animación sutil con propósito**: fade-up de entrada, micro-interacciones al cursor,
+  nada flashy; consistente con el tono de marca.
+- **Referencia visual + sistema de diseño escrito** antes de construir; la IA cocina,
+  tú das los ingredientes (colores, fuente, layout, vocabulario: bento/split/flat).
 
 ## Components
 

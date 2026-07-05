@@ -9,6 +9,7 @@ import streamlit as st
 from app.core.economics import consumo_granja
 from app.core.solar import produccion_fv, ubicacion
 from app.ui import croquis, scenario
+from app.core.marca import SUBTITULO
 from app.ui.theme import BRAND_A, BRAND_B, TAGLINE, es
 
 
@@ -42,16 +43,17 @@ cards = "".join(
 
 st.markdown(
     f"""<div class="portada">
-  <div class="anim a1"><span class="eyebrow">Agrivoltaica ganadera · Asturias</span></div>
+  <div class="anim a1"><span class="eyebrow">{SUBTITULO} · Asturias</span></div>
   <div class="hero-brand anim a1">{BRAND_A}<span>{BRAND_B}</span></div>
   <h1 class="hero-h1 anim a2">{TAGLINE}</h1>
   <p class="hero-sub anim a3">Calcula en dos minutos cuánto ahorra tu granja con placas
-  elevadas sobre el prado. Recurso solar real de tu ubicación, cada cifra con su fuente
-  y un informe que puedes imprimir o adjuntar a una solicitud de ayuda.</p>
+  elevadas sobre el prado, con el recurso solar real de tu ubicación y cada cifra con su
+  fuente. Guarda las granjas de tu zona en una cartera, síguelas en un cuadro de mando y
+  llévate el estudio a tu CRM o ERP.</p>
   <div class="cta-row anim a3">
     <a class="cta" href="/resumen" target="_self">Calcula tu granja
       <span class="cta-ico">→</span></a>
-    <a class="cta cta-sec" href="/dobleuso" target="_self">Cómo funciona
+    <a class="cta cta-sec" href="/cartera" target="_self">Gestiona tu comunidad
       <span class="cta-ico">→</span></a>
   </div>
 </div>
@@ -65,5 +67,5 @@ Asturias. Toca una y ajústala a la tuya.</div>
 <div class="pasos anim a6">
   <div class="paso"><b>1</b>Elige tu concejo o busca tu pueblo</div>
   <div class="paso"><b>2</b>Ajusta vacas, placas y precios</div>
-  <div class="paso"><b>3</b>Llévate el informe con fuentes</div>
+  <div class="paso"><b>3</b>Guarda tu cartera y llévate el informe</div>
 </div>""", unsafe_allow_html=True)

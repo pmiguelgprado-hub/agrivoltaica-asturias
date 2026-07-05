@@ -4,10 +4,15 @@ register: product
 
 ## Product purpose
 
-Calculadora agrivoltaica para granjas ganaderas de la cornisa cantábrica. Estima, con
-datos PVGIS reales de cualquier ubicación, cuánto ahorra una granja instalando placas
-elevadas sobre el pasto (pérgola ~4 m), manteniendo el uso ganadero del suelo. Genera
-una memoria imprimible con todas las cifras y su fuente.
+**CERA — Comunidades Energéticas Rurales Agroganaderas.** Plataforma SaaS de estudio y
+gestión de agrivoltaica ganadera en la cornisa cantábrica. Estima, con datos PVGIS
+reales de cualquier ubicación, cuánto ahorra una granja instalando placas elevadas
+sobre el pasto (pérgola ~4 m) manteniendo el uso ganadero del suelo; y gestiona la
+comunidad: cartera de granjas con estados tipo CRM, cuadro de mando económico tipo
+Power BI y exportación en los formatos de importación de CRM/ERP de mercado
+(HubSpot/Odoo/Holded). Genera una memoria imprimible con todas las cifras, su fuente y
+su fundamento teórico (defendible con contenidos de MUII/grado —
+`docs/fundamentos-muii.md`).
 
 ## Users
 
@@ -16,6 +21,8 @@ una memoria imprimible con todas las cifras y su fuente.
 2. **Técnico / evaluador** (ingeniero, jurado de convocatoria): entra por Recurso,
    Economía y Doble uso; espera rigor (PVGIS citado, PR, LCOE, LER, THI, sensibilidad)
    y desconfía de números sin fuente.
+3. **Gestor de comunidad / cooperativa**: entra por Cartera y Cuadro de mando; sigue
+   varias granjas a la vez y se lleva los datos a su CRM/ERP.
 
 Accesibilidad híbrida: Resumen accesible; ventanas profundas técnicas y densas.
 

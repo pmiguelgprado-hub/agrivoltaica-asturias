@@ -1,6 +1,6 @@
 [theme]
 # Tokens alineados con app/ui/theme.py (única fuente de verdad de la paleta).
-# Lienzo blanco con verde natural; el panel lateral va aparte, en pino oscuro.
+# Lienzo blanco con verde natural; navegación superior horizontal (st.navigation top).
 primaryColor = "#15734a"
 backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#f0f5f2"
@@ -8,13 +8,6 @@ textColor = "#1c2a30"
 font = "sans serif"
 baseFontSize = 17
 baseRadius = "0.7rem"
-
-[theme.sidebar]
-# Panel de escenario en pino profundo: cabina de mando, como las apps de energía.
-backgroundColor = "#0e2b1f"
-secondaryBackgroundColor = "#1b4433"
-textColor = "#dcebe2"
-primaryColor = "#4fc48f"
 
 [client]
 # Oculta el menú "Deploy" / hamburguesa: look de producto, no de demo.
