@@ -134,6 +134,24 @@ def sensibilidad_lines(premiums: list[int], curvas: dict[int, list[float]],
     return fig
 
 
+def cashflow_compare(acum_a: list[float], acum_b: list[float]) -> go.Figure:
+    """Flujo acumulado de dos escenarios superpuestos (Comparar)."""
+    fig = go.Figure()
+    fig.add_scatter(x=list(range(len(acum_a))), y=acum_a, mode="lines",
+                    line=dict(color=VERDE, width=3), name="Tu escenario",
+                    hovertemplate="Año %{x}<br>%{y:,.0f} €<extra>Tu escenario</extra>")
+    fig.add_scatter(x=list(range(len(acum_b))), y=acum_b, mode="lines",
+                    line=dict(color=TEAL, width=3, dash="dot"), name="Variante",
+                    hovertemplate="Año %{x}<br>%{y:,.0f} €<extra>Variante</extra>")
+    fig.add_hline(y=0, line=dict(color=GRIS, dash="dash", width=1))
+    fig.update_layout(height=340, xaxis=dict(title="Año", dtick=5),
+                      yaxis=dict(title="€ acumulados"),
+                      legend=dict(orientation="h", y=-.25),
+                      title=dict(text="Dónde cruza cero cada escenario: ahí se recupera "
+                                      "la inversión", font=dict(size=14)), **PLOT)
+    return fig
+
+
 def mapa_ubicacion(lat: float, lon: float, etiqueta: str) -> go.Figure:
     """Mini-mapa con la finca marcada (teselas OSM vía MapLibre, sin token)."""
     fig = go.Figure(go.Scattermap(

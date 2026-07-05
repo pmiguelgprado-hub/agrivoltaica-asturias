@@ -411,3 +411,26 @@ fresco. Cazados y corregidos:
   `PLOT` → tooltips y ejes de TODAS las gráficas en formato español. Verificado por
   hover programático (`Plotly.Fx.hover`): flujo de caja año 25 "23.451 €", sensibilidad
   "14,2 años" (antes "23,451" y "14.2").
+
+## 2026-07-05 · It-15 — ventana Comparar (escenario A/B)
+
+Backlog nº 1 del handoff (encaja con el feedback "personalizable como SAM"). Nueva
+ventana entre Doble uso e Informe.
+
+- **`app/ui/views/comparar.py`**: la variante = `dataclasses.replace` sobre los inputs
+  del panel lateral (misma finca/vacas/consumo; palancas: kWp, ayuda, sobrecoste
+  pérgola, precio compra) + segundo `scenario.compute()` (sin red: la ubicación se
+  reutiliza ya resuelta).
+- **Tabla A/B** (`.cmp` en theme.py): 6 métricas, valores Space Grotesk tabulares y
+  pill de diferencia con semántica (verde=la variante mejora, rojo=empeora, gris=igual;
+  la dirección "mejor" es por-métrica: ahorro alto bien, payback bajo bien). Veredicto
+  en llano ("La variante se paga 0,8 años después."). Estado vacío explícito cuando la
+  variante es idéntica.
+- **`charts.cashflow_compare`**: dos flujos acumulados superpuestos (verde sólido vs
+  teal punteado), título-insight "dónde cruza cero cada escenario".
+- **Verificado e2e en server fresco**: interacción real (slider ayuda 40→35 %) →
+  tabla recalcula (+0,8 años, +1.440 € = 5 % de 28.800 ✓ coherente), pills en rojo,
+  veredicto correcto, gráfica con offset solo en año 0 (física correcta: la ayuda solo
+  cambia el desembolso inicial). Móvil 390 px: tabla cabía 395>356 → wrapper
+  `.cmp-wrap` overflow-x + paddings compactos <640 px; ahora 356=356 sin scroll.
+  81 tests verde (sin core nuevo: la ventana solo compone piezas testeadas).

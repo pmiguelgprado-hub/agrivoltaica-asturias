@@ -56,7 +56,10 @@ oscuro/claro separa "mis datos" (izquierda) de "los resultados" (derecha).
 - `croquis.pergola_svg()`: sección técnica de la pérgola dibujada a código (Doble uso).
   Siempre envuelto en un `<div>` (`.croq-tec` hoja de plano, `.croq` escena portada):
   un `<svg>` desnudo rompe el parser markdown de Streamlit.
-- Gráficas Plotly con layout compartido `PLOT` (fondo blanco, Plex, márgenes cortos).
+- Tabla A/B `.cmp` (Comparar): valores display tabulares + pill `.delta`
+  mejor/peor/igual; siempre dentro de `.cmp-wrap` (scroll horizontal en móvil).
+- Gráficas Plotly con layout compartido `PLOT` (fondo blanco, Plex, márgenes cortos,
+  `separators=",."` = decimales españoles).
 
 ## Motion
 

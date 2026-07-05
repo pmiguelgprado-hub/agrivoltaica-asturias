@@ -112,6 +112,28 @@ _CSS = f"""
   /* croquis técnico (Doble uso): hoja de plano con marco fino */
   .croq-tec {{ background:#fdfcf7; border:1px solid {LINEA}; border-radius:.7rem;
               padding:1.1rem 1.3rem .4rem; margin:.2rem 0 .6rem; }}
+  /* tabla A/B de la ventana Comparar */
+  .cmp {{ width:100%; border-collapse:collapse; margin:.2rem 0 1.1rem; }}
+  .cmp th {{ font-size:.74rem; font-weight:600; color:{GRIS}; text-transform:uppercase;
+            letter-spacing:.045em; text-align:right; padding:.45rem .6rem;
+            border-bottom:1px solid {LINEA}; }}
+  .cmp th:first-child {{ text-align:left; }}
+  .cmp td {{ padding:.55rem .6rem; border-bottom:1px solid {LINEA}; text-align:right;
+            font-variant-numeric:tabular-nums; }}
+  .cmp td:first-child {{ text-align:left; color:{GRIS}; font-size:.9rem; }}
+  .cmp td.v {{ font-family:'Space Grotesk', sans-serif; font-weight:700;
+              font-size:1.05rem; color:{PIZARRA}; white-space:nowrap; }}
+  .cmp .delta {{ display:inline-block; border-radius:999px; padding:.15rem .6rem;
+                font-size:.8rem; font-weight:600; white-space:nowrap; }}
+  .cmp .mejor {{ background:{MUSGO}; color:{VERDE}; }}
+  .cmp .peor {{ background:#f9ecec; color:#a94436; }}
+  .cmp .igual {{ background:{GRIS_CLARO}; color:{GRIS}; }}
+  .cmp-wrap {{ overflow-x:auto; }}
+  @media (max-width: 640px) {{
+    .cmp td, .cmp th {{ padding:.45rem .35rem; }}
+    .cmp td.v {{ font-size:.95rem; }}
+    .cmp td:first-child {{ font-size:.82rem; }}
+  }}
   /* pie de página */
   .foot {{ margin-top:3rem; border-top:1px solid {LINEA}; padding-top:.8rem;
           font-size:.75rem; color:{GRIS}; line-height:1.5; }}

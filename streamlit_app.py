@@ -23,6 +23,7 @@ page = st.navigation([
     st.Page("app/ui/views/recurso.py", title="Recurso y mercado"),
     st.Page("app/ui/views/economia.py", title="Economía"),
     st.Page("app/ui/views/dobleuso.py", title="Doble uso"),
+    st.Page("app/ui/views/comparar.py", title="Comparar"),
     st.Page("app/ui/views/informe.py", title="Informe"),
 ])
 page.run()
