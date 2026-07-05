@@ -12,7 +12,9 @@ header("Doble uso", "Pasto y energía a la vez: suelo, luz y confort del ganado.
 sech("Cómo es la instalación")
 subc("Una pérgola: postes y placas en alto, con el prado intacto debajo.")
 luz_pct = ag.transmitancia_pasto * 100
-st.markdown(croquis.pergola_svg(luz_pct), unsafe_allow_html=True)
+# Envuelto en un div: markdown solo respeta el SVG dentro de un bloque HTML conocido.
+st.markdown(f'<div class="croq-tec">{croquis.pergola_svg(luz_pct)}</div>',
+            unsafe_allow_html=True)
 
 sech("Uso del suelo")
 subc("El pasto sigue ahí: las placas elevadas dejan pasar luz y dan refugio.")

@@ -108,6 +108,9 @@ _CSS = f"""
              color:{PIZARRA}; }}
   .srcnote {{ font-size:.75rem; color:{GRIS}; margin-top:.4rem; line-height:1.5; }}
   .srcnote a {{ color:{TEAL}; }}
+  /* croquis técnico (Doble uso): hoja de plano con marco fino */
+  .croq-tec {{ background:#fdfcf7; border:1px solid {LINEA}; border-radius:.7rem;
+              padding:1.1rem 1.3rem .4rem; margin:.2rem 0 .6rem; }}
   /* pie de página */
   .foot {{ margin-top:3rem; border-top:1px solid {LINEA}; padding-top:.8rem;
           font-size:.75rem; color:{GRIS}; line-height:1.5; }}

@@ -12,8 +12,8 @@ header("Economía", "Inversión, retorno y coste de tu energía.")
 
 c = st.columns(4)
 kpi(c[0], "", "CAPEX", f"{es(ec.capex_eur)} €", f"pérgola +{inp.premium_pct} %")
-kpi(c[1], "sol", "Payback simple", f"{es(ec.payback_anios, 1)}", "años, sin ayuda")
-kpi(c[2], "g2", "Con ayuda", f"{es(ec.payback_con_ayuda_anios, 1)}", f"años, ayuda {inp.ayuda_pct} %")
+kpi(c[1], "sol", "Retorno sin ayuda", f"{es(ec.payback_anios, 1)}", "años")
+kpi(c[2], "g2", "Retorno con ayuda", f"{es(ec.payback_con_ayuda_anios, 1)}", f"años, ayuda {inp.ayuda_pct} %")
 kpi(c[3], "teal", "LCOE", f"{es(ec.lcoe_eur_kwh, 3)} €", "coste kWh propio")
 
 sech("Retorno de la inversión")

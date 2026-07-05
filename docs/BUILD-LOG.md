@@ -353,3 +353,42 @@ ubicación" escribe "Vegadeo, Asturias", pulsa Intro y la app geocodifica y cons
   recurso en la costa occidental); live-check también Cangas de Onís (43,314/-5,066).
   KPIs enteros a 1150 y 1440 px.
 - Loop de mejora activo: cron de sesión cada 2 h (job 93b66e1d).
+
+## 2026-07-05 · It-12 — identidad, portada y escenario compartible (5 commits)
+
+Sesión de diseño dirigida por feedback de Pablo ("diseño muy pobre, plano, poco animado;
+nivel agencia"). Registrada a posteriori; detalle en los mensajes de commit.
+
+- `294bbb4` croquis técnico SVG de la pérgola (`app/ui/croquis.py`, cifras del escenario
+  real) + aviso móvil de sidebar cerrada + tests de croquis (75 verde).
+- `4363581` marca pasa a **PrauSolar** (junto, wordmark dos tonos) + rediseño de la cabina
+  (sidebar pino oscuro, nav con barra ámbar; `config.toml` [theme.sidebar]).
+- `cd30cad` **escenario compartible por URL** (query params ⇄ sidebar) + mini-mapa OSM de
+  la finca en Recurso (`charts.mapa_ubicacion`, Scattermap sin token). 79 tests.
+- `538a001`+`f4dd8d5` **portada** (`views/inicio.py`): hero editorial crema con grano y
+  orbes de luz, croquis animado (rayos girando, haces pulsando, nubes a la deriva),
+  3 granjas tipo con cifras del núcleo real, CTAs pill con física de pulsación,
+  fadeUp escalonado, `prefers-reduced-motion` respetado. 81 tests verde.
+
+## 2026-07-05 · It-13 — pase de pulido impeccable (bugs visuales + consistencia)
+
+Pase `impeccable polish` (registro product) con captura de las 6 ventanas en server
+fresco. Cazados y corregidos:
+
+- **BUG croquis en Doble uso**: el SVG no renderizaba (hueco en blanco + textos del SVG
+  volcados como línea corrida). Causa: tag `<svg>` de apertura multilínea SIN envolver en
+  `<div>` → el parser markdown de Streamlit lo destroza (en la portada funcionaba porque
+  va dentro de un bloque `<div>`). Fix doble: tag de apertura en una línea (croquis.py) +
+  envuelto en `<div class="croq-tec">` (hoja de plano con marco fino, token en theme.py).
+- **Tarjetas de granja tipo**: las 3 decían "se paga en 9,2 años" (ratio kWp/vacas casi
+  idéntico → mismo payback; olía a copy-paste). Ahora línea diferenciadora real: m² de
+  pérgola (122/245/544) + "Ver esta granja" (antes "Ver su caso", rompía el tuteo).
+- **Recurso reequilibrado**: el mapa sale de la columna derecha (dejaba un vacío enorme
+  bajo las barras) y pasa a ancho completo bajo la fila barras|tabla ("Tu finca en el mapa").
+- **Vocabulario consistente**: "Payback simple"/"Con ayuda" → "Retorno sin/con ayuda"
+  (Economía); "Spread" → "Compra frente a vertido · sale a cuenta autoconsumir" (Recurso).
+- **Gotcha de sesión**: `kill $(cat pidfile)` falló silencioso → el server viejo siguió
+  sirviendo módulos cacheados (`theme`/`croquis` importados no se recargan; las views sí).
+  Matar por puerto (`lsof -ti tcp:8511 | xargs kill`) antes de relanzar.
+- Verificado en server fresco: 6 ventanas desktop + portada/Doble uso móvil 390 px.
+  81 tests verde.

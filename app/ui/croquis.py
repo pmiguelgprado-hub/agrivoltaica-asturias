@@ -65,9 +65,9 @@ def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
         haces += (f'<polygon class="haz" points="{x0},{y_viga - 30} {x0 + 38},{y_viga - 30} '
                   f'{x0 + 58},{y_suelo} {x0 + 6},{y_suelo}" fill="{CIELO_LUZ}" opacity=".8"/>')
 
-    return f"""<svg viewBox="0 0 720 300" role="img" xmlns="http://www.w3.org/2000/svg"
-     aria-label="Sección de la pérgola: placas a {altura_m:.0f} metros, vacas pastando debajo"
-     style="max-width:720px;width:100%;font-family:inherit">
+    # El tag de apertura va en UNA línea: los tags multilínea rompen el parser
+    # markdown de Streamlit cuando el SVG no viene envuelto en un bloque <div>.
+    return f"""<svg viewBox="0 0 720 300" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Sección de la pérgola: placas a {altura_m:.0f} metros, vacas pastando debajo" style="max-width:720px;width:100%;font-family:inherit">
   <!-- sol -->
   <circle cx="72" cy="46" r="17" fill="{SOL}"/>
   <g class="rayos" style="transform-origin:72px 46px" stroke="{SOL}" stroke-width="3"

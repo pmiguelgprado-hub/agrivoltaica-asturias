@@ -23,7 +23,7 @@ def _preset(nombre: str, vacas: int) -> dict:
         consumo_anual=consumo_granja(vacas), pesos_carga=None, fuente_consumo="")
     r = scenario.compute(inp)
     return dict(nombre=nombre, vacas=vacas, kwp=kwp,
-                ahorro=r.ec.ahorro_anual_eur, payback=r.ec.payback_con_ayuda_anios,
+                ahorro=r.ec.ahorro_anual_eur, area=r.ag.area_terreno_m2,
                 href=f"/resumen?loc=Teverga&vacas={vacas}&kwp={kwp}")
 
 
@@ -35,8 +35,8 @@ cards = "".join(
     f'<div class="preset-n">{p["nombre"]}</div>'
     f'<div class="preset-d">{p["vacas"]} vacas · {p["kwp"]} kWp</div>'
     f'<div class="preset-v">{es(p["ahorro"])} €<span> / año</span></div>'
-    f'<div class="preset-d">se paga en {es(p["payback"], 1)} años con ayuda</div>'
-    f'<div class="preset-go">Ver su caso <span class="flecha">→</span></div>'
+    f'<div class="preset-d">{es(p["area"])} m² de pérgola, pasto intacto</div>'
+    f'<div class="preset-go">Ver esta granja <span class="flecha">→</span></div>'
     f'</div></a>'
     for p in presets)
 

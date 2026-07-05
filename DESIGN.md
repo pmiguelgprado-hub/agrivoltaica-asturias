@@ -54,6 +54,8 @@ oscuro/claro separa "mis datos" (izquierda) de "los resultados" (derecha).
 - `sech()/subc()`: título de sección + nota gris.
 - `verdict`: caja MUSGO con la frase-resumen accesible.
 - `croquis.pergola_svg()`: sección técnica de la pérgola dibujada a código (Doble uso).
+  Siempre envuelto en un `<div>` (`.croq-tec` hoja de plano, `.croq` escena portada):
+  un `<svg>` desnudo rompe el parser markdown de Streamlit.
 - Gráficas Plotly con layout compartido `PLOT` (fondo blanco, Plex, márgenes cortos).
 
 ## Motion
