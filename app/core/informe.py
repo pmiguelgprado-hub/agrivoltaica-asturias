@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.core.legal import MARCO_LEGAL, ESTADOS
+from app.core.marca import BRAND, TAGLINE, VERDE, PIZARRA, GRIS, LINEA, MUSGO
 
 
 @dataclass
@@ -70,9 +71,9 @@ def _bloque_legal() -> str:
     for it in MARCO_LEGAL:
         etiqueta, color = ESTADOS[it.estado]
         filas.append(
-            f'<p style="margin:.5rem 0"><b>{it.tema}</b> '
-            f'<span style="color:{color};font-size:11pt">[{etiqueta}]</span><br>'
-            f'<span style="font-size:13pt">{it.resumen}</span><br>'
+            f'<p style="margin:.55rem 0 .8rem"><b>{it.tema}</b> '
+            f'<span style="color:{color};font-size:9.5pt;font-weight:600">· {etiqueta}</span><br>'
+            f'<span style="font-size:11.5pt">{it.resumen}</span><br>'
             f'<span class="src">{it.norma} · '
             f'<a href="{it.fuente_url}">{it.fuente_label}</a></span></p>')
     return ("<h2>Marco legal y ayudas</h2>\n"
@@ -81,26 +82,44 @@ def _bloque_legal() -> str:
 
 
 def informe_html(d: DatosInforme) -> str:
-    """Construye el HTML imprimible del informe."""
+    """Construye el HTML imprimible del informe (identidad Prau Solar, ver marca.py)."""
     hoy = date.today().isoformat()
     return f"""<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Informe agrivoltaica · {d.ubicacion}</title>
+<title>{BRAND} · Informe · {d.ubicacion}</title>
 <style>
- @media print {{ .noprint {{ display:none }} }}
- body {{ font-family: Georgia, serif; font-size: 15pt; color:#222; max-width: 820px;
-        margin: 2rem auto; line-height: 1.5; padding: 0 1rem; }}
- h1 {{ font-size: 24pt; color:#3d5220; margin-bottom:0 }}
- h2 {{ font-size: 17pt; color:#5a6b3b; border-bottom:2px solid #cdd9b0; padding-bottom:.2rem }}
- .kpi {{ display:inline-block; min-width: 30%; margin:.4rem 1rem .4rem 0 }}
- .kpi b {{ font-size: 20pt; color:#3d5220; display:block }}
- .src {{ font-size: 11pt; color:#666 }}
+ @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap');
+ @media print {{ .noprint {{ display:none }} body {{ margin:0 auto }} }}
+ body {{ font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; font-size: 12.5pt;
+        color:{PIZARRA}; max-width: 800px; margin: 2rem auto; line-height: 1.55;
+        padding: 0 1rem; }}
+ .brand {{ font-size: 10pt; font-weight: 700; color:{VERDE}; text-transform: uppercase;
+          letter-spacing: .12em; }}
+ h1 {{ font-size: 23pt; margin:.15rem 0 0; letter-spacing:-.01em; }}
+ .meta {{ color:{GRIS}; font-size: 10.5pt; margin:.3rem 0 1.4rem;
+         border-bottom:1px solid {LINEA}; padding-bottom:.9rem; }}
+ h2 {{ font-size: 10.5pt; font-weight: 700; color:{VERDE}; text-transform: uppercase;
+      letter-spacing: .08em; margin: 1.6rem 0 .4rem; }}
+ .verdict {{ background:{MUSGO}; border:1px solid #cfe6da; border-radius:.55rem;
+            padding:.9rem 1.1rem; font-size: 12.5pt; }}
+ .kpi {{ display:inline-block; min-width: 30%; margin:.35rem 1rem .35rem 0;
+        font-size: 9.5pt; text-transform: uppercase; letter-spacing:.05em; color:{GRIS}; }}
+ .kpi b {{ font-size: 17pt; color:{PIZARRA}; display:block; text-transform: none;
+          letter-spacing:-.01em; font-variant-numeric: tabular-nums; }}
+ .src {{ font-size: 9.5pt; color:{GRIS}; }}
+ a {{ color:{VERDE}; }}
+ .foot {{ margin-top:2rem; border-top:1px solid {LINEA}; padding-top:.7rem;
+         font-size: 9.5pt; color:{GRIS}; }}
 </style></head><body>
-<h1>Sol y pasto en la misma finca</h1>
-<p class="src">Estudio de agrivoltaica ganadera · {d.ubicacion} · {hoy}</p>
+<div class="brand">{BRAND}</div>
+<h1>{TAGLINE}</h1>
+<p class="meta">Estudio de agrivoltaica ganadera · {d.ubicacion} · {hoy}</p>
 
-<h2>La granja</h2>
-<p>{d.vacas} vacas · sistema fotovoltaico de <b>{_es(d.kwp)} kWp</b> elevado sobre el prado.</p>
+<div class="verdict">Con <b>{_es(d.kwp)} kWp</b> de placas elevadas sobre el pasto, tu granja
+ de <b>{d.vacas} vacas</b> en <b>{d.ubicacion}</b> ahorra <b>{_es(d.ahorro_anual_eur)} € al
+ año</b>, cubre el <b>{_es(d.cobertura_pct)} %</b> de su electricidad y se recupera en
+ <b>{_es(d.payback_ayuda_anios, 1)} años</b> con la ayuda. Y sin perder pasto: las vacas
+ siguen pastando bajo las placas.</div>
 
 <h2>Lo que produce y ahorra</h2>
 <div class="kpi">Energía al año<b>{_es(d.energia_anual_kwh)} kWh</b></div>
@@ -129,8 +148,11 @@ def informe_html(d: DatosInforme) -> str:
 
 {_bloque_impacto(d)}
 {_bloque_legal()}
-<p class="src">Fuentes: recurso solar de PVGIS v5.2 · consumo 516 kWh/vaca·año (estudio
- Castilla y León) · CAPEX FV 800-1.400 €/kWp (mercado ES 2026) · THI NRC 1971 · factor de
- CO₂ de la red española 0,258 kg/kWh (MITECO 2025). Modelo de pérdidas coherente con PVGIS.
- El sobrecoste de la estructura elevada es una asunción ajustable, no un dato.</p>
+<div class="foot"><b>{BRAND}</b> · {TAGLINE}. Fuentes: recurso solar de PVGIS v5.2 (JRC,
+ Comisión Europea) · consumo 516 kWh/vaca·año (estudio Castilla y León) · CAPEX FV
+ 800-1.400 €/kWp (mercado ES 2026) · THI NRC 1971 · factor de CO₂ de la red española
+ 0,258 kg/kWh (MITECO 2025). Modelo de pérdidas coherente con PVGIS. El sobrecoste de la
+ estructura elevada es una asunción ajustable, no un dato. Este informe es una estimación
+ para orientar la decisión; el proyecto de detalle corresponde a un instalador autorizado.
+</div>
 </body></html>"""

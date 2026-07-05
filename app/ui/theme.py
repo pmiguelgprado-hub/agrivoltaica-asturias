@@ -7,9 +7,8 @@ from __future__ import annotations
 
 import streamlit as st
 
-# Identidad de producto ("prau" = prado en asturiano). Una sola fuente de verdad.
-BRAND = "Prau Solar"
-TAGLINE = "Sol y pasto en la misma finca"
+# Identidad de producto: fuente única en core (la comparte el informe imprimible).
+from app.core.marca import BRAND, TAGLINE
 
 # Paleta (verde natural asturiano + teal secundario + acento solar puntual)
 VERDE = "#15734a"      # brand primario

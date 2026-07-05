@@ -17,9 +17,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # Estados posibles de una norma, ordenados de más firme a más incierto.
+# Colores alineados con la paleta de marca (theme.py / marca.py).
 ESTADOS: dict[str, tuple[str, str]] = {
-    "vigente": ("Vigente", "#0f7a47"),          # verde bosque
-    "principio": ("Principio aprobado", "#b8860b"),  # oro
+    "vigente": ("Vigente", "#15734a"),               # verde de marca
+    "principio": ("Principio aprobado", "#8f5a10"),  # solar oscurecido (legible en blanco)
     "por_concretar": ("Por concretar", "#a15c00"),   # ámbar oscuro = aviso
 }
 

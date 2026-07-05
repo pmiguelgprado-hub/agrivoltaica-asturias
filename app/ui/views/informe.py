@@ -34,7 +34,7 @@ sech("Memoria imprimible")
 subc("El informe recoge todas las cifras de tu escenario con sus fuentes, listo para "
      "imprimir, guardar o adjuntar a una solicitud de ayuda.")
 st.download_button("Descargar informe (HTML)", data=informe_html(datos),
-                   file_name=f"informe_agrivoltaica_{inp.vacas}vacas_{inp.kwp}kWp.html",
+                   file_name=f"prau-solar_{inp.vacas}vacas_{inp.kwp}kWp.html",
                    mime="text/html", type="primary")
 st.caption(f"Fuente del consumo: {inp.fuente_consumo}. Sube tu factura/CSV en el panel "
            "lateral para afinar con tus datos reales.")
