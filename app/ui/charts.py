@@ -118,6 +118,18 @@ def sensibilidad_lines(premiums: list[int], curvas: dict[int, list[float]],
     return fig
 
 
+def mapa_ubicacion(lat: float, lon: float, etiqueta: str) -> go.Figure:
+    """Mini-mapa con la finca marcada (teselas OSM vía MapLibre, sin token)."""
+    fig = go.Figure(go.Scattermap(
+        lat=[lat], lon=[lon], mode="markers",
+        marker=dict(size=15, color=VERDE), text=[etiqueta], hoverinfo="text"))
+    fig.update_layout(
+        map=dict(style="open-street-map", center=dict(lat=lat, lon=lon), zoom=8.2),
+        height=230, margin=dict(l=0, r=0, t=0, b=0), paper_bgcolor="white",
+        showlegend=False)
+    return fig
+
+
 def cashflow_line(acumulado: list[float], payback_anio: float | None) -> go.Figure:
     """Flujo de caja acumulado al horizonte elegido (€). Cruza cero en el payback."""
     anios = list(range(len(acumulado)))

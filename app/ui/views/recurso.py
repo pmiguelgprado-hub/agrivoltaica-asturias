@@ -45,6 +45,10 @@ with col[1]:
 | Temperatura ambiente | {'estimada (regional)' if ubic.tamb_estimada else 'incluida'} |
 | Fuente | {ubic.fuente or 'PVGIS v5.2'} |
 """)
+    if ubic.lat is not None and ubic.lon is not None:
+        # la atribución © OpenStreetMap va integrada en el propio mapa
+        st.plotly_chart(charts.mapa_ubicacion(ubic.lat, ubic.lon, res.inp.loc_label),
+                        width="stretch", config={"scrollZoom": False})
 
 sech("Precio de la electricidad", "teal")
 subc("El precio lo fijas tú (panel lateral), traído de tu factura. Damos una referencia "

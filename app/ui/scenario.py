@@ -32,6 +32,77 @@ COORDS_CONCEJOS = {
 }
 OTRA = "Otra ubicación (PVGIS)"
 
+# Opciones del slider de luz al pasto (GCR de mayor a menor => % de luz creciente).
+GCR_OPCIONES = [0.50, 0.45, 0.40, 0.35, 0.30, 0.25, 0.20]
+
+
+def _num(qp: dict, clave: str, lo: float, hi: float, cast=float):
+    """Lee un número de la query string, acotado al rango; None si falta o no es número."""
+    try:
+        v = cast(str(qp[clave]))
+    except (KeyError, TypeError, ValueError):
+        return None
+    return min(hi, max(lo, v))
+
+
+def escenario_de_url(qp: dict, concejos_validos: list[str]) -> dict:
+    """Defaults de widget desde la URL (?vacas=60&kwp=25…), validados y acotados.
+
+    Devuelve solo las claves presentes y válidas; lo demás usa el default de la app.
+    Así un enlace compartido restaura el escenario completo sin ejecutar nada del enlace.
+    """
+    out: dict = {}
+    loc = qp.get("loc")
+    if loc in concejos_validos:
+        out["loc"] = loc
+    elif loc == "otra":
+        out["loc"] = OTRA
+        lat = _num(qp, "lat", -60.0, 75.0)
+        lon = _num(qp, "lon", -180.0, 180.0)
+        if lat is not None and lon is not None:
+            out["lat"], out["lon"] = lat, lon
+        q = str(qp.get("q", "")).strip()
+        if q:
+            out["q"] = q[:80]
+    v = _num(qp, "vacas", 5, 200, int)
+    if v is not None:
+        out["vacas"] = 5 * round(v / 5)
+    v = _num(qp, "kwp", 3, 100, int)
+    if v is not None:
+        out["kwp"] = v
+    v = _num(qp, "luz", 50, 80, int)
+    if v is not None:                      # % de luz -> GCR más cercano de las opciones
+        out["gcr"] = min(GCR_OPCIONES, key=lambda g: abs((1 - g) * 100 - v))
+    v = _num(qp, "pergola", 30, 100, int)
+    if v is not None:
+        out["pergola"] = 5 * round(v / 5)
+    v = _num(qp, "compra", 0.05, 0.60)
+    if v is not None:
+        out["compra"] = round(v, 2)
+    v = _num(qp, "exc", 0.0, 0.30)
+    if v is not None:
+        out["exc"] = round(v, 2)
+    v = _num(qp, "ayuda", 0, 65, int)
+    if v is not None:
+        out["ayuda"] = 5 * round(v / 5)
+    v = _num(qp, "capex", 800, 1400, int)
+    if v is not None:
+        out["capex"] = 50 * round(v / 50)
+    v = _num(qp, "anios", 15, 30, int)
+    if v is not None:
+        out["anios"] = v
+    v = _num(qp, "deg", 0.3, 0.8)
+    if v is not None:
+        out["deg"] = round(v, 1)
+    return out
+
+
+def url_del_escenario(base_url: str, params: dict) -> str:
+    """URL compartible: base sin query + parámetros del escenario actual."""
+    from urllib.parse import urlencode
+    base = base_url.split("?")[0].split("#")[0]
+    return f"{base}?{urlencode(params)}"
+
 
 @dataclass
 class ScenarioInputs:
@@ -88,17 +159,28 @@ def _resolver_ubicacion(eleccion: str, lat: float, lon: float) -> tuple[Ubicacio
 
 
 def render_sidebar() -> ScenarioInputs:
+    # Un enlace compartido (?vacas=60&kwp=25…) restaura el escenario completo. Se parsea
+    # UNA vez por sesión: al cambiar de página el enlace interno no lleva la query y,
+    # sin la caché, los controles volverían a los defaults.
+    if "_escenario_url" not in st.session_state:
+        st.session_state["_escenario_url"] = escenario_de_url(dict(st.query_params),
+                                                              concejos())
+    url = st.session_state["_escenario_url"]
     with st.sidebar:
         with st.expander("Ubicación", expanded=True):
             opciones = concejos() + [OTRA]
             eleccion = st.selectbox("Concejo o lugar", opciones,
-                                    index=opciones.index("Teverga"),
+                                    index=opciones.index(url.get("loc", "Teverga")),
                                     label_visibility="collapsed")
             lat, lon = COORDS_CONCEJOS.get(eleccion, (43.16, -6.09))
             lugar_encontrado = None
+            busqueda = ""
             if eleccion == OTRA:
+                lat = url.get("lat", 43.16)
+                lon = url.get("lon", -6.09)
                 busqueda = st.text_input(
-                    "Busca tu pueblo o lugar", placeholder="p. ej. Vegadeo, Asturias",
+                    "Busca tu pueblo o lugar", value=url.get("q", ""),
+                    placeholder="p. ej. Vegadeo, Asturias",
                     help="Escribe el pueblo o concejo y pulsa Intro. Si no aparece, "
                          "mete las coordenadas a mano.")
                 if busqueda.strip():
@@ -111,9 +193,9 @@ def render_sidebar() -> ScenarioInputs:
                                    "provincia\" o mete las coordenadas.")
                 if lugar_encontrado is None:
                     c1, c2 = st.columns(2)
-                    lat = c1.number_input("Latitud", -60.0, 75.0, 43.16, step=0.01,
+                    lat = c1.number_input("Latitud", -60.0, 75.0, float(lat), step=0.01,
                                           format="%.3f")
-                    lon = c2.number_input("Longitud", -180.0, 180.0, -6.09, step=0.01,
+                    lon = c2.number_input("Longitud", -180.0, 180.0, float(lon), step=0.01,
                                           format="%.3f")
         ubic, loc_label, aviso = _resolver_ubicacion(eleccion, lat, lon)
         if lugar_encontrado is not None and not aviso:
@@ -121,7 +203,7 @@ def render_sidebar() -> ScenarioInputs:
         yield_kwp = produccion_fv(1.0, ubic).yield_kwh_kwp
 
         with st.expander("Granja", expanded=True):
-            vacas = st.slider("Vacas", 5, 200, 40, step=5,
+            vacas = st.slider("Vacas", 5, 200, url.get("vacas", 40), step=5,
                               help="Vacas en ordeño. Fija la estimación de consumo eléctrico "
                                    "(516 kWh por vaca y año) si no subes tu factura.")
             up = st.file_uploader("Factura / CSV de consumo (opcional)",
@@ -131,49 +213,73 @@ def render_sidebar() -> ScenarioInputs:
             # clamp al rango del slider: con muchas vacas y poco yield, el sugerido
             # podría pasar de 100
             sugerido = min(100, max(3, round(consumo_granja(vacas) / yield_kwp)))
-            kwp = st.slider("Potencia FV (kWp)", 3, 100, int(sugerido), step=1,
+            kwp = st.slider("Potencia FV (kWp)", 3, 100, url.get("kwp", int(sugerido)),
+                            step=1,
                             help="Tamaño del sistema. El valor inicial produce al año "
                                  "aproximadamente lo que consume tu granja.")
             # opciones de mayor a menor GCR: el slider crece hacia la derecha en % de luz
-            gcr = st.select_slider("Luz al pasto",
-                                   options=[0.50, 0.45, 0.40, 0.35, 0.30, 0.25, 0.20],
-                                   value=0.35, format_func=lambda g: f"{int((1 - g) * 100)} %",
+            gcr = st.select_slider("Luz al pasto", options=GCR_OPCIONES,
+                                   value=url.get("gcr", 0.35),
+                                   format_func=lambda g: f"{int((1 - g) * 100)} %",
                                    help="Parte de la luz que sigue llegando al pasto en la "
                                         "franja con placas. Más luz: mejor pasto, más "
                                         "terreno ocupado.")
-            premium_pct = st.slider("Sobrecoste pérgola", 30, 100, 60, step=5,
-                                    format="+%d %%",
+            premium_pct = st.slider("Sobrecoste pérgola", 30, 100, url.get("pergola", 60),
+                                    step=5, format="+%d %%",
                                     help="Sobrecoste de la estructura elevada frente a una "
                                          "instalación en suelo. Es la asunción más incierta: "
                                          "pruébala en la ventana Economía.")
 
         with st.expander("Precios y ayudas", expanded=True):
             c3, c4 = st.columns(2)
-            precio_compra = c3.number_input("Compra €/kWh", 0.05, 0.60, 0.18, step=0.01,
+            precio_compra = c3.number_input("Compra €/kWh", 0.05, 0.60,
+                                            url.get("compra", 0.18), step=0.01,
                                             format="%.2f",
                                             help="Precio final que pagas por kWh, con peajes "
                                                  "e impuestos. Sale en tu factura.")
-            precio_excedente = c4.number_input("Excedente €/kWh", 0.0, 0.30, 0.06, step=0.01,
+            precio_excedente = c4.number_input("Excedente €/kWh", 0.0, 0.30,
+                                               url.get("exc", 0.06), step=0.01,
                                                format="%.2f",
                                                help="Lo que te compensan por cada kWh vertido "
                                                     "a la red (compensación simplificada).")
-            ayuda_pct = st.slider("Ayuda a fondo perdido", 0, 65, 40, step=5, format="%d %%",
+            ayuda_pct = st.slider("Ayuda a fondo perdido", 0, 65, url.get("ayuda", 40),
+                                  step=5, format="%d %%",
                                   help="Porcentaje de la inversión cubierto a fondo perdido "
                                        "(p. ej. ayudas de modernización de explotaciones).")
 
         with st.expander("Ajuste fino", expanded=False):
-            base_kwp = st.slider("CAPEX base €/kWp", 800, 1400, 1000, step=50,
+            base_kwp = st.slider("CAPEX base €/kWp", 800, 1400, url.get("capex", 1000),
+                                 step=50,
                                  help="Coste de una instalación FV estándar en suelo, antes "
                                       "del sobrecoste de la pérgola. Mercado ES 2026: "
                                       "800-1.400 €/kWp según tamaño.")
-            horizonte = st.slider("Horizonte de análisis", 15, 30, 25, step=1,
-                                  format="%d años",
+            horizonte = st.slider("Horizonte de análisis", 15, 30, url.get("anios", 25),
+                                  step=1, format="%d años",
                                   help="Años del flujo de caja. 25 es la vida útil típica "
                                        "garantizada de los módulos.")
-            degradacion_pct = st.slider("Degradación anual", 0.3, 0.8, 0.5, step=0.1,
-                                        format="%.1f %%",
+            degradacion_pct = st.slider("Degradación anual", 0.3, 0.8, url.get("deg", 0.5),
+                                        step=0.1, format="%.1f %%",
                                         help="Pérdida de rendimiento de los módulos por "
                                              "envejecimiento. Garantías típicas: ~0,5 %/año.")
+
+        # El enlace refleja el escenario actual: compartirlo lo reabre tal cual.
+        params = {"loc": "otra" if eleccion == OTRA else eleccion,
+                  "vacas": str(vacas), "kwp": str(kwp), "luz": str(int((1 - gcr) * 100)),
+                  "pergola": str(premium_pct), "compra": f"{precio_compra:.2f}",
+                  "exc": f"{precio_excedente:.2f}", "ayuda": str(ayuda_pct),
+                  "capex": str(int(base_kwp)), "anios": str(horizonte),
+                  "deg": f"{degradacion_pct:.1f}"}
+        if eleccion == OTRA:
+            params["lat"], params["lon"] = f"{lat:.3f}", f"{lon:.3f}"
+            if busqueda.strip():
+                params["q"] = busqueda.strip()[:80]
+        st.query_params.from_dict(params)
+        with st.expander("Compartir escenario", expanded=False):
+            st.caption("Este enlace guarda todos tus datos: mándalo por WhatsApp o "
+                       "guárdalo en favoritos.")
+            base_url = getattr(st.context, "url", "") or ""
+            st.code(url_del_escenario(base_url, params), language=None,
+                    wrap_lines=True)
 
     # consumo: importado si hay CSV, si no estimado por vacas
     consumo_anual = consumo_granja(vacas)
