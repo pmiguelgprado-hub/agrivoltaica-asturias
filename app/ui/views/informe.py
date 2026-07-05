@@ -1,4 +1,5 @@
-"""Ventana Informe — descarga de la memoria + marco legal. El uploader vive en el sidebar."""
+"""Ventana Informe — descarga de la memoria + marco legal. El uploader vive en la barra
+"Tus datos" (popover Granja)."""
 import streamlit as st
 
 from app.ui.theme import header, sech, subc, es
@@ -34,10 +35,10 @@ sech("Memoria imprimible")
 subc("El informe recoge todas las cifras de tu escenario con sus fuentes, listo para "
      "imprimir, guardar o adjuntar a una solicitud de ayuda.")
 st.download_button("Descargar informe (HTML)", data=informe_html(datos),
-                   file_name=f"prausolar_{inp.vacas}vacas_{inp.kwp}kWp.html",
+                   file_name=f"cera_{inp.vacas}vacas_{inp.kwp}kWp.html",
                    mime="text/html", type="primary")
-st.caption(f"Fuente del consumo: {inp.fuente_consumo}. Sube tu factura/CSV en el panel "
-           "lateral para afinar con tus datos reales.")
+st.caption(f"Fuente del consumo: {inp.fuente_consumo}. Sube tu factura/CSV en "
+           "Granja (barra Tus datos) para afinar con tus datos reales.")
 
 sech("Marco legal y ayudas")
 subc("Cada punto enlaza a su fuente oficial. La rentabilidad del sistema se calcula sin "

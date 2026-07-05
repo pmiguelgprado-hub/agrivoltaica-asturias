@@ -36,4 +36,4 @@ def test_respuesta_rota_lanza_error():
 
 def test_user_agent_identificable():
     """Política Nominatim: User-Agent propio, no el de la librería."""
-    assert "prau-solar" in USER_AGENT and "github.com" in USER_AGENT
+    assert "cera-asturias" in USER_AGENT and "github.com" in USER_AGENT

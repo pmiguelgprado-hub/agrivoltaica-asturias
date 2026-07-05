@@ -31,13 +31,22 @@ def test_informe_html_valido_y_con_cifras():
 
 def test_informe_lleva_la_marca():
     html = informe_html(_datos())
-    assert "PrauSolar" in html
-    assert "Sol y pasto en la misma finca" in html
+    assert "CERA" in html
+    assert "Sol, pasto y energía compartida" in html
 
 
 def test_informe_imprimible_tiene_estilo_print():
     html = informe_html(_datos())
     assert "@media print" in html
+
+
+def test_informe_lleva_fundamento_tecnico():
+    """La teoría es defendible: el informe cita los modelos y sus fuentes estándar."""
+    html = informe_html(_datos())
+    assert "Fundamento técnico" in html
+    assert "Dupraz" in html            # LER agrivoltaico
+    assert "IEC 61724" in html         # Performance Ratio
+    assert "RD 244/2019" in html       # autoconsumo
 
 
 def test_bloque_impacto_solo_si_hay_datos():

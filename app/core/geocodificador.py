@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from urllib import error, parse, request
 
 NOMINATIM_API = "https://nominatim.openstreetmap.org/search"
-USER_AGENT = ("prau-solar/1.0 (calculadora agrivoltaica ganadera; "
+USER_AGENT = ("cera-asturias/1.0 (calculadora agrivoltaica ganadera; "
               "https://github.com/pmiguelgprado-hub/agrivoltaica-asturias)")
 
 

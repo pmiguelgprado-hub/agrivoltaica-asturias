@@ -82,7 +82,7 @@ def _bloque_legal() -> str:
 
 
 def informe_html(d: DatosInforme) -> str:
-    """Construye el HTML imprimible del informe (identidad PrauSolar, ver marca.py)."""
+    """Construye el HTML imprimible del informe (identidad CERA, ver marca.py)."""
     hoy = date.today().isoformat()
     return f"""<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
@@ -148,6 +148,16 @@ def informe_html(d: DatosInforme) -> str:
 
 {_bloque_impacto(d)}
 {_bloque_legal()}
+<h2>Fundamento técnico</h2>
+<p class="src">Recurso solar: PVGIS v5.2 (JRC, Comisión Europea; metodología Huld et al.
+ 2012) con modelo de temperatura de célula NOCT, coeficiente de potencia γ y Performance
+ Ratio (IEC 61724-1; Duffie &amp; Beckman, <i>Solar Engineering of Thermal Processes</i>).
+ Autoconsumo simulado hora a hora cruzando la curva de ordeño con la curva solar
+ (compensación simplificada del RD 244/2019). Economía: flujo de caja con degradación y
+ reposición de inversor, payback y LCOE según la definición estándar IEA/NREL. Doble uso
+ del suelo: GCR de diseño fotovoltaico y LER (Dupraz et al. 2011). Confort del ganado:
+ índice THI (NRC 1971). P90 del recurso: variabilidad interanual de PVGIS con hipótesis
+ normal (z = 1,282), práctica habitual de bancabilidad solar.</p>
 <div class="foot"><b>{BRAND}</b> · {TAGLINE}. Fuentes: recurso solar de PVGIS v5.2 (JRC,
  Comisión Europea) · consumo 516 kWh/vaca·año (estudio Castilla y León) · CAPEX FV
  800-1.400 €/kWp (mercado ES 2026) · THI NRC 1971 · factor de CO₂ de la red española
