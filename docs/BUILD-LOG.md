@@ -407,3 +407,7 @@ fresco. Cazados y corregidos:
   las cifras del escenario ("De cada 100 kWh que producen las placas, la granja usa 42…").
 - Capturas README regeneradas (desktop + móvil con la portada nueva). Push a origin
   (repo público ya autorizado): `main` al día en GitHub.
+- **Decimales españoles en Plotly**: `separators=",."` añadido al layout compartido
+  `PLOT` → tooltips y ejes de TODAS las gráficas en formato español. Verificado por
+  hover programático (`Plotly.Fx.hover`): flujo de caja año 25 "23.451 €", sensibilidad
+  "14,2 años" (antes "23,451" y "14.2").

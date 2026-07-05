@@ -21,11 +21,12 @@ GRIS = "#5c6b71"
 LINEA = "#e3e9e7"
 GRIS_CLARO = "#eef2f0"
 
-# Layout común de las figuras Plotly
+# Layout común de las figuras Plotly. separators=",." = decimales españoles
+# (coma decimal, punto de miles) en ejes y tooltips de TODAS las gráficas.
 PLOT = dict(
     paper_bgcolor="white", plot_bgcolor="white",
     font=dict(family="IBM Plex Sans, sans-serif", size=14, color=PIZARRA),
-    margin=dict(l=10, r=10, t=44, b=10),
+    margin=dict(l=10, r=10, t=44, b=10), separators=",.",
 )
 
 _CSS = f"""
