@@ -111,6 +111,56 @@ _CSS = f"""
   /* pie de página */
   .foot {{ margin-top:3rem; border-top:1px solid {LINEA}; padding-top:.8rem;
           font-size:.75rem; color:{GRIS}; line-height:1.5; }}
+  /* ---- portada ---- */
+  @keyframes fadeUp {{ from {{ opacity:0; transform:translateY(14px); }}
+                       to {{ opacity:1; transform:none; }} }}
+  @keyframes girar {{ to {{ transform:rotate(360deg); }} }}
+  @keyframes pulso {{ from {{ opacity:.35; }} to {{ opacity:.9; }} }}
+  .anim {{ opacity:0; animation:fadeUp .6s ease-out forwards; }}
+  .a1 {{ animation-delay:.05s; }} .a2 {{ animation-delay:.18s; }}
+  .a3 {{ animation-delay:.32s; }} .a4 {{ animation-delay:.46s; }}
+  .a5 {{ animation-delay:.60s; }} .a6 {{ animation-delay:.74s; }}
+  .croq .rayos {{ animation:girar 48s linear infinite; }}
+  .croq .haz {{ animation:pulso 3.6s ease-in-out infinite alternate; }}
+  @media (prefers-reduced-motion: reduce) {{
+    .anim {{ animation:none; opacity:1; }}
+    .croq .rayos, .croq .haz {{ animation:none; }}
+  }}
+  .hero {{ padding-top:1.2rem; }}
+  .hero-brand {{ font-family:'Space Grotesk', sans-serif; font-weight:700;
+                font-size:1.3rem; letter-spacing:-.02em; color:{VERDE}; }}
+  .hero-brand span {{ color:{SOL}; }}
+  .hero-h1 {{ font-family:'Space Grotesk', sans-serif; font-size:clamp(2rem, 4vw, 3.1rem);
+             font-weight:700; letter-spacing:-.025em; line-height:1.08; color:{PIZARRA};
+             margin:.5rem 0 .6rem; text-wrap:balance; }}
+  .hero-sub {{ color:{GRIS}; font-size:1.06rem; line-height:1.6; max-width:38rem;
+              margin:0 0 .4rem; }}
+  .hero-sec {{ font-size:.95rem; color:{GRIS}; margin:1.6rem 0 .7rem; }}
+  /* CTA: los page_link de la portada como botones */
+  [data-testid="stPageLink"] a {{ background:{VERDE}; border-radius:.6rem;
+      padding:.55rem 1.2rem; transition:background .2s ease, transform .2s ease; }}
+  [data-testid="stPageLink"] a span {{ color:#fff !important; font-weight:600; }}
+  [data-testid="stPageLink"] a:hover {{ background:#0f5c3a; transform:translateY(-1px); }}
+  [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"] p {{ color:#fff; }}
+  /* tarjetas de granja tipo */
+  .preset-row {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+                gap:1rem; margin:.2rem 0 1.4rem; }}
+  .preset {{ display:block; background:#fff; border:1px solid {LINEA};
+            border-top:3px solid {VERDE2}; border-radius:.7rem; padding:1rem 1.1rem;
+            text-decoration:none; box-shadow:0 1px 3px rgba(15,43,31,.08);
+            transition:box-shadow .2s ease, transform .2s ease; }}
+  .preset:hover {{ transform:translateY(-3px); box-shadow:0 8px 20px rgba(15,43,31,.16);
+                  text-decoration:none; }}
+  .preset-n {{ font-weight:700; color:{PIZARRA}; }}
+  .preset-d {{ font-size:.83rem; color:{GRIS}; margin-top:.15rem; }}
+  .preset-v {{ font-family:'Space Grotesk', sans-serif; font-size:1.5rem; font-weight:700;
+              color:{VERDE}; margin-top:.4rem; font-variant-numeric:tabular-nums; }}
+  /* pasos */
+  .pasos {{ display:flex; gap:1.4rem; flex-wrap:wrap; margin:1rem 0 .6rem; }}
+  .paso {{ color:{GRIS}; font-size:.92rem; display:flex; align-items:center; gap:.55rem; }}
+  .paso b {{ font-family:'Space Grotesk', sans-serif; color:{VERDE}; font-size:1.15rem;
+            background:{MUSGO}; border-radius:50%; width:2rem; height:2rem;
+            display:inline-flex; align-items:center; justify-content:center; }}
   /* tablas markdown de dos columnas sin cabecera: fuera la fila de th vacíos */
   [data-testid="stMarkdownContainer"] table thead tr:not(:has(th:not(:empty))) {{ display: none; }}
   /* En pantallas pequeñas la sidebar arranca cerrada y el ganadero no ve dónde están

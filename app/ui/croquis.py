@@ -59,9 +59,10 @@ def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
                     f'fill="{PIZARRA}" opacity=".18"/>')
 
     # Haces de luz por los huecos entre módulos (y por delante de la primera hilera).
+    # class="haz"/"rayos": ganchos para animar el croquis en la portada (CSS).
     haces = ""
     for x0 in (272, 432):
-        haces += (f'<polygon points="{x0},{y_viga - 30} {x0 + 38},{y_viga - 30} '
+        haces += (f'<polygon class="haz" points="{x0},{y_viga - 30} {x0 + 38},{y_viga - 30} '
                   f'{x0 + 58},{y_suelo} {x0 + 6},{y_suelo}" fill="{CIELO_LUZ}" opacity=".8"/>')
 
     return f"""<svg viewBox="0 0 720 300" role="img" xmlns="http://www.w3.org/2000/svg"
@@ -69,7 +70,8 @@ def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
      style="max-width:720px;width:100%;font-family:inherit">
   <!-- sol -->
   <circle cx="72" cy="46" r="17" fill="{SOL}"/>
-  <g stroke="{SOL}" stroke-width="3" stroke-linecap="round">
+  <g class="rayos" style="transform-origin:72px 46px" stroke="{SOL}" stroke-width="3"
+     stroke-linecap="round">
     <line x1="72" y1="14" x2="72" y2="22"/><line x1="72" y1="70" x2="72" y2="78"/>
     <line x1="40" y1="46" x2="48" y2="46"/><line x1="96" y1="46" x2="104" y2="46"/>
     <line x1="49" y1="23" x2="55" y2="29"/><line x1="89" y1="63" x2="95" y2="69"/>

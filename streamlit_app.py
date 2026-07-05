@@ -18,6 +18,7 @@ _inp = scenario.render_sidebar()
 st.session_state["res"] = scenario.compute(_inp)
 
 page = st.navigation([
+    st.Page("app/ui/views/inicio.py", title="Inicio", default=True),
     st.Page("app/ui/views/resumen.py", title="Resumen"),
     st.Page("app/ui/views/recurso.py", title="Recurso y mercado"),
     st.Page("app/ui/views/economia.py", title="Economía"),
