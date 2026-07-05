@@ -392,3 +392,18 @@ fresco. Cazados y corregidos:
   Matar por puerto (`lsof -ti tcp:8511 | xargs kill`) antes de relanzar.
 - Verificado en server fresco: 6 ventanas desktop + portada/Doble uso móvil 390 px.
   81 tests verde.
+
+## 2026-07-05 · It-14 — segundo pase: fuga del lienzo de portada + craft de gráficas
+
+- **BUG fondo crema en Resumen**: el lienzo cálido de la portada se activaba con
+  `.stApp:has(.hero)`, pero los KPI destacados llevan `class="kpi hero"` → el fondo se
+  colaba en Resumen (única ventana con KPIs hero). Wrapper renombrado a `.portada`.
+  Verificado por computed style: Resumen `background:none`, portada con gradiente.
+- **split_bar**: porcentaje dentro de cada segmento (blanco/pizarra según fondo), eje
+  fuera; su fila de ticks chocaba con la leyenda en Economía y Doble uso.
+- **mensual_bars**: mejor mes en VERDE, peor en tinte claro; la estacionalidad del KPI
+  se ve en la propia gráfica.
+- **Resumen en llano**: donuts "Aprovechas del sol" / "Te cubre el sol" + caption con
+  las cifras del escenario ("De cada 100 kWh que producen las placas, la granja usa 42…").
+- Capturas README regeneradas (desktop + móvil con la portada nueva). Push a origin
+  (repo público ya autorizado): `main` al día en GitHub.

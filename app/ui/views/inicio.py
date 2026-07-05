@@ -41,7 +41,7 @@ cards = "".join(
     for p in presets)
 
 st.markdown(
-    f"""<div class="hero">
+    f"""<div class="portada">
   <div class="anim a1"><span class="eyebrow">Agrivoltaica ganadera · Asturias</span></div>
   <div class="hero-brand anim a1">{BRAND_A}<span>{BRAND_B}</span></div>
   <h1 class="hero-h1 anim a2">{TAGLINE}</h1>

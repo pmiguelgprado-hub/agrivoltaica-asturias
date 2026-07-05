@@ -59,8 +59,14 @@ def dia_curva(gen_dia: list[float], carga: list[float]) -> go.Figure:
 
 
 def mensual_bars(energia_mensual: list[float]) -> go.Figure:
+    """El mejor mes en verde brand y el peor en tinte claro: la estacionalidad
+    (KPI de la ventana Recurso) se ve de un vistazo."""
+    i_max = energia_mensual.index(max(energia_mensual))
+    i_min = energia_mensual.index(min(energia_mensual))
+    colores = [VERDE if i == i_max else "#bcd9c9" if i == i_min else VERDE2
+               for i in range(len(energia_mensual))]
     fig = go.Figure(go.Bar(x=MESES, y=[round(x) for x in energia_mensual],
-                           marker_color=VERDE2, hovertemplate="%{x}<br>%{y} kWh<extra></extra>"))
+                           marker_color=colores, hovertemplate="%{x}<br>%{y} kWh<extra></extra>"))
     fig.update_layout(height=320, xaxis=dict(categoryorder="array", categoryarray=MESES),
                       yaxis=dict(title="kWh"),
                       title=dict(text="Energía generada por mes", font=dict(size=14)), **PLOT)

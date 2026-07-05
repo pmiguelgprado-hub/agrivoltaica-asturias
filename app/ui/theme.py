@@ -130,16 +130,18 @@ _CSS = f"""
     .anim {{ animation:none; opacity:1; }}
     .croq .rayos, .croq .haz, .nube {{ animation:none !important; }}
   }}
-  /* lienzo cálido con orbes de luz y grano de papel, solo cuando hay portada */
-  .stApp:has(.hero) [data-testid="stMain"] {{
+  /* lienzo cálido con orbes de luz y grano de papel, solo cuando hay portada.
+     OJO: la clase del wrapper es .portada, NO .hero — los KPI destacados llevan
+     class="kpi hero" y un :has(.hero) encendía este fondo en Resumen. */
+  .stApp:has(.portada) [data-testid="stMain"] {{
     background:
       radial-gradient(46rem 30rem at 82% -6rem, rgba(217,138,38,.13), transparent 60%),
       radial-gradient(40rem 26rem at -8% 30%, rgba(21,115,74,.08), transparent 60%),
       #fbf9f4; }}
-  .stApp:has(.hero) [data-testid="stMain"]::after {{
+  .stApp:has(.portada) [data-testid="stMain"]::after {{
     content:""; position:fixed; inset:0; pointer-events:none; opacity:.05; z-index:1;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }}
-  .hero {{ padding-top:2.6rem; }}
+  .portada {{ padding-top:2.6rem; }}
   .eyebrow {{ display:inline-block; font-size:.66rem; font-weight:600; color:{VERDE};
              text-transform:uppercase; letter-spacing:.22em; background:rgba(21,115,74,.08);
              border:1px solid rgba(21,115,74,.16); border-radius:999px;

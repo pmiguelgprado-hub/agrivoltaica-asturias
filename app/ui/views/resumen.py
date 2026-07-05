@@ -25,10 +25,13 @@ with cg[0]:
     st.plotly_chart(charts.dia_curva(res.gen_dia, res.carga), width="stretch")
 with cg[1]:
     st.plotly_chart(charts.donut(res.sc.fraccion_autoconsumo * 100, SOL,
-                                 "Autoconsumo", height=160), width="stretch")
+                                 "Aprovechas del sol", height=160), width="stretch")
     st.plotly_chart(charts.donut(ec.cobertura_demanda * 100, TEAL,
-                                 "Cobertura", height=160), width="stretch")
-st.caption("Parte de lo que produce el sol se autoconsume; el resto se vierte a la red.")
+                                 "Te cubre el sol", height=160), width="stretch")
+st.caption(f"De cada 100 kWh que producen las placas, la granja usa "
+           f"{es(res.sc.fraccion_autoconsumo * 100)} al momento y el resto se vierte a la "
+           f"red y se compensa. De cada 100 kWh que consume la granja, "
+           f"{es(ec.cobertura_demanda * 100)} salen del sol.")
 
 sech("En una frase")
 st.markdown(
