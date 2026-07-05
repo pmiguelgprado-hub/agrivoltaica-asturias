@@ -2,6 +2,7 @@
 
 Las tarjetas de granja tipo calculan cifras REALES con el núcleo (Teverga, dato horneado,
 sin red) y enlazan a Resumen con el escenario en la URL (infraestructura de It-14).
+Los CTA y tarjetas son <a> nativos: control total del markup (pill + flecha anidada).
 """
 import streamlit as st
 
@@ -26,41 +27,43 @@ def _preset(nombre: str, vacas: int) -> dict:
                 href=f"/resumen?loc=Teverga&vacas={vacas}&kwp={kwp}")
 
 
+presets = [_preset("Granja pequeña", 20), _preset("Granja mediana", 40),
+           _preset("Granja grande", 90)]
+cards = "".join(
+    f'<a class="preset anim a5" href="{p["href"]}" target="_self">'
+    f'<div class="preset-in">'
+    f'<div class="preset-n">{p["nombre"]}</div>'
+    f'<div class="preset-d">{p["vacas"]} vacas · {p["kwp"]} kWp</div>'
+    f'<div class="preset-v">{es(p["ahorro"])} €<span> / año</span></div>'
+    f'<div class="preset-d">se paga en {es(p["payback"], 1)} años con ayuda</div>'
+    f'<div class="preset-go">Ver su caso <span class="flecha">→</span></div>'
+    f'</div></a>'
+    for p in presets)
+
 st.markdown(
     f"""<div class="hero">
+  <div class="anim a1"><span class="eyebrow">Agrivoltaica ganadera · Asturias</span></div>
   <div class="hero-brand anim a1">{BRAND_A}<span>{BRAND_B}</span></div>
   <h1 class="hero-h1 anim a2">{TAGLINE}</h1>
   <p class="hero-sub anim a3">Calcula en dos minutos cuánto ahorra tu granja con placas
   elevadas sobre el prado. Recurso solar real de tu ubicación, cada cifra con su fuente
   y un informe que puedes imprimir o adjuntar a una solicitud de ayuda.</p>
+  <div class="cta-row anim a3">
+    <a class="cta" href="/resumen" target="_self">Calcula tu granja
+      <span class="cta-ico">→</span></a>
+    <a class="cta cta-sec" href="/dobleuso" target="_self">Cómo funciona
+      <span class="cta-ico">→</span></a>
+  </div>
+</div>
+<div class="stage-shell anim a4"><div class="stage">
+  <div class="nube n1"></div><div class="nube n2"></div>
+  <div class="croq">{croquis.pergola_svg(65.0)}</div>
+</div></div>
+<div class="hero-sec anim a5">Tres granjas tipo, calculadas con datos reales de
+Asturias. Toca una y ajústala a la tuya.</div>
+<div class="preset-row">{cards}</div>
+<div class="pasos anim a6">
+  <div class="paso"><b>1</b>Elige tu concejo o busca tu pueblo</div>
+  <div class="paso"><b>2</b>Ajusta vacas, placas y precios</div>
+  <div class="paso"><b>3</b>Llévate el informe con fuentes</div>
 </div>""", unsafe_allow_html=True)
-
-cta = st.columns([1, 1, 2])
-with cta[0]:
-    st.page_link("app/ui/views/resumen.py", label="Calcula tu granja")
-with cta[1]:
-    st.page_link("app/ui/views/dobleuso.py", label="Cómo funciona")
-
-st.markdown(f'<div class="anim a4 croq">{croquis.pergola_svg(65.0)}</div>',
-            unsafe_allow_html=True)
-
-st.markdown('<div class="hero-sec anim a5">Tres granjas tipo, calculadas con datos '
-            'reales de Asturias. Toca una y ajústala a la tuya.</div>',
-            unsafe_allow_html=True)
-presets = [_preset("Granja pequeña", 20), _preset("Granja mediana", 40),
-           _preset("Granja grande", 90)]
-cards = "".join(
-    f'<a class="preset" href="{p["href"]}" target="_self">'
-    f'<div class="preset-n">{p["nombre"]}</div>'
-    f'<div class="preset-d">{p["vacas"]} vacas · {p["kwp"]} kWp</div>'
-    f'<div class="preset-v">{es(p["ahorro"])} € al año</div>'
-    f'<div class="preset-d">se paga en {es(p["payback"], 1)} años con ayuda</div></a>'
-    for p in presets)
-st.markdown(f'<div class="preset-row anim a5">{cards}</div>', unsafe_allow_html=True)
-
-st.markdown(
-    '<div class="pasos anim a6">'
-    '<div class="paso"><b>1</b>Elige tu concejo o busca tu pueblo</div>'
-    '<div class="paso"><b>2</b>Ajusta vacas, placas y precios</div>'
-    '<div class="paso"><b>3</b>Llévate el informe con fuentes</div>'
-    '</div>', unsafe_allow_html=True)

@@ -111,56 +111,110 @@ _CSS = f"""
   /* pie de página */
   .foot {{ margin-top:3rem; border-top:1px solid {LINEA}; padding-top:.8rem;
           font-size:.75rem; color:{GRIS}; line-height:1.5; }}
-  /* ---- portada ---- */
-  @keyframes fadeUp {{ from {{ opacity:0; transform:translateY(14px); }}
-                       to {{ opacity:1; transform:none; }} }}
+  /* ---- portada (Editorial Luxury: crema, glow, grain, profundidad) ---- */
+  @keyframes fadeUp {{ from {{ opacity:0; transform:translateY(22px); filter:blur(6px); }}
+                       to {{ opacity:1; transform:none; filter:blur(0); }} }}
   @keyframes girar {{ to {{ transform:rotate(360deg); }} }}
   @keyframes pulso {{ from {{ opacity:.35; }} to {{ opacity:.9; }} }}
-  .anim {{ opacity:0; animation:fadeUp .6s ease-out forwards; }}
-  .a1 {{ animation-delay:.05s; }} .a2 {{ animation-delay:.18s; }}
-  .a3 {{ animation-delay:.32s; }} .a4 {{ animation-delay:.46s; }}
-  .a5 {{ animation-delay:.60s; }} .a6 {{ animation-delay:.74s; }}
+  @keyframes deriva {{ from {{ transform:translateX(-8%); }} to {{ transform:translateX(108%); }} }}
+  .anim {{ opacity:0; animation:fadeUp .9s cubic-bezier(.32,.72,0,1) forwards; }}
+  .a1 {{ animation-delay:.05s; }} .a2 {{ animation-delay:.16s; }}
+  .a3 {{ animation-delay:.30s; }} .a4 {{ animation-delay:.44s; }}
+  .a5 {{ animation-delay:.60s; }} .a6 {{ animation-delay:.76s; }}
   .croq .rayos {{ animation:girar 48s linear infinite; }}
-  .croq .haz {{ animation:pulso 3.6s ease-in-out infinite alternate; }}
+  .croq .haz {{ animation:pulso 3.6s cubic-bezier(.45,0,.55,1) infinite alternate; }}
   @media (prefers-reduced-motion: reduce) {{
     .anim {{ animation:none; opacity:1; }}
-    .croq .rayos, .croq .haz {{ animation:none; }}
+    .croq .rayos, .croq .haz, .nube {{ animation:none !important; }}
   }}
-  .hero {{ padding-top:1.2rem; }}
+  /* lienzo cálido con orbes de luz y grano de papel, solo cuando hay portada */
+  .stApp:has(.hero) [data-testid="stMain"] {{
+    background:
+      radial-gradient(46rem 30rem at 82% -6rem, rgba(217,138,38,.13), transparent 60%),
+      radial-gradient(40rem 26rem at -8% 30%, rgba(21,115,74,.08), transparent 60%),
+      #fbf9f4; }}
+  .stApp:has(.hero) [data-testid="stMain"]::after {{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.05; z-index:1;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }}
+  .hero {{ padding-top:2.6rem; }}
+  .eyebrow {{ display:inline-block; font-size:.66rem; font-weight:600; color:{VERDE};
+             text-transform:uppercase; letter-spacing:.22em; background:rgba(21,115,74,.08);
+             border:1px solid rgba(21,115,74,.16); border-radius:999px;
+             padding:.32rem .85rem; }}
   .hero-brand {{ font-family:'Space Grotesk', sans-serif; font-weight:700;
-                font-size:1.3rem; letter-spacing:-.02em; color:{VERDE}; }}
+                font-size:1.3rem; letter-spacing:-.02em; color:{VERDE}; margin-top:1rem; }}
   .hero-brand span {{ color:{SOL}; }}
-  .hero-h1 {{ font-family:'Space Grotesk', sans-serif; font-size:clamp(2rem, 4vw, 3.1rem);
-             font-weight:700; letter-spacing:-.025em; line-height:1.08; color:{PIZARRA};
-             margin:.5rem 0 .6rem; text-wrap:balance; }}
-  .hero-sub {{ color:{GRIS}; font-size:1.06rem; line-height:1.6; max-width:38rem;
-              margin:0 0 .4rem; }}
-  .hero-sec {{ font-size:.95rem; color:{GRIS}; margin:1.6rem 0 .7rem; }}
-  /* CTA: los page_link de la portada como botones */
-  [data-testid="stPageLink"] a {{ background:{VERDE}; border-radius:.6rem;
-      padding:.55rem 1.2rem; transition:background .2s ease, transform .2s ease; }}
-  [data-testid="stPageLink"] a span {{ color:#fff !important; font-weight:600; }}
-  [data-testid="stPageLink"] a:hover {{ background:#0f5c3a; transform:translateY(-1px); }}
-  [data-testid="stPageLink"] a[data-testid="stPageLink-NavLink"] p {{ color:#fff; }}
-  /* tarjetas de granja tipo */
-  .preset-row {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
-                gap:1rem; margin:.2rem 0 1.4rem; }}
-  .preset {{ display:block; background:#fff; border:1px solid {LINEA};
-            border-top:3px solid {VERDE2}; border-radius:.7rem; padding:1rem 1.1rem;
-            text-decoration:none; box-shadow:0 1px 3px rgba(15,43,31,.08);
-            transition:box-shadow .2s ease, transform .2s ease; }}
-  .preset:hover {{ transform:translateY(-3px); box-shadow:0 8px 20px rgba(15,43,31,.16);
-                  text-decoration:none; }}
+  .hero-h1 {{ font-family:'Space Grotesk', sans-serif; font-size:clamp(2.3rem, 4.6vw, 3.7rem);
+             font-weight:700; letter-spacing:-.03em; line-height:1.04; color:{PIZARRA};
+             margin:.5rem 0 .8rem; text-wrap:balance; }}
+  .hero-sub {{ color:{GRIS}; font-size:1.08rem; line-height:1.65; max-width:37rem;
+              margin:0 0 1.4rem; }}
+  .hero-sec {{ font-size:.95rem; color:{GRIS}; margin:2.4rem 0 .9rem; }}
+  /* CTA pill con flecha anidada (isla) y física de pulsación */
+  .cta-row {{ display:flex; gap:.8rem; flex-wrap:wrap; margin-bottom:1rem; }}
+  .cta {{ display:inline-flex; align-items:center; gap:.7rem; background:{VERDE};
+         color:#fff !important; font-weight:600; text-decoration:none !important;
+         border-radius:999px; padding:.62rem .62rem .62rem 1.35rem;
+         box-shadow:0 1px 2px rgba(15,43,31,.18), 0 8px 24px -8px rgba(21,115,74,.45);
+         transition:transform .5s cubic-bezier(.32,.72,0,1),
+                    box-shadow .5s cubic-bezier(.32,.72,0,1); }}
+  .cta:hover {{ transform:translateY(-2px);
+               box-shadow:0 2px 3px rgba(15,43,31,.16), 0 14px 34px -8px rgba(21,115,74,.55); }}
+  .cta:active {{ transform:scale(.98); }}
+  .cta-ico {{ width:1.9rem; height:1.9rem; border-radius:999px; background:rgba(255,255,255,.16);
+             display:inline-flex; align-items:center; justify-content:center;
+             transition:transform .5s cubic-bezier(.32,.72,0,1); }}
+  .cta:hover .cta-ico {{ transform:translateX(3px); }}
+  .cta-sec {{ background:#fff; color:{PIZARRA} !important;
+             box-shadow:0 1px 2px rgba(15,43,31,.10), 0 8px 24px -10px rgba(28,42,48,.28),
+                        inset 0 0 0 1px rgba(28,42,48,.10); }}
+  .cta-sec .cta-ico {{ background:rgba(28,42,48,.06); }}
+  .cta-sec:hover {{ box-shadow:0 2px 3px rgba(15,43,31,.10),
+                              0 14px 34px -10px rgba(28,42,48,.34),
+                              inset 0 0 0 1px rgba(28,42,48,.14); }}
+  /* escena del croquis: doble bisel (bandeja + placa) con cielo de amanecer y nubes */
+  .stage-shell {{ background:rgba(28,42,48,.045); border:1px solid rgba(28,42,48,.07);
+                 border-radius:2rem; padding:.55rem; margin:.6rem 0 0;
+                 box-shadow:0 30px 60px -30px rgba(15,43,31,.25); }}
+  .stage {{ position:relative; overflow:hidden; border-radius:calc(2rem - .55rem);
+           background:linear-gradient(180deg, #fdf6e8 0%, #fbf9f2 46%, #f4f7f1 100%);
+           box-shadow:inset 0 1px 1px rgba(255,255,255,.7); padding:1.2rem 1.2rem .5rem; }}
+  .nube {{ position:absolute; top:9%; width:9rem; height:2.1rem; border-radius:999px;
+          background:#fff; filter:blur(10px); opacity:.75; }}
+  .n1 {{ animation:deriva 68s linear infinite; }}
+  .n2 {{ top:20%; width:6rem; animation:deriva 94s linear infinite;
+        animation-delay:-40s; opacity:.55; }}
+  /* tarjetas de granja tipo: doble bisel + tensión al hover */
+  .preset-row {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
+                gap:1.1rem; margin:.2rem 0 2rem; }}
+  .preset {{ display:block; background:rgba(28,42,48,.045); text-decoration:none !important;
+            border:1px solid rgba(28,42,48,.07); border-radius:1.4rem; padding:.45rem;
+            transition:transform .55s cubic-bezier(.32,.72,0,1),
+                       box-shadow .55s cubic-bezier(.32,.72,0,1);
+            box-shadow:0 14px 34px -22px rgba(15,43,31,.30); }}
+  .preset:hover {{ transform:translateY(-4px);
+                  box-shadow:0 26px 48px -22px rgba(15,43,31,.42); }}
+  .preset:active {{ transform:scale(.99); }}
+  .preset-in {{ background:#fff; border-radius:calc(1.4rem - .45rem);
+               padding:1.05rem 1.15rem; box-shadow:inset 0 1px 1px rgba(255,255,255,.8); }}
   .preset-n {{ font-weight:700; color:{PIZARRA}; }}
   .preset-d {{ font-size:.83rem; color:{GRIS}; margin-top:.15rem; }}
-  .preset-v {{ font-family:'Space Grotesk', sans-serif; font-size:1.5rem; font-weight:700;
-              color:{VERDE}; margin-top:.4rem; font-variant-numeric:tabular-nums; }}
+  .preset-v {{ font-family:'Space Grotesk', sans-serif; font-size:1.65rem; font-weight:700;
+              color:{VERDE}; margin-top:.45rem; font-variant-numeric:tabular-nums;
+              letter-spacing:-.01em; }}
+  .preset-v span {{ font-size:.85rem; color:{GRIS}; font-family:'IBM Plex Sans', sans-serif;
+                   font-weight:500; }}
+  .preset-go {{ margin-top:.75rem; font-size:.85rem; font-weight:600; color:{VERDE};
+               display:flex; align-items:center; gap:.35rem; }}
+  .preset .flecha {{ transition:transform .5s cubic-bezier(.32,.72,0,1); }}
+  .preset:hover .flecha {{ transform:translateX(4px); }}
   /* pasos */
-  .pasos {{ display:flex; gap:1.4rem; flex-wrap:wrap; margin:1rem 0 .6rem; }}
-  .paso {{ color:{GRIS}; font-size:.92rem; display:flex; align-items:center; gap:.55rem; }}
-  .paso b {{ font-family:'Space Grotesk', sans-serif; color:{VERDE}; font-size:1.15rem;
-            background:{MUSGO}; border-radius:50%; width:2rem; height:2rem;
-            display:inline-flex; align-items:center; justify-content:center; }}
+  .pasos {{ display:flex; gap:1.6rem; flex-wrap:wrap; margin:1.2rem 0 2rem; }}
+  .paso {{ color:{GRIS}; font-size:.92rem; display:flex; align-items:center; gap:.6rem; }}
+  .paso b {{ font-family:'Space Grotesk', sans-serif; color:{VERDE}; font-size:1.1rem;
+            background:#fff; border-radius:50%; width:2.1rem; height:2.1rem;
+            display:inline-flex; align-items:center; justify-content:center;
+            box-shadow:0 1px 2px rgba(15,43,31,.12), 0 6px 14px -6px rgba(15,43,31,.25); }}
   /* tablas markdown de dos columnas sin cabecera: fuera la fila de th vacíos */
   [data-testid="stMarkdownContainer"] table thead tr:not(:has(th:not(:empty))) {{ display: none; }}
   /* En pantallas pequeñas la sidebar arranca cerrada y el ganadero no ve dónde están
