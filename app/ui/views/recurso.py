@@ -20,11 +20,11 @@ kpi(c[1], "sol", "Irradiación POA", f"{es(ubic.poa_anual)}", "kWh/m²·año")
 kpi(c[2], "teal", "PR estimado", f"{es(prod.performance_ratio * 100)} %", "rendimiento")
 kpi(c[3], "g2", "Estacionalidad", f"{es(estacionalidad, 1)}×", "mejor mes frente a peor")
 
-st.plotly_chart(charts.firma_heat(res.matriz), use_container_width=True)
+st.plotly_chart(charts.firma_heat(res.matriz), width="stretch")
 
 col = st.columns(2)
 with col[0]:
-    st.plotly_chart(charts.mensual_bars(prod.energia_mensual_kwh), use_container_width=True)
+    st.plotly_chart(charts.mensual_bars(prod.energia_mensual_kwh), width="stretch")
 with col[1]:
     st.markdown("**Detalle del recurso (tu ubicación)**")
     def _f(v, suf="", dec=0):
@@ -42,7 +42,7 @@ with col[1]:
 | Inclinación óptima | {_f(ubic.slope, '°')} |
 | Orientación | Sur (0°) |
 | Pérdidas de sistema | {_f(ubic.perdidas_pct, ' %', 0)} |
-| Tamb | {'estimada (regional)' if ubic.tamb_estimada else 'incluida'} |
+| Temperatura ambiente | {'estimada (regional)' if ubic.tamb_estimada else 'incluida'} |
 | Fuente | {ubic.fuente or 'PVGIS v5.2'} |
 """)
 

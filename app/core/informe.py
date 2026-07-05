@@ -88,9 +88,9 @@ def informe_html(d: DatosInforme) -> str:
 <html lang="es"><head><meta charset="utf-8">
 <title>{BRAND} · Informe · {d.ubicacion}</title>
 <style>
- @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap');
+ /* Sin fuentes remotas: el informe debe verse igual sin conexión (imprimir en el pueblo). */
  @media print {{ .noprint {{ display:none }} body {{ margin:0 auto }} }}
- body {{ font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; font-size: 12.5pt;
+ body {{ font-family: 'Segoe UI', 'Helvetica Neue', system-ui, -apple-system, sans-serif; font-size: 12.5pt;
         color:{PIZARRA}; max-width: 800px; margin: 2rem auto; line-height: 1.55;
         padding: 0 1rem; }}
  .brand {{ font-size: 10pt; font-weight: 700; color:{VERDE}; text-transform: uppercase;

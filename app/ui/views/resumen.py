@@ -20,7 +20,7 @@ kpi(c[3], "g2", "Tu kWh cuesta", f"{es(ec.lcoe_eur_kwh, 3)} €", f"la red ≈ {
 kpi(c[4], "green", "Doble uso", f"{es(ag.ler, 2)}×", "pasto + energía", hero=True)
 
 sech("El día de tu granja")
-st.plotly_chart(charts.dia_curva(res.gen_dia, res.carga), use_container_width=True)
+st.plotly_chart(charts.dia_curva(res.gen_dia, res.carga), width="stretch")
 st.caption("Parte de lo que produce el sol se autoconsume; el resto se vierte a la red.")
 
 sech("En una frase")

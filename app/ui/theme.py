@@ -84,6 +84,19 @@ _CSS = f"""
   /* pie de página */
   .foot {{ margin-top:3rem; border-top:1px solid {LINEA}; padding-top:.8rem;
           font-size:.75rem; color:{GRIS}; line-height:1.5; }}
+  /* tablas markdown de dos columnas sin cabecera: fuera la fila de th vacíos */
+  [data-testid="stMarkdownContainer"] table thead tr:not(:has(th:not(:empty))) {{ display: none; }}
+  /* En pantallas pequeñas la sidebar arranca cerrada y el ganadero no ve dónde están
+     sus datos: aviso una línea, solo móvil y solo con el panel cerrado. */
+  @media (max-width: 640px) {{
+    .stApp:has([data-testid="stSidebar"][aria-expanded="false"])
+    [data-testid="stMainBlockContainer"]::before {{
+      content: "Tus datos (vacas, placas, precio) están en el menú: toca las flechas de arriba a la izquierda.";
+      display: block; background: {MUSGO}; border: 1px solid #cfe6da; border-radius: .6rem;
+      padding: .6rem .8rem; margin-bottom: 1rem; font-size: .84rem; color: {PIZARRA};
+      line-height: 1.45;
+    }}
+  }}
   /* file_uploader en español: fuera instrucciones en inglés, botón "Elegir archivo" */
   [data-testid="stFileUploaderDropzoneInstructions"] {{ display:none; }}
   [data-testid="stFileUploaderDropzone"] {{ padding:.5rem 1rem; }}

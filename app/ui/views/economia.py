@@ -17,7 +17,7 @@ kpi(c[2], "g2", "Con ayuda", f"{es(ec.payback_con_ayuda_anios, 1)}", f"años, ay
 kpi(c[3], "teal", "LCOE", f"{es(ec.lcoe_eur_kwh, 3)} €", "coste kWh propio")
 
 sech("Retorno de la inversión")
-st.plotly_chart(charts.cashflow_line(fc.acumulado_eur, fc.payback_anio), use_container_width=True)
+st.plotly_chart(charts.cashflow_line(fc.acumulado_eur, fc.payback_anio), width="stretch")
 st.caption("Incluye degradación del módulo (~0,5 %/año) y reemplazo del inversor (≈ año 12).")
 
 col = st.columns(2)
@@ -26,7 +26,7 @@ with col[0]:
     frac_modulos = 1 - frac_estructura
     st.plotly_chart(charts.split_bar(frac_modulos * 100, "Módulos + inversor",
                                      "Estructura (pérgola)", "Reparto del CAPEX"),
-                    use_container_width=True)
+                    width="stretch")
     st.markdown(
         f"""
 | | |
@@ -46,7 +46,7 @@ with col[1]:
     st.plotly_chart(
         charts.sensibilidad_lines(premiums, curvas, inp.premium_pct, inp.ayuda_pct,
                                   ec.payback_con_ayuda_anios),
-        use_container_width=True)
+        width="stretch")
     st.markdown(
         '<div class="srcnote">El sobrecoste de la pérgola (altura de vacuno, ~4 m, cargas de '
         'viento) es la asunción más incierta del modelo: la literatura lo sitúa entre +50 y '
