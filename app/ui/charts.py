@@ -78,13 +78,23 @@ def firma_heat(matriz: list[list[float]]) -> go.Figure:
 
 
 def split_bar(pct_a: float, label_a: str, label_b: str, titulo: str) -> go.Figure:
-    """Barra horizontal apilada A/B (reutilizable: luz al pasto, reparto de CAPEX…)."""
+    """Barra horizontal apilada A/B (reutilizable: luz al pasto, reparto de CAPEX…).
+
+    El porcentaje va DENTRO de cada segmento; el eje sobra (y su fila de ticks
+    chocaba con la leyenda)."""
     fig = go.Figure()
     fig.add_bar(y=[""], x=[pct_a], orientation="h", name=label_a,
-                marker_color=VERDE2, hovertemplate=label_a + " %{x:.0f}%<extra></extra>")
+                marker_color=VERDE2, text=[f"{es(pct_a)} %"],
+                textposition="inside", insidetextanchor="middle",
+                textfont=dict(color="white", size=15, family="IBM Plex Sans, sans-serif"),
+                hovertemplate=label_a + " %{x:.0f}%<extra></extra>")
     fig.add_bar(y=[""], x=[100 - pct_a], orientation="h", name=label_b,
-                marker_color="#9bb0a6", hovertemplate=label_b + " %{x:.0f}%<extra></extra>")
-    fig.update_layout(barmode="stack", height=170, xaxis=dict(range=[0, 100], ticksuffix=" %"),
+                marker_color="#9bb0a6", text=[f"{es(100 - pct_a)} %"],
+                textposition="inside", insidetextanchor="middle",
+                textfont=dict(color=PIZARRA, size=15, family="IBM Plex Sans, sans-serif"),
+                hovertemplate=label_b + " %{x:.0f}%<extra></extra>")
+    fig.update_layout(barmode="stack", height=150,
+                      xaxis=dict(range=[0, 100], visible=False),
                       yaxis=dict(showticklabels=False),
                       legend=dict(orientation="h", y=-.35, traceorder="normal"),
                       title=dict(text=titulo, font=dict(size=14)), **PLOT)
