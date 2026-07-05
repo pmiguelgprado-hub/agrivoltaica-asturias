@@ -72,6 +72,26 @@ PVGIS_YIELD_REF_CONCEJOS = {"Tineo": 1219.5, "Cangas del Narcea": 1243.4, "Somie
                             "Teverga": 1159.5, "Grado": 1156.9}
 PVGIS_YIELD_REF = PVGIS_YIELD_REF_CONCEJOS["Tineo"]  # compat con tests existentes
 
+# Variabilidad interanual RELATIVA del recurso (SD_y / E_y de PVGIS PVcalc v5.2, misma
+# llamada para numerador y denominador; consultado 2026-07-05 en las coordenadas de
+# COORDS_CONCEJOS). Adimensional: se aplica al yield del modelo para estimar el P90.
+PVGIS_SD_REL_CONCEJOS = {"Tineo": 0.0272, "Cangas del Narcea": 0.0309, "Somiedo": 0.0371,
+                         "Teverga": 0.0390, "Grado": 0.0323}
+
+# Cuantil 90 de la normal estándar: P90 = P50 - 1,282·σ (convención bancaria FV).
+Z_P90 = 1.282
+
+
+def yield_p90(yield_kwh_kwp: float, sd_rel: float | None) -> float | None:
+    """Producción anual que se supera 9 de cada 10 años (variabilidad interanual).
+
+    `sd_rel` = SD_y/E_y de PVGIS (misma llamada). None si no hay dato: mejor no
+    enseñar un P90 que inventarlo.
+    """
+    if sd_rel is None or sd_rel <= 0:
+        return None
+    return yield_kwh_kwp * (1.0 - Z_P90 * sd_rel)
+
 # Temperatura ambiente media mensual [C]. Fuente: AEMET, normales 1991-2020 (Oviedo, estación
 # de referencia; los concejos de montaña son algo más frescos -> conservador para el derating
 # térmico). Efecto de 2º orden frente a la POA; se usa la misma serie para todos los concejos.
@@ -95,6 +115,7 @@ class Ubicacion:
     elevacion: float | None = None    # altitud [m]
     perdidas_pct: float | None = None # pérdidas totales PVGIS [%]
     tamb_estimada: bool = False       # True si Tamb es un default regional, no de la ubicación
+    sd_rel: float | None = None       # variabilidad interanual relativa (SD_y/E_y, PVGIS)
 
     def __post_init__(self) -> None:
         if len(self.poa_mensual) != 12 or len(self.tamb_mensual) != 12:
@@ -114,6 +135,7 @@ def ubicacion(nombre: str = "Tineo") -> Ubicacion:
         poa_mensual=list(POA_CONCEJOS[nombre]),
         tamb_mensual=list(TAMB_ASTURIAS),
         provisional=False,
+        sd_rel=PVGIS_SD_REL_CONCEJOS.get(nombre),
     )
 
 
@@ -151,10 +173,13 @@ def parse_pvgis(data: dict) -> dict:
     tot = out["totals"]["fixed"]
     fixed = data["inputs"]["mounting_system"]["fixed"]
     loc = data["inputs"]["location"]
+    sd_y = tot.get("SD_y")
+    e_y = float(tot["E_y"])
     return {
         "poa_mensual": poa_mensual,
         "poa_anual": float(tot["H(i)_y"]),
-        "yield_ref": float(tot["E_y"]),          # kWh/kWp·año (referencia PVGIS)
+        "yield_ref": e_y,                        # kWh/kWp·año (referencia PVGIS)
+        "sd_rel": float(sd_y) / e_y if sd_y and e_y > 0 else None,
         "perdidas_pct": abs(float(tot.get("l_total", 0.0))),
         "slope": float(fixed["slope"]["value"]),
         "azimuth": float(fixed["azimuth"]["value"]),
@@ -196,6 +221,7 @@ def ubicacion_pvgis(lat: float, lon: float, *, loss: float = 14.0,
         lat=p["lat"], lon=p["lon"], slope=p["slope"], azimuth=p["azimuth"],
         elevacion=p["elevacion"], perdidas_pct=p["perdidas_pct"],
         tamb_estimada=tamb_mensual is None,
+        sd_rel=p["sd_rel"],
     )
 
 

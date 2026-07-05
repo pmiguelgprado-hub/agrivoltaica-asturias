@@ -1,6 +1,7 @@
 """Ventana Recurso y mercado — recurso solar (PVGIS, cualquier ubicación) + precio."""
 import streamlit as st
 
+from app.core.solar import yield_p90
 from app.ui import charts
 from app.ui.theme import header, kpi, sech, subc, es
 
@@ -34,6 +35,10 @@ with col[1]:
                   f"{es(abs(ubic.lon), 2)}° {'E' if ubic.lon >= 0 else 'O'}")
     else:
         coords = "—"
+    p90 = yield_p90(res.yield_kwp, ubic.sd_rel)
+    fila_p90 = (f"| Año malo (P90) | {es(p90)} kWh/kWp |\n"
+                f"| Variabilidad entre años | ± {es(ubic.sd_rel * 100, 1)} % |\n"
+                if p90 is not None else "")
     st.markdown(
         f"""
 | | |
@@ -42,9 +47,14 @@ with col[1]:
 | Inclinación óptima | {_f(ubic.slope, '°')} |
 | Orientación | Sur (0°) |
 | Pérdidas de sistema | {_f(ubic.perdidas_pct, ' %', 0)} |
-| Temperatura ambiente | {'estimada (regional)' if ubic.tamb_estimada else 'incluida'} |
+{fila_p90}| Temperatura ambiente | {'estimada (regional)' if ubic.tamb_estimada else 'incluida'} |
 | Fuente | {ubic.fuente or 'PVGIS v5.2'} |
 """)
+    if p90 is not None:
+        st.markdown(
+            '<div class="srcnote">P90: producción anual que se supera 9 de cada 10 años. '
+            'Sale de la variabilidad entre años del histórico de PVGIS (SD interanual) '
+            'aplicada a la productividad de tu escenario.</div>', unsafe_allow_html=True)
 
 # El mapa va a lo ancho: equilibra la fila de columnas y luce la finca.
 if ubic.lat is not None and ubic.lon is not None:

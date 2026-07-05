@@ -434,3 +434,28 @@ ventana entre Doble uso e Informe.
   cambia el desembolso inicial). Móvil 390 px: tabla cabía 395>356 → wrapper
   `.cmp-wrap` overflow-x + paddings compactos <640 px; ahora 356=356 sin scroll.
   81 tests verde (sin core nuevo: la ventana solo compone piezas testeadas).
+
+## 2026-07-05 · It-16 — P90 interanual en Recurso (con fuente PVGIS, no inventado)
+
+Cierra el backlog "P50/P90". Decisiones de alcance del resto del backlog:
+- **THI estacional: DESCARTADO con criterio técnico.** THI es un índice de estrés por
+  CALOR; un "THI de invierno" sería pseudo-rigor. El beneficio invernal (refugio de
+  lluvia/viento) ya está cualitativo en "Beneficio agronómico" y es el mensaje honesto
+  para clima oceánico.
+- **Export PNG: ya existía** (modebar de Plotly al pasar el cursor, icono cámara). Nada
+  que construir.
+
+P90:
+- PVGIS PVcalc v5.2 devuelve `SD_y` (desviación estándar interanual). `parse_pvgis`
+  extrae `sd_rel = SD_y/E_y` (misma llamada, coherente); para los 5 concejos horneados
+  se consultó PVGIS en vivo (2026-07-05) y se horneó `PVGIS_SD_REL_CONCEJOS`
+  (2,7-3,9 %). OJO: se hornea la variabilidad RELATIVA, no la absoluta — el E_y de la
+  llamada actual de Somiedo no cuadra con el yield horneado (punto/horizonte distinto),
+  pero el cociente es espacialmente suave y sí es transferible.
+- `solar.yield_p90(yield, sd_rel)` = yield·(1 − 1,282·sd_rel) (cuantil 90 normal,
+  convención bancaria FV). Devuelve None sin dato: la UI oculta la fila antes que
+  inventar un número.
+- Recurso: filas "Año malo (P90)" y "Variabilidad entre años" en el detalle + nota en
+  llano ("producción que se supera 9 de cada 10 años").
+- **4 tests nuevos (85 verde)**: sd_rel del fixture real, P90 Teverga = 1.102 kWh/kWp
+  (verificado también en la UI), None sin dato, los 5 concejos tienen sd_rel.

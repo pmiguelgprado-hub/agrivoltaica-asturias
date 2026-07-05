@@ -131,3 +131,36 @@ def test_parse_pvgis_meses_incompletos_falla():
     }
     with pytest.raises(PvgisError):
         parse_pvgis(data)
+
+
+# --- P90 interanual (variabilidad SD_y/E_y de PVGIS) ---
+from app.core.solar import yield_p90, ubicacion, PVGIS_SD_REL_CONCEJOS, Z_P90
+
+
+def test_parse_pvgis_sd_rel():
+    """El fixture real trae SD_y=45,16 con E_y=1158,51 → sd_rel ≈ 3,9 %."""
+    p = parse_pvgis(json.loads(_FIXT.read_text()))
+    assert p["sd_rel"] is not None
+    assert abs(p["sd_rel"] - 45.16 / 1158.51) < 1e-6
+
+
+def test_yield_p90_teverga():
+    """P90 < P50 y en el orden correcto: 1.160 · (1 − 1,282·0,039) ≈ 1.102."""
+    u = ubicacion("Teverga")
+    y = produccion_fv(1.0, u).yield_kwh_kwp
+    p90 = yield_p90(y, u.sd_rel)
+    assert p90 is not None and p90 < y
+    assert abs(p90 - y * (1 - Z_P90 * PVGIS_SD_REL_CONCEJOS["Teverga"])) < 1e-9
+    assert 0.93 < p90 / y < 0.98  # variabilidad asturiana ~3-4 %: P90 recorta 3,5-5 %
+
+
+def test_yield_p90_sin_dato_devuelve_none():
+    """Sin SD no se inventa un P90: None (la UI oculta la fila)."""
+    assert yield_p90(1200.0, None) is None
+    assert yield_p90(1200.0, 0.0) is None
+
+
+def test_todos_los_concejos_tienen_sd_rel():
+    for c in POA_CONCEJOS:
+        u = ubicacion(c)
+        assert u.sd_rel is not None and 0.01 < u.sd_rel < 0.08, c
