@@ -12,24 +12,44 @@ definen colores propios). Identidad (nombre, mitades del wordmark): `app/core/ma
 
 ## Color
 
+Paleta institucional (2026-07-06): verde de la **Fundación Caja Rural de Asturias**
++ azul y dorado de la **bandera de Asturias** (cruz dorada sobre azul), en vez de un
+verde genérico "renovable". Fuente: hex extraídos de cajaruraldeasturias.com/
+fundacioncajaruraldeasturias.com (verde `#01603d`) y de la bandera oficial de
+Asturias (dorado de la cruz).
+
 | Token | Hex | Uso |
 |---|---|---|
-| VERDE | #15734a | brand primario, acciones, protagonismo |
-| VERDE2 | #2e9e6b | energía / positivo (barras, donuts) |
-| MUSGO | #eaf3ee | tinte de superficie destacada (veredicto) |
-| TEAL | #2b7a78 | secundario frío (consumo, mercado) |
-| SOL | #d98a26 | acento solar, MUY puntual (generación, payback) |
+| VERDE | #01603d | brand primario — verde institucional FCR Asturias |
+| VERDE2 | #3d8f63 | energía / positivo (barras, donuts) |
+| MUSGO | #e7f1ec | tinte de superficie destacada (veredicto) |
+| TEAL | #2f5f8a | secundario frío — azul de la bandera de Asturias, atenuado |
+| SOL | #c9960f | acento dorado — cruz de Asturias / amarillo corporativo FCR |
 | PIZARRA | #1c2a30 | texto principal |
 | GRIS | #5c6b71 | texto secundario |
 | LINEA | #e3e9e7 | bordes |
 | GRIS_CLARO | #eef2f0 | fondos neutros de gráfica |
 
+Tokens duplicados a mano en 3 sitios (mantener en sync si se retinta de nuevo):
+`app/ui/theme.py` (paleta completa + CSS), `app/core/marca.py` (subset para el
+informe imprimible, que no puede importar theme por la separación core/UI),
+`app/core/legal.py` (hex sueltos en `ESTADOS`, comentados con su origen).
+
 Cabecera de navegación superior (`stHeader`): blanco translúcido con blur y borde
-inferior LINEA; página activa con subrayado ámbar (`inset box-shadow`). El lienzo
+inferior LINEA; página activa con subrayado dorado (`inset box-shadow`). El lienzo
 principal sigue claro (la app se usa de día, en cocina u oficina de cooperativa, a
-menudo en pantallas viejas con brillo alto). Ya no hay panel lateral: los datos del
-usuario viven en la barra horizontal "Tus datos" (chips píldora `stPopover`), como la
-fila de filtros de un SaaS.
+menudo en pantallas viejas con brillo alto), pero ya no es blanco plano: todas las
+ventanas interiores llevan una veladura radial muy tenue verde+azul (`[data-testid=
+"stMain"]`), la portada sube la intensidad con su propio degradado cálido. Ya no hay
+panel lateral: los datos del usuario viven en la barra horizontal "Tus datos" (chips
+píldora `stPopover`) dentro de una banda con marco y tinte suave, como la fila de
+filtros de un SaaS — ya no flota sobre blanco.
+
+**Profundidad (2026-07-06)**: las gráficas Plotly (`[data-testid="stPlotlyChart"]`)
+llevan tarjeta (fondo blanco, borde LINEA, radio, sombra) para no flotar sobre el
+fondo — mismo lenguaje visual que los KPI. Sin padding propio: el margin interno de
+`PLOT` (charts.py) ya da aire; añadir padding en la tarjeta recorta títulos/anotaciones
+del propio Plotly. Los separadores (`st.divider()`) desvanecen en vez de cortar en seco.
 
 ## Typography
 

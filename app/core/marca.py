@@ -12,8 +12,9 @@ TAGLINE = "Sol, pasto y energía compartida"
 BRAND_A, BRAND_B = "CE", "RA"
 
 # Tokens de color compartidos con app/ui/theme.py (allí está la paleta completa).
-VERDE = "#15734a"
+# Identidad institucional: verde Fundación Caja Rural de Asturias + Asturias.
+VERDE = "#01603d"
 PIZARRA = "#1c2a30"
 GRIS = "#5c6b71"
 LINEA = "#e3e9e7"
-MUSGO = "#eaf3ee"
+MUSGO = "#e7f1ec"

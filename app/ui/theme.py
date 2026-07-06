@@ -10,12 +10,13 @@ import streamlit as st
 # Identidad de producto: fuente única en core (la comparte el informe imprimible).
 from app.core.marca import BRAND, BRAND_A, BRAND_B, TAGLINE
 
-# Paleta (verde natural asturiano + teal secundario + acento solar puntual)
-VERDE = "#15734a"      # brand primario
-VERDE2 = "#2e9e6b"     # energía / positivo
-MUSGO = "#eaf3ee"      # tinte verde claro
-TEAL = "#2b7a78"       # secundario frío
-SOL = "#d98a26"        # acento solar (uso puntual)
+# Paleta institucional: verde Fundación Caja Rural de Asturias + azul y dorado
+# de la bandera de Asturias (cruz dorada sobre azul), acento solar puntual.
+VERDE = "#01603d"      # brand primario — verde Fundación Caja Rural de Asturias
+VERDE2 = "#3d8f63"     # energía / positivo (derivado, más luz que el primario)
+MUSGO = "#e7f1ec"      # tinte verde claro
+TEAL = "#2f5f8a"       # secundario frío — azul de la bandera de Asturias, atenuado
+SOL = "#c9960f"        # acento dorado — cruz de Asturias / amarillo corporativo FCR
 PIZARRA = "#1c2a30"    # texto
 GRIS = "#5c6b71"
 LINEA = "#e3e9e7"
@@ -39,7 +40,30 @@ _CSS = f"""
     font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', 'Material Icons' !important;
   }}
   .stApp {{ background: #ffffff; }}
+  /* lienzo de las ventanas interiores: verde + azul institucionales en veladura muy
+     tenue, para que el fondo no lea como papel en blanco (la portada, más abajo,
+     sube la intensidad con su propio degradado cálido). */
+  [data-testid="stMain"] {{
+    background:
+      radial-gradient(52rem 30rem at 90% -10rem, rgba(1,96,61,.055), transparent 62%),
+      radial-gradient(44rem 30rem at -12% 34%, rgba(47,95,138,.05), transparent 60%),
+      #ffffff; }}
   .block-container {{ max-width: 1180px; padding-top: 4.4rem; }}
+  /* franja "Tus datos": banda tenue con marco, para que los chips no floten en blanco */
+  [data-testid="stHorizontalBlock"]:has(.tb-label) {{
+    background: linear-gradient(135deg, rgba(1,96,61,.05), rgba(47,95,138,.045));
+    border: 1px solid {LINEA}; border-radius: 999px;
+    padding: .5rem .7rem; margin-bottom: .3rem; }}
+  /* separadores de sección: desvanecen en vez de cortar en seco */
+  [data-testid="stMain"] hr {{
+    border: none; height: 1px; margin: 1.1rem 0;
+    background: linear-gradient(90deg, {LINEA} 0%, {LINEA} 60%, transparent 100%); }}
+  /* gráficas Plotly como tarjeta: mismo lenguaje que los KPI, no flotan sobre el fondo.
+     Sin padding propio: el margin interno de PLOT (charts.py) ya da aire, y añadir
+     padding aquí resta ancho al canvas y recorta títulos/anotaciones del propio Plotly. */
+  [data-testid="stPlotlyChart"] {{
+    background: #fff; border: 1px solid {LINEA}; border-radius: .85rem;
+    box-shadow: 0 1px 3px rgba(15,43,31,.07); margin-bottom: .3rem; }}
   /* ---- navegación superior: cabecera de web real (wordmark + menús + borde) ---- */
   [data-testid="stHeader"] {{
     background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
@@ -77,7 +101,7 @@ _CSS = f"""
   /* títulos de sección: etiqueta alta, sin adornos */
   .sech {{ font-size: .8rem; font-weight: 700; color: {VERDE}; text-transform: uppercase;
           letter-spacing: .08em; margin: 1.7rem 0 .2rem 0; }}
-  .sech.teal {{ color: {TEAL}; }} .sech.sol {{ color: #8f5a10; }}
+  .sech.teal {{ color: {TEAL}; }} .sech.sol {{ color: #8a6d00; }}
   .subc {{ color: {GRIS}; font-size: .88rem; margin: .15rem 0 .9rem 0; }}
   /* KPI cards: sombra tintada de verde, respuesta al cursor, numerales display */
   .kpi {{ background:#fff; border:1px solid {LINEA}; border-top:3px solid {GRIS};

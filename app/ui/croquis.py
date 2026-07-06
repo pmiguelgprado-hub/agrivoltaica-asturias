@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from app.core.marca import GRIS, PIZARRA
 
-SOL = "#d98a26"
+SOL = "#c9960f"
 PASTO = "#3d8f5f"
 PANEL = "#274653"
 CIELO_LUZ = "#f7e9c9"
