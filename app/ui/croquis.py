@@ -14,31 +14,39 @@ CIELO_LUZ = "#f7e9c9"
 
 
 def _vaca(x: float, y: float, grazing: bool = False) -> str:
-    """Silueta pictograma de vaca (vista lateral, mirando a la izquierda).
+    """Pictograma geométrico de vaca (vista lateral, mirando a la izquierda).
 
-    y = línea de suelo; alzada a la cruz ~1,4 m => ~49 px.
+    Estilo "icono de plano técnico" — cápsulas y trazo, no silueta libre — para que
+    conviva con el resto del croquis (postes, viga y cotas también son trazo, no
+    relleno sólido). y = línea de suelo.
     """
-    if grazing:  # cuello bajando hacia el pasto
-        cuello = (f'<path d="M {x - 15} {y - 38} L {x - 28} {y - 15}" stroke="{PIZARRA}" '
-                  f'stroke-width="9" stroke-linecap="round" fill="none"/>')
-        cabeza = f'<ellipse cx="{x - 31}" cy="{y - 11}" rx="7.5" ry="5.5"/>'
-        oreja = f'<ellipse cx="{x - 27}" cy="{y - 18}" rx="3.5" ry="2.5"/>'
-    else:  # erguida, cabeza a la altura del lomo
-        cuello = (f'<path d="M {x - 14} {y - 40} L {x - 29} {y - 48}" stroke="{PIZARRA}" '
-                  f'stroke-width="9" stroke-linecap="round" fill="none"/>')
-        cabeza = f'<ellipse cx="{x - 33}" cy="{y - 49}" rx="7.5" ry="5.5"/>'
-        oreja = f'<ellipse cx="{x - 29}" cy="{y - 56}" rx="3.5" ry="2.5"/>'
+    leg_h, body_w, body_h, body_rx = 30, 50, 24, 12
+    head_w, head_h, head_rx = 20, 15, 6
+
+    body_left, body_top, body_bot = x - 32, y - leg_h - body_h, y - leg_h
+
+    if grazing:  # cabeza baja, pastando: la cápsula de la cabeza toca el suelo
+        head_left, head_top = body_left - head_w + 2, body_bot - 12
+    else:  # erguida: cabeza a la altura del lomo
+        head_left, head_top = body_left - head_w + 2, body_top
+
+    oreja = (f'<path d="M {head_left + 5} {head_top} L {head_left + 1} {head_top - 9} '
+              f'L {head_left + 10} {head_top - 2} Z" fill="{PIZARRA}" fill-opacity=".5" '
+              f'stroke="{PIZARRA}" stroke-width="1.4" stroke-linejoin="round"/>')
+    patas = "".join(
+        f'<line x1="{lx}" y1="{body_bot}" x2="{lx}" y2="{y}"/>'
+        for lx in (x - 18, x - 6, x + 2, x + 12)
+    )
     return (
-        f'<g fill="{PIZARRA}" opacity=".85">'
-        f'{cuello}{cabeza}{oreja}'
-        f'<ellipse cx="{x}" cy="{y - 36}" rx="23" ry="13"/>'                # cuerpo
-        f'<rect x="{x - 19}" y="{y - 28}" width="5" height="28" rx="2"/>'   # patas
-        f'<rect x="{x - 10}" y="{y - 26}" width="5" height="26" rx="2"/>'
-        f'<rect x="{x + 7}" y="{y - 26}" width="5" height="26" rx="2"/>'
-        f'<rect x="{x + 15}" y="{y - 28}" width="5" height="28" rx="2"/>'
-        f'<path d="M {x + 21} {y - 42} q 9 5 7 18" stroke="{PIZARRA}" stroke-width="3" '
-        f'fill="none" stroke-linecap="round"/>'                             # rabo
-        f"</g>"
+        f'<g fill="{PIZARRA}" fill-opacity=".06" stroke="{PIZARRA}" stroke-width="2" '
+        f'stroke-linejoin="round">'
+        f'<rect x="{body_left}" y="{body_top}" width="{body_w}" height="{body_h}" rx="{body_rx}"/>'
+        f'<rect x="{head_left}" y="{head_top}" width="{head_w}" height="{head_h}" rx="{head_rx}"/>'
+        f'</g>'
+        f'{oreja}'
+        f'<g stroke="{PIZARRA}" stroke-width="4.2" stroke-linecap="round">{patas}</g>'
+        f'<path d="M {x + 16} {body_top + 6} Q {x + 30} {body_top + 10} {x + 26} {body_top + 26}" '
+        f'stroke="{PIZARRA}" stroke-width="2.6" stroke-linecap="round" fill="none"/>'  # rabo
     )
 
 

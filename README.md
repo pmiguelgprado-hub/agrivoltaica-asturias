@@ -53,8 +53,8 @@ CSV de consumo real.
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/streamlit run streamlit_app.py     # app en http://localhost:8501
-.venv/bin/python -m pytest -q                 # 92 pruebas
+.venv/bin/streamlit run streamlit_app.py --server.port 8511   # http://localhost:8511
+.venv/bin/python -m pytest -q                                   # 97 pruebas
 ```
 
 ## Estructura
@@ -63,7 +63,7 @@ python3 -m venv .venv
 app/core/    cálculo puro y testeado (solar, agrivoltaic, perfil, economics, confort, impacto, informe, legal, importador, cartera)
 app/ui/      capa Streamlit: theme, charts, scenario (barra Tus datos) y una vista por ventana (views/)
 docs/        spec de diseño, fundamentos MUII, build-log, bases de la convocatoria, capturas
-tests/       92 pruebas guard (rango físico, coherencia PVGIS, honestidad del trade-off, cartera)
+tests/       97 pruebas guard (rango físico, coherencia PVGIS, honestidad del trade-off, cartera)
 ```
 
 ## Fuentes

@@ -10,7 +10,7 @@ from app.core.economics import consumo_granja
 from app.core.solar import produccion_fv, ubicacion
 from app.ui import croquis, scenario
 from app.core.marca import SUBTITULO
-from app.ui.theme import BRAND_A, BRAND_B, TAGLINE, es
+from app.ui.theme import BRAND_A, BRAND_B, TAGLINE, es, foto_b64
 
 
 def _preset(nombre: str, vacas: int) -> dict:
@@ -61,6 +61,12 @@ st.markdown(
   <div class="nube n1"></div><div class="nube n2"></div>
   <div class="croq">{croquis.pergola_svg(65.0)}</div>
 </div></div>
+<div class="photo-band anim a4">
+  <img src="data:image/jpeg;base64,{foto_b64('picos-de-europa-cornisa.jpg')}"
+       alt="Prado de alta montaña en los Picos de Europa, cornisa cantábrica asturiana"
+       loading="lazy"/>
+  <div class="photo-cap">Picos de Europa · cornisa cantábrica</div>
+</div>
 <div class="hero-sec anim a5">Tres granjas tipo, calculadas con datos reales de
 Asturias. Toca una y ajústala a la tuya.</div>
 <div class="preset-row">{cards}</div>

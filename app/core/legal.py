@@ -16,10 +16,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.core.marca import VERDE
+
 # Estados posibles de una norma, ordenados de más firme a más incierto.
-# Colores alineados con la paleta de marca (theme.py / marca.py).
+# "vigente" reusa el verde de marca (fuente única: app/core/marca.py); los otros dos
+# son acentos propios de este módulo (dorado/ámbar de aviso), no duplican marca.
 ESTADOS: dict[str, tuple[str, str]] = {
-    "vigente": ("Vigente", "#01603d"),               # verde institucional de marca
+    "vigente": ("Vigente", VERDE),
     "principio": ("Principio aprobado", "#8a6d00"),  # dorado oscurecido (legible en blanco)
     "por_concretar": ("Por concretar", "#a15c00"),   # ámbar oscuro = aviso
 }

@@ -1,7 +1,7 @@
 [theme]
 # Tokens alineados con app/ui/theme.py (única fuente de verdad de la paleta).
 # Lienzo blanco con verde natural; navegación superior horizontal (st.navigation top).
-primaryColor = "#15734a"
+primaryColor = "#01603d"
 backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#f0f5f2"
 textColor = "#1c2a30"

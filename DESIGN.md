@@ -117,8 +117,21 @@ Tuncay "AI design workflow"; Ming×Liam Ottley "Gemini 3 websites"):
 Solo micro-respuesta al cursor en cards (transform+shadow); nada más (Streamlit
 rerenderiza). Las transiciones de Plotly por defecto.
 
+## Fotografía (excepción puntual, 2026-07-08)
+
+Regla por defecto: sin imágenes — todo dibujado a código (gradientes, grano SVG,
+`croquis.pergola_svg()`). Única excepción: **una** foto real por ventana como mucho,
+de lugar (no de producto), con licencia Unsplash/Pexels documentada en
+`docs/LICENSES.md`, embebida como data URI vía `theme.foto_b64()` (sin depender de
+CDN externo en tiempo de ejecución). Nunca stock genérico — el criterio es el mismo
+que en una web de energía seria (Iberdrola/Naturgy/Ørsted): lugar real, identificable,
+con crédito. La ilustración de línea (croquis, vacas) sigue siendo código, no foto —
+explica el mecanismo del producto; la foto da autenticidad de lugar. No mezclar los
+dos papeles en la misma pieza.
+
 ## Prohibido
 
-- Emojis e imágenes. Em dashes en copy de UI.
+- Emojis. Stock genérico o imágenes de producto (solo lugar real, ver arriba).
+  Em dashes en copy de UI.
 - Colores hardcodeados en vistas (siempre tokens de theme.py).
 - Texto interno del proyecto (beca, fuentes pendientes, jerga de handoff) visible al usuario.

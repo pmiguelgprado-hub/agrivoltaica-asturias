@@ -5,21 +5,20 @@ todas las ventanas (streamlit_app + app/ui/views/*).
 """
 from __future__ import annotations
 
+import base64
+from pathlib import Path
+
 import streamlit as st
 
-# Identidad de producto: fuente única en core (la comparte el informe imprimible).
-from app.core.marca import BRAND, BRAND_A, BRAND_B, TAGLINE
+# Identidad de producto + paleta base: fuente única en core (la comparte el informe
+# imprimible, que no puede depender de app/ui). Aquí solo se añaden los tonos que son
+# exclusivos de la UI interactiva (no los usa el informe impreso).
+from app.core.marca import BRAND, BRAND_A, BRAND_B, TAGLINE, VERDE, PIZARRA, GRIS, LINEA, MUSGO
 
-# Paleta institucional: verde Fundación Caja Rural de Asturias + azul y dorado
-# de la bandera de Asturias (cruz dorada sobre azul), acento solar puntual.
-VERDE = "#01603d"      # brand primario — verde Fundación Caja Rural de Asturias
+# Acentos propios de la UI (bandera de Asturias) — no duplican marca.py.
 VERDE2 = "#3d8f63"     # energía / positivo (derivado, más luz que el primario)
-MUSGO = "#e7f1ec"      # tinte verde claro
 TEAL = "#2f5f8a"       # secundario frío — azul de la bandera de Asturias, atenuado
 SOL = "#c9960f"        # acento dorado — cruz de Asturias / amarillo corporativo FCR
-PIZARRA = "#1c2a30"    # texto
-GRIS = "#5c6b71"
-LINEA = "#e3e9e7"
 GRIS_CLARO = "#eef2f0"
 
 # Layout común de las figuras Plotly. separators=",." = decimales españoles
@@ -76,6 +75,10 @@ _CSS = f"""
     font-weight: 700; font-size: 1.3rem; letter-spacing: -.02em; color: {VERDE};
     padding-left: .35rem; margin-right: 1.1rem; }}
   [data-testid="stToolbar"] .rc-overflow {{ align-items: center; }}
+  /* área táctil >=44px (WCAG 2.5.5): el <a>/<button> del nav es el objetivo real del
+     toque, no solo el texto — sin esto queda en ~30px, corto para el público mayor. */
+  [data-testid="stTopNavLink"], [data-testid="stTopNavSection"] button {{
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 .3rem; }}
   [data-testid="stTopNavLink"] span, [data-testid="stTopNavSection"] button span {{
     color: {PIZARRA}; font-weight: 500; }}
   [data-testid="stTopNavLink"][aria-current="page"] span {{
@@ -87,8 +90,8 @@ _CSS = f"""
               letter-spacing: .1em; margin-right: .2rem; }}
   [data-testid="stPopover"] > div > button {{
     border-radius: 999px; border: 1px solid {LINEA}; background: #fff;
-    color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .24rem .7rem;
-    box-shadow: 0 1px 2px rgba(15,43,31,.06);
+    color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .3rem .7rem;
+    min-height: 44px; box-shadow: 0 1px 2px rgba(15,43,31,.06);
     transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }}
   [data-testid="stPopover"] > div > button:hover {{
     border-color: {VERDE}; color: {VERDE};
@@ -198,15 +201,15 @@ _CSS = f"""
   .stApp:has(.portada) [data-testid="stMain"] {{
     background:
       radial-gradient(46rem 30rem at 82% -6rem, rgba(217,138,38,.13), transparent 60%),
-      radial-gradient(40rem 26rem at -8% 30%, rgba(21,115,74,.08), transparent 60%),
+      radial-gradient(40rem 26rem at -8% 30%, rgba(1,96,61,.08), transparent 60%),
       #fbf9f4; }}
   .stApp:has(.portada) [data-testid="stMain"]::after {{
     content:""; position:fixed; inset:0; pointer-events:none; opacity:.05; z-index:1;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }}
   .portada {{ padding-top:2.6rem; }}
   .eyebrow {{ display:inline-block; font-size:.66rem; font-weight:600; color:{VERDE};
-             text-transform:uppercase; letter-spacing:.22em; background:rgba(21,115,74,.08);
-             border:1px solid rgba(21,115,74,.16); border-radius:999px;
+             text-transform:uppercase; letter-spacing:.22em; background:rgba(1,96,61,.08);
+             border:1px solid rgba(1,96,61,.16); border-radius:999px;
              padding:.32rem .85rem; }}
   .hero-brand {{ font-family:'Space Grotesk', sans-serif; font-weight:700;
                 font-size:1.3rem; letter-spacing:-.02em; color:{VERDE}; margin-top:1rem; }}
@@ -222,11 +225,11 @@ _CSS = f"""
   .cta {{ display:inline-flex; align-items:center; gap:.7rem; background:{VERDE};
          color:#fff !important; font-weight:600; text-decoration:none !important;
          border-radius:999px; padding:.62rem .62rem .62rem 1.35rem;
-         box-shadow:0 1px 2px rgba(15,43,31,.18), 0 8px 24px -8px rgba(21,115,74,.45);
+         box-shadow:0 1px 2px rgba(15,43,31,.18), 0 8px 24px -8px rgba(1,96,61,.45);
          transition:transform .5s cubic-bezier(.32,.72,0,1),
                     box-shadow .5s cubic-bezier(.32,.72,0,1); }}
   .cta:hover {{ transform:translateY(-2px);
-               box-shadow:0 2px 3px rgba(15,43,31,.16), 0 14px 34px -8px rgba(21,115,74,.55); }}
+               box-shadow:0 2px 3px rgba(15,43,31,.16), 0 14px 34px -8px rgba(1,96,61,.55); }}
   .cta:active {{ transform:scale(.98); }}
   .cta-ico {{ width:1.9rem; height:1.9rem; border-radius:999px; background:rgba(255,255,255,.16);
              display:inline-flex; align-items:center; justify-content:center;
@@ -275,6 +278,16 @@ _CSS = f"""
                display:flex; align-items:center; gap:.35rem; }}
   .preset .flecha {{ transition:transform .5s cubic-bezier(.32,.72,0,1); }}
   .preset:hover .flecha {{ transform:translateX(4px); }}
+  /* banda fotográfica (portada): lugar real, no ilustración — Picos de Europa */
+  .photo-band {{ position:relative; border-radius:1.4rem; overflow:hidden;
+                margin:1.6rem 0 2rem; box-shadow:0 24px 48px -28px rgba(15,43,31,.38); }}
+  .photo-band img {{ display:block; width:100%; height:clamp(200px, 30vw, 360px);
+                     object-fit:cover; }}
+  .photo-band::after {{ content:""; position:absolute; inset:0;
+                        background:linear-gradient(0deg, rgba(15,43,31,.6), transparent 44%); }}
+  .photo-cap {{ position:absolute; left:1.2rem; bottom:1rem; z-index:2; color:#fff;
+               font-size:.82rem; font-weight:600; letter-spacing:.01em;
+               text-shadow:0 1px 4px rgba(0,0,0,.35); }}
   /* pasos */
   .pasos {{ display:flex; gap:1.6rem; flex-wrap:wrap; margin:1.2rem 0 2rem; }}
   .paso {{ color:{GRIS}; font-size:.92rem; display:flex; align-items:center; gap:.6rem; }}
@@ -330,6 +343,14 @@ def footer() -> None:
         'Los resultados son una estimación para orientar la decisión; el proyecto '
         'de detalle corresponde a un instalador autorizado.</div>',
         unsafe_allow_html=True)
+
+
+@st.cache_data
+def foto_b64(nombre: str) -> str:
+    """Foto de app/ui/assets/ como data URI — sin dependencia de red en tiempo de
+    ejecución ni de servido estático de Streamlit. Fuente y licencia: docs/LICENSES.md."""
+    ruta = Path(__file__).parent / "assets" / nombre
+    return base64.b64encode(ruta.read_bytes()).decode("ascii")
 
 
 def sech(texto: str, clase: str = "") -> None:
