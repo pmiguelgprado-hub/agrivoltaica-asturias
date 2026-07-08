@@ -89,7 +89,17 @@ def informe_html(d: DatosInforme) -> str:
 <title>{BRAND} · Informe · {d.ubicacion}</title>
 <style>
  /* Sin fuentes remotas: el informe debe verse igual sin conexión (imprimir en el pueblo). */
- @media print {{ .noprint {{ display:none }} body {{ margin:0 auto }} }}
+ /* Paginación limpia al imprimir / guardar como PDF (el entregable que ve el jurado):
+    márgenes de página, títulos que no quedan huérfanos al pie y bloques que no se parten. */
+ @page {{ margin: 1.6cm; }}
+ @media print {{
+   .noprint {{ display:none; }}
+   body {{ margin:0 auto; max-width:none; font-size:11pt; }}
+   h1, h2 {{ page-break-after:avoid; break-after:avoid; }}
+   .verdict, .kpi {{ page-break-inside:avoid; break-inside:avoid; }}
+   p {{ orphans:3; widows:3; }}
+   a {{ color:{PIZARRA}; text-decoration:none; }}
+ }}
  body {{ font-family: 'Segoe UI', 'Helvetica Neue', system-ui, -apple-system, sans-serif; font-size: 12.5pt;
         color:{PIZARRA}; max-width: 800px; margin: 2rem auto; line-height: 1.55;
         padding: 0 1rem; }}

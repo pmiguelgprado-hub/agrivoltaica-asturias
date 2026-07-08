@@ -40,6 +40,14 @@ def test_informe_imprimible_tiene_estilo_print():
     assert "@media print" in html
 
 
+def test_print_pagina_sin_cortes_feos():
+    """Al guardar como PDF (el entregable de la beca) no se parten títulos ni tarjetas."""
+    html = informe_html(_datos())
+    assert "@page" in html                    # márgenes de página
+    assert "page-break-after:avoid" in html   # títulos no huérfanos al pie
+    assert "break-inside:avoid" in html        # veredicto/KPI enteros
+
+
 def test_informe_lleva_fundamento_tecnico():
     """La teoría es defendible: el informe cita los modelos y sus fuentes estándar."""
     html = informe_html(_datos())

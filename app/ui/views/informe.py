@@ -37,6 +37,9 @@ subc("El informe recoge todas las cifras de tu escenario con sus fuentes, listo 
 st.download_button("Descargar informe (HTML)", data=informe_html(datos),
                    file_name=f"cera_{inp.vacas}vacas_{inp.kwp}kWp.html",
                    mime="text/html", type="primary")
+st.caption("¿Lo necesitas en PDF para adjuntarlo? Abre el archivo descargado en tu "
+           "navegador, pulsa Imprimir (Ctrl+P) y elige «Guardar como PDF». Sale paginado "
+           "y con márgenes, sin instalar nada.")
 st.caption(f"Fuente del consumo: {inp.fuente_consumo}. Sube tu factura/CSV en "
            "Granja (barra Tus datos) para afinar con tus datos reales.")
 
