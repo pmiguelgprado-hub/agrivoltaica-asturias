@@ -11,17 +11,19 @@ from app.core.solar import MESES
 from app.ui.theme import PLOT, VERDE, VERDE2, TEAL, SOL, GRIS, GRIS_CLARO, PIZARRA, es
 
 
-def donut(pct: float, color: str, titulo: str, height: int = 210) -> go.Figure:
+def donut(pct: float, color: str, height: int = 210) -> go.Figure:
+    """Sin título propio: el Plotly title no envuelve en columnas estrechas y se
+    recorta (bug It-20). El título va como HTML fuera de la figura (ver resumen.py)."""
     pct = max(0.0, min(100.0, pct))
     fig = go.Figure(go.Pie(values=[pct, 100 - pct], hole=.72, sort=False,
                            marker=dict(colors=[color, GRIS_CLARO]),
                            textinfo="none", hoverinfo="skip"))
+    plot = {**PLOT, "margin": dict(l=10, r=10, t=8, b=8)}
     fig.update_layout(showlegend=False, height=height,
-                      title=dict(text=titulo, x=.5, y=.97, font=dict(size=14, color=PIZARRA)),
                       annotations=[dict(text=f"<b>{es(pct)}%</b>", x=.5, y=.5,
                                         font=dict(size=max(18, height // 7), color=PIZARRA),
                                         showarrow=False)],
-                      **PLOT)
+                      **plot)
     return fig
 
 

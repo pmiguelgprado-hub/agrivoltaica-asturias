@@ -15,12 +15,13 @@ from app.core.solar import (produccion_fv, ubicacion, ubicacion_pvgis, concejos,
                             Ubicacion, PvgisError, MESES, SLOPE_CONCEJOS)
 from app.core.agrivoltaic import evaluar_por_potencia
 from app.core.economics import (evaluar_economia, consumo_granja, flujo_caja_25a,
-                                ResultadoEconomico, FlujoCaja)
+                                ResultadoEconomico, FlujoCaja, PRECIO_COMPRA)
 from app.core.perfil import (simular_autoconsumo, matriz_generacion_horaria,
                             generacion_horaria_dia, perfil_carga_diaria,
                             DIAS_MES, HORAS_LUZ_MES)
 from app.core.confort import thi, clasifica_thi, ASTURIAS_VERANO_T, ASTURIAS_VERANO_RH
 from app.core.geocodificador import buscar_lugar, GeocodeError, Lugar
+from app.core.red_electrica import precio_pvpc_hoy, RedElectricaError
 from app.core.impacto import impacto_agregado, GRANJAS_LECHE_CONCEJO
 from app.core.importador import parse_consumo
 from app.ui.theme import es
@@ -138,6 +139,12 @@ def _lugar_cached(texto: str) -> Lugar:
     return buscar_lugar(texto)
 
 
+@st.cache_data(ttl=3600, show_spinner="Consultando precio de la luz (REE)…")
+def _pvpc_cached() -> float:
+    # 1 llamada por hora compartida por todas las sesiones (TTL), no por usuario.
+    return precio_pvpc_hoy()
+
+
 def _resolver_ubicacion(eleccion: str, lat: float, lon: float) -> tuple[Ubicacion, str, str]:
     """Devuelve (ubicacion, etiqueta, aviso). Preset = horneado; otra = PVGIS con fallback."""
     if eleccion != OTRA:
@@ -236,12 +243,22 @@ def render_toolbar() -> ScenarioInputs:
                                          "pruébala en la ventana Economía.")
 
         with st.popover("Precios y ayudas", icon=":material/payments:"):
+            try:
+                precio_ree = _pvpc_cached()
+                precio_ree_nota = f"PVPC hoy (REE, en vivo): {es(precio_ree, 3)} €/kWh"
+            except RedElectricaError:
+                precio_ree = PRECIO_COMPRA
+                precio_ree_nota = ("No se pudo consultar REE ahora mismo; referencia "
+                                   f"estática {es(PRECIO_COMPRA, 2)} €/kWh")
             c3, c4 = st.columns(2)
             precio_compra = c3.number_input("Compra €/kWh", 0.05, 0.60,
-                                            url.get("compra", 0.18), step=0.01,
+                                            url.get("compra", round(precio_ree, 2)), step=0.01,
                                             format="%.2f",
                                             help="Precio final que pagas por kWh, con peajes "
-                                                 "e impuestos. Sale en tu factura.")
+                                                 "e impuestos. Sale en tu factura. Precargado "
+                                                 "con el precio PVPC de hoy (Red Eléctrica de "
+                                                 "España); edítalo si tu tarifa es distinta.")
+            st.caption(precio_ree_nota)
             precio_excedente = c4.number_input("Excedente €/kWh", 0.0, 0.30,
                                                url.get("exc", 0.06), step=0.01,
                                                format="%.2f",

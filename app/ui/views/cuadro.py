@@ -58,8 +58,10 @@ fig = go.Figure(go.Bar(
     orientation="h", marker_color=[COLOR_ESTADO[g.estado] for g in orden],
     text=[f"{es(g.ahorro_anual_eur)} €" for g in orden], textposition="outside",
     hovertemplate="%{y}: %{x:,.0f} €/año<extra></extra>"))
+max_ahorro = max((g.ahorro_anual_eur for g in orden), default=0)
 fig.update_layout(**PLOT, height=max(200, 64 * len(orden) + 80), showlegend=False,
-                  xaxis=dict(title="€ al año", gridcolor="#eef2f0"),
+                  xaxis=dict(title="€ al año", gridcolor="#eef2f0",
+                             range=[0, max_ahorro * 1.18 or 1]),
                   yaxis=dict(tickfont=dict(size=14)))
 st.plotly_chart(fig, width="stretch")
 st.caption("El color es la fase: gris prospecto, teal estudio, ámbar propuesta, "
@@ -91,10 +93,16 @@ with g2c:
                     color=[COLOR_ESTADO[g.estado] for g in vista],
                     line=dict(color="white", width=1.5)),
         hovertemplate="%{text}: %{x:,.0f} € · retorno %{y:.1f} años<extra></extra>"))
+    xs = [g.capex_eur for g in vista]
+    ys = [g.payback_anios for g in vista]
+    x_pad = (max(xs) - min(xs)) * .18 or max(xs) * .18 or 1
+    y_pad = (max(ys) - min(ys)) * .3 or max(ys) * .1 or 1
     fig3.update_layout(**PLOT, height=290, showlegend=False,
-                       xaxis=dict(title="Inversión (€)", gridcolor="#eef2f0"),
+                       xaxis=dict(title="Inversión (€)", gridcolor="#eef2f0",
+                                  range=[min(xs) - x_pad, max(xs) + x_pad]),
                        yaxis=dict(title="Retorno con ayuda (años)",
-                                  gridcolor="#eef2f0"))
+                                  gridcolor="#eef2f0",
+                                  range=[min(ys) - y_pad, max(ys) + y_pad]))
     st.plotly_chart(fig3, width="stretch")
     st.caption("El tamaño del punto es la potencia (kWp).")
 

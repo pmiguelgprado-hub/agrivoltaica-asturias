@@ -124,6 +124,21 @@ _CSS = f"""
            white-space:nowrap; font-variant-numeric:tabular-nums; }}
   .kpi-u {{ font-size:.8rem; color:{GRIS}; }}
   .kpi.hero .kpi-v {{ font-size:clamp(1.35rem, 1.5vw + .85rem, 2.25rem); }}
+  /* KPI protagonista: relleno sólido, jerarquía real frente a la rejilla uniforme
+     de KPIs idénticos (patrón a evitar). Una sola cifra se lleva el peso visual;
+     el resto la acompaña en formato compacto. Sin degradado: relleno plano. */
+  .kpi.mega {{ background:{VERDE}; border:1px solid {VERDE}; border-top:1px solid {VERDE};
+              min-height:9.4rem; display:flex; flex-direction:column;
+              padding:1.3rem 1.5rem; }}
+  .kpi.mega:hover {{ box-shadow:0 12px 28px -10px rgba(1,96,61,.5); }}
+  .kpi.mega .kpi-l {{ color:rgba(255,255,255,.75); }}
+  .kpi.mega .kpi-v {{ color:#fff; font-size:clamp(2.1rem, 2vw + 1.4rem, 3.1rem);
+                     margin-top:.25rem; }}
+  .kpi.mega .kpi-u {{ color:rgba(255,255,255,.8); margin-top:auto; }}
+  /* etiqueta de donut: fuera de la figura Plotly para que envuelva en columnas
+     estrechas en vez de recortarse (bug It-20: título Plotly no hace wrap) */
+  .donut-label {{ text-align:center; font-size:.85rem; font-weight:600; color:{PIZARRA};
+                 margin:0 0 -.3rem; }}
   /* título de página en tipografía display */
   .pagetitle {{ font-family:'Space Grotesk', sans-serif; font-size:1.65rem; font-weight:700;
                letter-spacing:-.02em; color:{PIZARRA}; }}
@@ -288,8 +303,9 @@ def es(n: float, dec: int = 0) -> str:
     return s.replace(",", "·").replace(".", ",").replace("·", ".")
 
 
-def kpi(col, clase: str, label: str, value: str, unit: str = "", hero: bool = False) -> None:
-    h = " hero" if hero else ""
+def kpi(col, clase: str, label: str, value: str, unit: str = "",
+        hero: bool = False, mega: bool = False) -> None:
+    h = " hero" if hero else " mega" if mega else ""
     col.markdown(
         f'<div class="kpi {clase}{h}"><div class="kpi-l">{label}</div>'
         f'<div class="kpi-v">{value}</div><div class="kpi-u">{unit}</div></div>',
@@ -309,7 +325,8 @@ def header(titulo: str, sub: str) -> None:
 def footer() -> None:
     st.markdown(
         f'<div class="foot"><b>{BRAND}</b> · {TAGLINE}. Recurso solar: PVGIS v5.2 '
-        '(JRC, Comisión Europea) · Mercado eléctrico: Red Eléctrica de España. '
+        '(JRC, Comisión Europea) · Precio de la luz: PVPC en vivo, Red Eléctrica de '
+        'España (REData API). '
         'Los resultados son una estimación para orientar la decisión; el proyecto '
         'de detalle corresponde a un instalador autorizado.</div>',
         unsafe_allow_html=True)

@@ -12,22 +12,24 @@ header("Resumen", "Qué consigue tu granja con placas sobre el pasto.")
 if inp.aviso_recurso:
     st.warning(inp.aviso_recurso)
 
-c = st.columns(5)
-kpi(c[0], "green", "Ahorro al año", f"{es(ec.ahorro_anual_eur)} €", "en la factura de la luz", hero=True)
-kpi(c[1], "teal", "Cubre tu consumo", f"{es(ec.cobertura_demanda * 100)} %", "de la electricidad", hero=True)
-kpi(c[2], "sol", "Se paga en", f"{es(ec.payback_con_ayuda_anios, 1)}", f"años · ayuda {inp.ayuda_pct} %", hero=True)
-kpi(c[3], "g2", "Tu kWh cuesta", f"{es(ec.lcoe_eur_kwh, 3)} €", f"la red ≈ {es(inp.precio_compra, 2)} €", hero=True)
-kpi(c[4], "green", "Doble uso", f"{es(ag.ler, 2)}×", "pasto + energía", hero=True)
+c = st.columns([2, 1, 1, 1, 1])
+kpi(c[0], "green", "Ahorro al año", f"{es(ec.ahorro_anual_eur)} €", "en la factura de la luz", mega=True)
+kpi(c[1], "teal", "Cubre tu consumo", f"{es(ec.cobertura_demanda * 100)} %", "de la electricidad")
+kpi(c[2], "sol", "Se paga en", f"{es(ec.payback_con_ayuda_anios, 1)}", f"años · ayuda {inp.ayuda_pct} %")
+kpi(c[3], "g2", "Tu kWh cuesta", f"{es(ec.lcoe_eur_kwh, 3)} €", f"la red ≈ {es(inp.precio_compra, 2)} €")
+kpi(c[4], "green", "Doble uso", f"{es(ag.ler, 2)}×", "pasto + energía")
 
 sech("El día de tu granja")
 cg = st.columns([5, 2])
 with cg[0]:
     st.plotly_chart(charts.dia_curva(res.gen_dia, res.carga), width="stretch")
 with cg[1]:
-    st.plotly_chart(charts.donut(res.sc.fraccion_autoconsumo * 100, SOL,
-                                 "Aprovechas del sol", height=160), width="stretch")
-    st.plotly_chart(charts.donut(ec.cobertura_demanda * 100, TEAL,
-                                 "Te cubre el sol", height=160), width="stretch")
+    st.markdown('<div class="donut-label">Aprovechas del sol</div>', unsafe_allow_html=True)
+    st.plotly_chart(charts.donut(res.sc.fraccion_autoconsumo * 100, SOL, height=150),
+                    width="stretch")
+    st.markdown('<div class="donut-label">Te cubre el sol</div>', unsafe_allow_html=True)
+    st.plotly_chart(charts.donut(ec.cobertura_demanda * 100, TEAL, height=150),
+                    width="stretch")
 st.caption(f"De cada 100 kWh que producen las placas, la granja usa "
            f"{es(res.sc.fraccion_autoconsumo * 100)} al momento y el resto se vierte a la "
            f"red y se compensa. De cada 100 kWh que consume la granja, "
