@@ -490,3 +490,58 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## It-21 (2026-07-08) — precio eléctrico en vivo REE/PVPC + jerarquía KPI
+
+- `app/core/red_electrica.py`: precio de compra en Resumen precargado con el PVPC
+  medio de hoy vía REData de REE (sin token), degrada a la referencia estática si
+  falla. Fetch/parse separados, fixture real en tests, User-Agent identificable.
+- Rejilla de 5 KPIs idénticos en Resumen → 1 KPI protagonista (`.kpi.mega`, relleno
+  verde sólido) + 4 compactos: jerarquía real en vez de "todo del mismo tamaño".
+- Título de los donuts fuera de la figura Plotly (`.donut-label`): el `title` de
+  Plotly no envuelve en columnas estrechas y se recortaba (bug pendiente desde It-20).
+- 97 tests verde (5 nuevos de `red_electrica`).
+
+## It-22 (2026-07-08/09) — paleta institucional completa, cows fuera, foto de lugar
+
+- Migración de paleta (iniciada 2026-07-06) quedó a medias: `.streamlit/config.toml`
+  y varias `rgba(21,115,74,...)` sueltas en `theme.py` seguían en el verde genérico
+  viejo `#15734a`. Migradas todas al verde institucional `#01603d`.
+- Tokens de color deduplicados: `theme.py` y `legal.py` importan de `marca.py` (fuente
+  única) en vez de repetir hex a mano en 3 sitios.
+- **Primer intento de rediseño del pictograma de vaca** (primitivas → icono geométrico
+  de cápsulas, más cuidado que el original). Pablo lo rechazó igualmente: "NO PONGAS
+  NINGUNA VACA QUE NO ES PROFESIONAL". Ver It-23 — se retiró del todo.
+- Foto real (Picos de Europa, licencia Unsplash, ver `docs/LICENSES.md`) en `.photo-band`
+  de la portada — excepción puntual y documentada a la regla "sin imágenes" (`DESIGN.md`).
+- Accesibilidad: área táctil del nav superior y de los chips "Tus datos" subida a 44px
+  (WCAG 2.5.5) — antes ~30px, corto para el público mayor objetivo.
+- Docs desincronizados (README "92 pruebas", PROJECT.md "47 tests", puerto 8501 en el
+  quickstart cuando el dev real es 8511) corregidos.
+
+## It-23 (2026-07-09) — Inicio rediseñado a nivel landing de producto serio
+
+Pablo pidió clonar el nivel de diseño de una web de energía real (referencia externa:
+oppidumenergia.com/comunidades-energeticas), adaptando contenido y motivo a CERA — no
+copia literal. Alcance acordado con Pablo: completar Inicio primero, decidir después
+cuánto pasa a las 8 ventanas de datos (son calculadora, no marketing; Oppidum no tiene
+equivalente ahí).
+
+- Hero en dos columnas (`.hero-grid`): texto + la demo de la pérgola sobre un círculo
+  `MUSGO` de fondo (`.hero-visual`) — el producto real hace de "foto de producto".
+  Titular con subrayado tipo rotulador en dorado de marca (`.mark`), no amarillo
+  genérico.
+- Bandas alternas blanco/menta (`.band`/`.band-mint`): beneficios (4 iconos de línea
+  propios, sin fuente de iconos externa — nada de Material Symbols sin verificar que
+  esté cargado), concejos verificados (chips), "qué hace CERA" (3 pasos numerados),
+  FAQ acordeón (`<details>/<summary>` nativo, 6 preguntas reales, cero JS), cita-
+  manifiesto centrada.
+- Deliberadamente NO trasladado de Oppidum: blog (sin contenido editorial que poner),
+  testimonios de cliente (CERA no tiene usuarios reales — inventar uno sería
+  deshonesto ante un jurado), redes sociales en footer (no existen).
+- **La vaca se retiró del todo** (`_vaca()` eliminada de `croquis.py`), tras el rechazo
+  de It-22. El texto de la leyenda ("pasan las vacas y el tractor") ya comunica la
+  idea sin el riesgo de un dibujo. Regla firme documentada en `DESIGN.md` § Prohibido
+  — no reabrir sin que Pablo lo pida explícitamente.
+- 97 tests verde. Verificado Playwright desktop (1440px) y móvil (390px), acordeón FAQ
+  probado interactivamente (abre/cierra, icono rota).

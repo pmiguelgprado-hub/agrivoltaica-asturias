@@ -125,9 +125,43 @@ de lugar (no de producto), con licencia Unsplash/Pexels documentada en
 `docs/LICENSES.md`, embebida como data URI vía `theme.foto_b64()` (sin depender de
 CDN externo en tiempo de ejecución). Nunca stock genérico — el criterio es el mismo
 que en una web de energía seria (Iberdrola/Naturgy/Ørsted): lugar real, identificable,
-con crédito. La ilustración de línea (croquis, vacas) sigue siendo código, no foto —
-explica el mecanismo del producto; la foto da autenticidad de lugar. No mezclar los
-dos papeles en la misma pieza.
+con crédito. La ilustración de línea (`croquis.pergola_svg()`) sigue siendo código, no
+foto — explica el mecanismo del producto; la foto da autenticidad de lugar. No mezclar
+los dos papeles en la misma pieza.
+
+**Sin animales dibujados (decisión firme, 2026-07-09, no reabrir sin pedirlo Pablo
+explícitamente).** El croquis tuvo vacas en dos versiones (primitivas geométricas,
+después un icono de cápsulas más cuidado) y las dos veces Pablo las rechazó por
+infantiles/poco profesionales. La versión actual de `pergola_svg()` NO dibuja ganado:
+el texto de la leyenda ("el pasto sigue debajo: pasan las vacas y el tractor") ya
+comunica la idea sin el riesgo de un dibujo que no acierte el tono. Cualquier iteración
+que reintroduzca un animal dibujado — aunque sea "más profesional" — está incumpliendo
+una decisión ya tomada dos veces, no proponiendo una mejora.
+
+## Inicio (portada) — estructura 2026-07-09
+
+Landing de producto, no bloque de texto suelto: gramática de una web de energía seria
+(referencia externa estudiada: Oppidum Energía, comunidades-energeticas), adaptada a la
+identidad de CERA, nunca copiada literal (paleta/tipografía propias, sin su naranja ni
+su zigzag, sin fotos de stock de gente). Secciones, en orden:
+
+1. **Hero en dos columnas** (`.hero-grid`): texto + `.hero-visual` (la demo de la
+   pérgola sobre un círculo `MUSGO` de fondo — el "producto real" hace de foto de
+   producto). Titular con `.mark` (subrayado tipo rotulador en `SOL`, no amarillo
+   genérico) sobre una palabra clave del tagline.
+2. **`.photo-band`**: foto real de lugar (ver Fotografía arriba).
+3. **`.preset-row`**: 3 tarjetas de granja tipo con cifras reales del núcleo.
+4. **Bandas alternas blanco/`.band-mint`** (`.band`): beneficios (`.benef-grid`, 4
+   iconos de línea propios en `inicio.py`, sin fuente de iconos externa), concejos
+   verificados (`.concejo-chip`), servicios (`.serv-grid` 3 columnas numeradas), FAQ
+   (`.faq-item` — `<details>/<summary>` nativo, cero JS, 6 preguntas reales sin
+   afirmaciones inventadas), cita-manifiesto (`.manif` — declarativa, sin testimonio
+   inventado: CERA no tiene usuarios reales todavía, fabricar uno sería deshonesto
+   ante un jurado).
+
+Patrones de Oppidum deliberadamente NO trasladados: sección de blog (CERA no tiene
+contenido editorial — no fabricar), testimonios de clientes (no existen, no inventar),
+redes sociales en el footer (no existen, no inventar enlaces).
 
 ## Prohibido
 
@@ -135,3 +169,7 @@ dos papeles en la misma pieza.
   Em dashes en copy de UI.
 - Colores hardcodeados en vistas (siempre tokens de theme.py).
 - Texto interno del proyecto (beca, fuentes pendientes, jerga de handoff) visible al usuario.
+- **Animales dibujados** (vacas u otro ganado ilustrado) en cualquier parte de la UI —
+  decisión firme, rechazada dos veces por Pablo, ver "Sin animales dibujados" arriba.
+- Testimonios, reseñas o cifras de uso fabricadas — CERA no tiene usuarios reales
+  todavía; no simular que los tiene.
