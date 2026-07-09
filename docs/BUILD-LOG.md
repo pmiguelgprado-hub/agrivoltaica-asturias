@@ -490,3 +490,24 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-09 · It-17 — Informe auditable: "Asunciones del escenario"
+
+Iteración de mejora continua (línea: defensibilidad / fiabilidad del deliverable).
+
+- **Auditado**: capa UI completa (theme, scenario, charts, 8 vistas) + informe imprimible
+  y sus tests. Estado sano: 92 tests verde, app coherente y muy pulida. El punto de mayor
+  impacto/bajo riesgo estaba en el informe (deliverable de la beca): mostraba los
+  resultados económicos pero **no** los valores que los producen.
+- **Mejorado**: nuevo bloque `_bloque_asunciones` en `app/core/informe.py` con las siete
+  asunciones que fijan la economía (ayuda %, sobrecoste pérgola, CAPEX base €/kWp, precio
+  compra, precio excedente, horizonte, degradación). Colocado antes de "Fundamento
+  técnico" — asunciones + metodología juntas, la cola auditable. Alimentado desde la barra
+  "Tus datos" (fields opcionales en `DatosInforme`, defaults → llamadas y tests previos
+  intactos). Ahora un revisor puede reproducir payback y LCOE sin abrir la app.
+- **Problemas**: ninguno. Verificado render e2e con datos realistas (bloque bien ordenado,
+  siete asunciones presentes, formato español correcto). +1 test (93 verde).
+- **Siguiente hora**: el informe solo se descarga en HTML; valorar (a) botón "Imprimir a
+  PDF" con `window.print()` embebido o instrucción, sin dependencias nuevas, o (b) que el
+  bloque de asunciones marque en color las que se desvían de los defaults del núcleo
+  (señal visual de "escenario optimista/conservador"). Ambas pequeñas y de bajo riesgo.
