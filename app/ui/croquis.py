@@ -13,43 +13,6 @@ PANEL = "#274653"
 CIELO_LUZ = "#f7e9c9"
 
 
-def _vaca(x: float, y: float, grazing: bool = False) -> str:
-    """Pictograma geométrico de vaca (vista lateral, mirando a la izquierda).
-
-    Estilo "icono de plano técnico" — cápsulas y trazo, no silueta libre — para que
-    conviva con el resto del croquis (postes, viga y cotas también son trazo, no
-    relleno sólido). y = línea de suelo.
-    """
-    leg_h, body_w, body_h, body_rx = 30, 50, 24, 12
-    head_w, head_h, head_rx = 20, 15, 6
-
-    body_left, body_top, body_bot = x - 32, y - leg_h - body_h, y - leg_h
-
-    if grazing:  # cabeza baja, pastando: la cápsula de la cabeza toca el suelo
-        head_left, head_top = body_left - head_w + 2, body_bot - 12
-    else:  # erguida: cabeza a la altura del lomo
-        head_left, head_top = body_left - head_w + 2, body_top
-
-    oreja = (f'<path d="M {head_left + 5} {head_top} L {head_left + 1} {head_top - 9} '
-              f'L {head_left + 10} {head_top - 2} Z" fill="{PIZARRA}" fill-opacity=".5" '
-              f'stroke="{PIZARRA}" stroke-width="1.4" stroke-linejoin="round"/>')
-    patas = "".join(
-        f'<line x1="{lx}" y1="{body_bot}" x2="{lx}" y2="{y}"/>'
-        for lx in (x - 18, x - 6, x + 2, x + 12)
-    )
-    return (
-        f'<g fill="{PIZARRA}" fill-opacity=".06" stroke="{PIZARRA}" stroke-width="2" '
-        f'stroke-linejoin="round">'
-        f'<rect x="{body_left}" y="{body_top}" width="{body_w}" height="{body_h}" rx="{body_rx}"/>'
-        f'<rect x="{head_left}" y="{head_top}" width="{head_w}" height="{head_h}" rx="{head_rx}"/>'
-        f'</g>'
-        f'{oreja}'
-        f'<g stroke="{PIZARRA}" stroke-width="4.2" stroke-linecap="round">{patas}</g>'
-        f'<path d="M {x + 16} {body_top + 6} Q {x + 30} {body_top + 10} {x + 26} {body_top + 26}" '
-        f'stroke="{PIZARRA}" stroke-width="2.6" stroke-linecap="round" fill="none"/>'  # rabo
-    )
-
-
 def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
     """Sección transversal acotada de la pérgola con el reparto luz/sombra del escenario."""
     y_suelo = 252
@@ -103,9 +66,6 @@ def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
   <line x1="550" y1="{y_suelo}" x2="550" y2="{y_viga}" stroke="{GRIS}" stroke-width="7"/>
   <line x1="140" y1="{y_viga}" x2="600" y2="{y_viga}" stroke="{GRIS}" stroke-width="5"/>
   {modulos}
-  <!-- vacas -->
-  {_vaca(250, y_suelo)}
-  {_vaca(462, y_suelo, grazing=True)}
   <!-- cota de altura -->
   <g stroke="{PIZARRA}" stroke-width="1.5">
     <line x1="640" y1="{y_suelo}" x2="640" y2="{y_viga}"/>

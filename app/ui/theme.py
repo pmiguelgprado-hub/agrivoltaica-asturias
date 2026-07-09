@@ -207,6 +207,23 @@ _CSS = f"""
     content:""; position:fixed; inset:0; pointer-events:none; opacity:.05; z-index:1;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }}
   .portada {{ padding-top:2.6rem; }}
+  /* hero en dos columnas: texto + "foto de producto" (la demo de la pérgola hace de
+     foto de producto — mismo papel que la imagen de equipo en una web de energía). */
+  .hero-grid {{ display:grid; grid-template-columns:1.08fr .92fr; gap:2.4rem;
+               align-items:center; }}
+  @media (max-width:900px) {{ .hero-grid {{ grid-template-columns:1fr; }} }}
+  .hero-visual {{ position:relative; }}
+  .hero-visual::before {{ content:""; position:absolute; top:-8%; right:-10%;
+                          width:78%; height:78%; border-radius:50%;
+                          background:radial-gradient(circle, {MUSGO} 0%, {MUSGO} 55%,
+                            transparent 72%); z-index:0; }}
+  .hero-visual .stage-shell {{ position:relative; z-index:1; margin:0; }}
+  /* subrayado tipo rotulador: acento de marca, no genérico amarillo */
+  .mark {{ position:relative; white-space:nowrap; }}
+  .mark::before {{ content:""; position:absolute; left:-.12em; right:-.1em;
+                   top:.5em; bottom:.02em; background:{SOL}; opacity:.28;
+                   transform:rotate(-1.2deg); z-index:-1;
+                   border-radius:.2em .6em .3em .5em/.5em .3em .6em .2em; }}
   .eyebrow {{ display:inline-block; font-size:.66rem; font-weight:600; color:{VERDE};
              text-transform:uppercase; letter-spacing:.22em; background:rgba(1,96,61,.08);
              border:1px solid rgba(1,96,61,.16); border-radius:999px;
@@ -288,6 +305,46 @@ _CSS = f"""
   .photo-cap {{ position:absolute; left:1.2rem; bottom:1rem; z-index:2; color:#fff;
                font-size:.82rem; font-weight:600; letter-spacing:.01em;
                text-shadow:0 1px 4px rgba(0,0,0,.35); }}
+  /* bandas de sección (ritmo blanco/menta, como una web de producto seria) */
+  .band {{ margin:3.2rem -1.5rem 0; padding:2.6rem 1.5rem; }}
+  .band-mint {{ background:{MUSGO}; border-radius:1.6rem; }}
+  .band-inner {{ max-width:1180px; margin:0 auto; }}
+  .band-h {{ font-family:'Space Grotesk', sans-serif; font-size:1.7rem; font-weight:700;
+            letter-spacing:-.02em; color:{PIZARRA}; text-align:center; margin-bottom:.4rem; }}
+  .band-h .ital {{ color:{VERDE}; font-style:italic; }}
+  .band-sub {{ text-align:center; color:{GRIS}; font-size:.98rem; max-width:34rem;
+              margin:0 auto 2rem; }}
+  .benef-grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+                gap:1.6rem; }}
+  .benef {{ text-align:center; }}
+  .benef-ico {{ width:3.2rem; height:3.2rem; border-radius:50%; background:#fff;
+               display:flex; align-items:center; justify-content:center; margin:0 auto .8rem;
+               box-shadow:0 1px 2px rgba(15,43,31,.1), 0 8px 20px -10px rgba(15,43,31,.22); }}
+  .benef-t {{ font-weight:700; color:{PIZARRA}; margin-bottom:.3rem; }}
+  .benef-d {{ font-size:.88rem; color:{GRIS}; line-height:1.5; }}
+  .serv-grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+               gap:1.8rem; }}
+  .serv-n {{ font-family:'Space Grotesk', sans-serif; font-weight:700; color:{VERDE};
+            font-size:1.3rem; margin-bottom:.4rem; }}
+  .serv-t {{ font-weight:700; color:{PIZARRA}; margin-bottom:.3rem; }}
+  .serv-d {{ font-size:.88rem; color:{GRIS}; line-height:1.5; }}
+  .concejos {{ display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center; margin-top:1rem; }}
+  .concejo-chip {{ background:#fff; border:1px solid {LINEA}; border-radius:999px;
+                   padding:.4rem 1rem; font-size:.88rem; font-weight:600; color:{PIZARRA}; }}
+  .faq {{ max-width:44rem; margin:0 auto; }}
+  .faq-item {{ border-bottom:1px solid {LINEA}; padding:.2rem 0; }}
+  .faq-item summary {{ list-style:none; cursor:pointer; display:flex;
+                       justify-content:space-between; align-items:center;
+                       padding:1rem .2rem; font-weight:600; color:{PIZARRA}; }}
+  .faq-item summary::-webkit-details-marker {{ display:none; }}
+  .faq-ico {{ font-family:'Space Grotesk', sans-serif; font-size:1.3rem; color:{VERDE};
+             transition:transform .3s ease; flex:none; margin-left:1rem; }}
+  .faq-item[open] .faq-ico {{ transform:rotate(45deg); }}
+  .faq-a {{ color:{GRIS}; font-size:.92rem; line-height:1.6; padding:0 .2rem 1.1rem; }}
+  .manif {{ text-align:center; max-width:36rem; margin:0 auto; }}
+  .manif-q {{ font-family:'Space Grotesk', sans-serif; font-style:italic; font-size:1.5rem;
+             font-weight:700; color:{PIZARRA}; line-height:1.35; }}
+  .manif-q span {{ color:{VERDE}; }}
   /* pasos */
   .pasos {{ display:flex; gap:1.6rem; flex-wrap:wrap; margin:1.2rem 0 2rem; }}
   .paso {{ color:{GRIS}; font-size:.92rem; display:flex; align-items:center; gap:.6rem; }}
