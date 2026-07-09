@@ -490,3 +490,24 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-09 · It — Memoria imprimible lista para PDF (entregable de la beca)
+
+Iteración de mejora continua sobre `app/core/informe.py` (función pura, riesgo cero para
+la app en ejecución). La memoria descargable es "la memoria base para la beca"; se pulió
+para adjuntarla a la solicitud:
+- **Un clic a PDF**: barra `.actions noprint` con botón `window.print()`. Da propósito a
+  la regla `.noprint` que existía en el CSS pero no la usaba ningún elemento; el botón se
+  oculta en el propio PDF.
+- **Fidelidad de impresión**: `@page { margin:16mm }` + `print-color-adjust: exact`
+  (`-webkit-` incluido). Sin esto, "Guardar como PDF" quita los fondos y la memoria salía
+  descolorida (verde de marca y caja de veredicto en blanco).
+- **Visual sin dependencias**: barra de balance anual produce/consume (HTML/CSS puro,
+  imprime offline) con la frase honesta de autoconsumo — refuerza claridad y no contradice
+  la cobertura horaria. Datos ya presentes en `DatosInforme`, sin ampliar la interfaz.
+- **94 tests verde** (2 nuevos: acción PDF + color fiel; balance produce/consume).
+  Verificado el render con captura del HTML generado (10 KB, autocontenido).
+
+Siguiente hora sugerida: llevar el mismo botón "Imprimir/Guardar PDF" a la ventana
+Informe de la app (hoy solo descarga el HTML), o un pase de accesibilidad en la app viva
+(idioma del documento, foco visible en los popovers de "Tus datos").

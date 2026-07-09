@@ -40,6 +40,25 @@ def test_informe_imprimible_tiene_estilo_print():
     assert "@media print" in html
 
 
+def test_informe_un_clic_a_pdf_y_color_fiel():
+    """Botón de imprimir/PDF (usa la regla .noprint) y fidelidad de color al guardar."""
+    html = informe_html(_datos())
+    assert "window.print()" in html          # acción de un clic
+    assert 'class="actions noprint"' in html  # se oculta en el propio PDF
+    assert "print-color-adjust: exact" in html  # el verde no sale descolorido
+    assert "@page" in html                    # márgenes de página definidos
+
+
+def test_informe_balance_produce_consume():
+    """La memoria enseña el balance anual y no contradice el autoconsumo horario."""
+    html = informe_html(_datos())
+    assert "Produce al año" in html
+    assert "Consume la granja" in html
+    assert "20.866 kWh" in html               # produccion del escenario
+    assert "20.640 kWh" in html               # consumo del escenario
+    assert "no\n siempre a la vez" in html or "no siempre a la vez" in html.replace("\n", " ")
+
+
 def test_informe_lleva_fundamento_tecnico():
     """La teoría es defendible: el informe cita los modelos y sus fuentes estándar."""
     html = informe_html(_datos())

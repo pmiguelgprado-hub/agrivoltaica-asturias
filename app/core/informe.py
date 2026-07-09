@@ -65,6 +65,28 @@ def _bloque_impacto(d: DatosInforme) -> str:
  adopción, no una promesa.</p>"""
 
 
+def _barra_balance(d: DatosInforme) -> str:
+    """Balance anual produce/consume en barras HTML (sin dependencias, imprime offline).
+
+    Refuerza el mensaje honesto: en el año las cifras se parecen, pero no coinciden en el
+    tiempo; por eso la cobertura instantánea (autoconsumo) es menor y el resto se compensa.
+    """
+    prod = max(0.0, d.energia_anual_kwh)
+    cons = max(0.0, d.consumo_anual_kwh)
+    mx = max(prod, cons, 1.0)
+    return f"""<div class="bal">
+ <div class="bal-row"><span class="bal-l">Produce al año</span>
+  <span class="bal-track"><span class="bal-fill prod" style="width:{prod / mx * 100:.1f}%"></span></span>
+  <span class="bal-v">{_es(prod)} kWh</span></div>
+ <div class="bal-row"><span class="bal-l">Consume la granja</span>
+  <span class="bal-track"><span class="bal-fill cons" style="width:{cons / mx * 100:.1f}%"></span></span>
+  <span class="bal-v">{_es(cons)} kWh</span></div>
+</div>
+<p class="src">En el año el sistema produce y la granja consume cifras parecidas, pero no
+ siempre a la vez: por eso {_es(d.autoconsumo_pct)} % se aprovecha en el momento
+ (autoconsumo) y el resto se vierte a la red y se compensa.</p>"""
+
+
 def _bloque_legal() -> str:
     """Marco legal y ayudas (citado en fuente oficial). Va en el informe, no en la app."""
     filas = []
@@ -89,10 +111,27 @@ def informe_html(d: DatosInforme) -> str:
 <title>{BRAND} · Informe · {d.ubicacion}</title>
 <style>
  /* Sin fuentes remotas: el informe debe verse igual sin conexión (imprimir en el pueblo). */
+ @page {{ margin: 16mm; }}
  @media print {{ .noprint {{ display:none }} body {{ margin:0 auto }} }}
+ /* Guardar como PDF conserva el verde de marca y la caja de veredicto (por defecto el
+    navegador quita los fondos al imprimir y la memoria saldría descolorida). */
  body {{ font-family: 'Segoe UI', 'Helvetica Neue', system-ui, -apple-system, sans-serif; font-size: 12.5pt;
         color:{PIZARRA}; max-width: 800px; margin: 2rem auto; line-height: 1.55;
-        padding: 0 1rem; }}
+        padding: 0 1rem; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
+ /* barra de acción (solo pantalla): un clic para el PDF de la solicitud */
+ .actions {{ display:flex; align-items:center; gap:.9rem; flex-wrap:wrap; margin:0 0 1.6rem; }}
+ .actions button {{ font: inherit; font-weight:600; color:#fff; background:{VERDE};
+        border:none; border-radius:999px; padding:.55rem 1.2rem; cursor:pointer; }}
+ /* balance anual produce/consume: barras HTML sin dependencias (offline) */
+ .bal {{ margin:.6rem 0 .4rem; }}
+ .bal-row {{ display:flex; align-items:center; gap:.7rem; margin:.35rem 0; }}
+ .bal-l {{ flex:0 0 8.5rem; font-size:10.5pt; color:{GRIS}; }}
+ .bal-track {{ flex:1; height:.85rem; background:{LINEA}; border-radius:999px; overflow:hidden; }}
+ .bal-fill {{ display:block; height:100%; border-radius:999px; }}
+ .bal-fill.prod {{ background:{VERDE}; }}
+ .bal-fill.cons {{ background:{GRIS}; }}
+ .bal-v {{ flex:0 0 6.5rem; text-align:right; font-size:11pt; font-weight:600;
+        color:{PIZARRA}; font-variant-numeric: tabular-nums; }}
  .brand {{ font-size: 10pt; font-weight: 700; color:{VERDE}; text-transform: uppercase;
           letter-spacing: .12em; }}
  h1 {{ font-size: 23pt; margin:.15rem 0 0; letter-spacing:-.01em; }}
@@ -111,6 +150,10 @@ def informe_html(d: DatosInforme) -> str:
  .foot {{ margin-top:2rem; border-top:1px solid {LINEA}; padding-top:.7rem;
          font-size: 9.5pt; color:{GRIS}; }}
 </style></head><body>
+<div class="actions noprint">
+ <button type="button" onclick="window.print()">Imprimir o guardar como PDF</button>
+ <span class="src">Documento listo para adjuntar a la solicitud de ayuda.</span>
+</div>
 <div class="brand">{BRAND}</div>
 <h1>{TAGLINE}</h1>
 <p class="meta">Estudio de agrivoltaica ganadera · {d.ubicacion} · {hoy}</p>
@@ -131,6 +174,8 @@ def informe_html(d: DatosInforme) -> str:
 <p class="src">*Con ayuda a fondo perdido. Sin ninguna ayuda: {_es(d.payback_anios,1)} años.
  Autoconsumo {_es(d.autoconsumo_pct)} % (calculado hora a hora). Precio de red del
  escenario: {_es(d.precio_red_eur_kwh, 2)} €/kWh.</p>
+
+{_barra_balance(d)}
 
 <h2>Y sigues teniendo pasto</h2>
 <div class="kpi">Prado ocupado<b>{_es(d.area_m2)} m²</b></div>
