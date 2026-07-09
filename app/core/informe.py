@@ -39,6 +39,13 @@ class DatosInforme:
     thi_nivel: str
     # precio de red usado en el escenario (lo fija el usuario)
     precio_red_eur_kwh: float = 0.18
+    # asunciones económicas del escenario (para auditar cada cifra del informe)
+    ayuda_pct: int = 0
+    premium_pct: int = 0
+    base_kwp_eur: float = 1000.0
+    precio_excedente_eur_kwh: float = 0.06
+    horizonte_anios: int = 25
+    degradacion_pct: float = 0.5
     # impacto de concejo (opcional)
     impacto_granjas: int = 0
     impacto_mwh: float = 0.0
@@ -63,6 +70,22 @@ def _bloque_impacto(d: DatosInforme) -> str:
  evitarían unas <b>{_es(d.impacto_co2_t)} t de CO₂</b> anuales y dejarían cerca de
  <b>{_es(d.impacto_ahorro_eur)} €</b> al año en la economía del concejo. Es un escenario de
  adopción, no una promesa.</p>"""
+
+
+def _bloque_asunciones(d: DatosInforme) -> str:
+    """Asunciones económicas explícitas: quien lea el informe puede auditar cada cifra."""
+    return f"""<h2>Asunciones del escenario</h2>
+<div class="kpi">Ayuda a fondo perdido<b>{_es(d.ayuda_pct)} %</b></div>
+<div class="kpi">Sobrecoste de la pérgola<b>+{_es(d.premium_pct)} %</b></div>
+<div class="kpi">CAPEX base (suelo)<b>{_es(d.base_kwp_eur)} €/kWp</b></div>
+<div class="kpi">Precio de compra<b>{_es(d.precio_red_eur_kwh, 2)} €/kWh</b></div>
+<div class="kpi">Precio de excedente<b>{_es(d.precio_excedente_eur_kwh, 2)} €/kWh</b></div>
+<div class="kpi">Horizonte de análisis<b>{_es(d.horizonte_anios)} años</b></div>
+<div class="kpi">Degradación anual<b>{_es(d.degradacion_pct, 1)} %</b></div>
+<p class="src">Estos son los valores que fijan el resultado económico; cámbialos en la barra
+ «Tus datos» de la aplicación y el informe se recalcula. El sobrecoste de la estructura
+ elevada es la asunción más incierta: la literatura lo sitúa entre +50 y +100 % sobre una
+ instalación en suelo.</p>"""
 
 
 def _bloque_legal() -> str:
@@ -147,6 +170,7 @@ def informe_html(d: DatosInforme) -> str:
  el <b>refugio</b> de lluvia y viento, no la sombra contra el calor.</p>
 
 {_bloque_impacto(d)}
+{_bloque_asunciones(d)}
 {_bloque_legal()}
 <h2>Fundamento técnico</h2>
 <p class="src">Recurso solar: PVGIS v5.2 (JRC, Comisión Europea; metodología Huld et al.
