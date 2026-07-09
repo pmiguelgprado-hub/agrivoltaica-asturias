@@ -64,7 +64,8 @@ if ubic.lat is not None and ubic.lon is not None:
                     width="stretch", config={"scrollZoom": False})
 
 sech("Precio de la electricidad", "teal")
-subc("El precio lo fijas tú (panel lateral), traído de tu factura. Damos una referencia "
+subc("El precio lo fijas tú arriba, en Precios y ayudas (barra Tus datos), traído de tu "
+     "factura. Damos una referencia "
      "oficial como punto de partida.")
 p = st.columns(3)
 kpi(p[0], "green", "Precio compra", f"{es(inp.precio_compra, 2)} €", "por kWh (lo metes tú)")
@@ -80,5 +81,5 @@ st.markdown(
     'cargos e impuestos, así que tómalo de tu factura. El excedente se compensa cerca del '
     'precio de mercado horario; puedes consultar el valor de hoy en el '
     '<a href="https://www.esios.ree.es/es/pvpc">PVPC de ESIOS</a>. El cálculo usa siempre '
-    'los precios que tú metes en el panel lateral.</div>',
+    'los precios que tú metes arriba, en la barra Tus datos.</div>',
     unsafe_allow_html=True)

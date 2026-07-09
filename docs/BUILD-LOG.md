@@ -490,3 +490,31 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-09 · It-17 — Copy al día con la nav superior (fin del "panel lateral" fantasma)
+
+Auditoría de mejora continua: proyecto sano (92 tests verde, red robusta con fallback,
+accesibilidad ya sólida —`role="img"`+`aria-label` en el croquis SVG, captions en las
+gráficas—). Detectada deuda de UX: cuatro textos de la interfaz seguían remitiendo al
+usuario a un **"panel lateral"** que desapareció en It-13, cuando el escenario pasó de la
+sidebar a la barra horizontal **"Tus datos"** (popovers Ubicación/Granja/Sistema solar/
+Precios y ayudas/Ajuste fino/Compartir). Para el usuario objetivo (ganadero 50-70, poca
+soltura digital) las instrucciones le mandaban a buscar una barra que ya no existe.
+
+- **recurso.py**: "El precio lo fijas tú (panel lateral)" → "arriba, en Precios y ayudas
+  (barra Tus datos)"; nota de fuente "los precios que tú metes en el panel lateral" →
+  "arriba, en la barra Tus datos".
+- **economia.py**: el sobrecoste de la pérgola "es un control del panel lateral" → "es un
+  control (Sistema solar, en la barra Tus datos)" — nombrando el popover exacto que lo
+  aloja (verificado en `scenario.py`).
+- **comparar.py** / **charts.py**: docstrings que citaban "el escenario del panel lateral"
+  → "la barra Tus datos", coherentes con el vocabulario que ya usa `informe.py`.
+- Sin cambios de lógica; solo copy. `grep "panel lateral" app/` = 0.
+- **Guard nuevo** `tests/test_copy_nav.py`: falla si reaparece "panel lateral"/"barra
+  lateral" en `app/ui/` — fija la coherencia de la nav superior para las próximas
+  iteraciones. **93 tests verde.** Riesgo mínimo (copy en rutas ya renderizadas).
+
+**Siguiente (propuesta):** pasada de consistencia de términos en los `help=` de los
+widgets de `scenario.py` (mismo criterio: nombrar el control real, no "panel"). Alterna-
+tiva de igual valor y bajo riesgo: revisar `README`/`PRODUCT.md` por si algún texto de
+producto aún describe la navegación anterior a la barra "Tus datos".

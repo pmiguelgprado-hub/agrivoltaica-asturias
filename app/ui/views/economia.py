@@ -50,5 +50,5 @@ with col[1]:
     st.markdown(
         '<div class="srcnote">El sobrecoste de la pérgola (altura de vacuno, ~4 m, cargas de '
         'viento) es la asunción más incierta del modelo: la literatura lo sitúa entre +50 y '
-        '+100 % sobre una instalación en suelo. Por eso es un control del panel lateral y no '
-        'un número fijo.</div>', unsafe_allow_html=True)
+        '+100 % sobre una instalación en suelo. Por eso es un control (Sistema solar, en la '
+        'barra Tus datos) y no un número fijo.</div>', unsafe_allow_html=True)

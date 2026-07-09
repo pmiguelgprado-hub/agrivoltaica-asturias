@@ -112,7 +112,7 @@ def sensibilidad_lines(premiums: list[int], curvas: dict[int, list[float]],
                        payback_actual: float) -> go.Figure:
     """Payback vs sobrecoste de estructura, una línea por nivel de ayuda.
 
-    El punto SOL marca el escenario del panel lateral. La asunción más incierta del
+    El punto SOL marca el escenario de la barra "Tus datos". La asunción más incierta del
     modelo (sobrecoste de la pérgola) se enseña como rango, no como número."""
     colores = {0: GRIS, 20: TEAL, 40: VERDE2, 65: VERDE}
     fig = go.Figure()

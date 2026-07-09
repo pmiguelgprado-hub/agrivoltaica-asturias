@@ -1,6 +1,6 @@
 """Ventana Comparar — tu escenario frente a una variante (mismo prado, otros números).
 
-La variante comparte ubicación, vacas y consumo con el escenario del panel lateral;
+La variante comparte ubicación, vacas y consumo con el escenario de la barra "Tus datos";
 aquí solo se tocan las palancas de decisión (tamaño, ayuda, sobrecoste, precio).
 """
 import dataclasses
