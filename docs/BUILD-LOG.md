@@ -490,3 +490,36 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-10 · It-18 — área táctil ≥44px en la navegación superior
+
+Auditoría de accesibilidad (eje permanente, público con poca soltura digital y a
+menudo tablet/móvil): medí con Playwright el tamaño real de cada elemento
+interactivo de la cabecera tras el rediseño de nav superior de It-13. Los chips
+"Tus datos" ya medían 42,5 px (bien), pero:
+- **`stTopNavLink`/`stTopNavSection`** (Inicio, Resumen, Estudio ▾, Comunidad ▾,
+  Informe ▾ — la navegación principal, usada en cada visita): 29,75 px de alto,
+  muy por debajo del mínimo táctil recomendado.
+- **`stExpandSidebarButton`** (el «»» que en móvil es la ÚNICA forma de cambiar de
+  ventana, plegado en un menú lateral): 29,75×29,75 px, mismo problema y más
+  crítico por ser el único punto de entrada a la navegación en pantallas
+  estrechas.
+- De paso, **bug de CSS muerta**: la regla de color `[data-testid="stTopNavSection"]
+  button span` no aplicaba nunca — el testid vive en el propio `<button>`, no en un
+  hijo suyo (comprobado con `outerHTML`); corregido el selector al arreglar el
+  padding, aporta consistencia aunque no cambiaba nada visible.
+- **`theme.py`**: `min-height:44px` + `padding-top/bottom:7px` en los enlaces y
+  desplegables del nav; `width/height:44px` en el botón de menú móvil. Cabecera
+  (`stHeader`, alto fijo 63,75 px) no se desborda ni recorta con el aumento
+  (comprobado con `getComputedStyle` + captura).
+- **Verificado**: servidor fresco en puerto libre, Playwright mide 44×44 px en los
+  tres elementos, capturas desktop (nav + dropdown "Estudio" abierto) y móvil
+  390 px (barra plegada + panel lateral abierto) sin solapes ni recortes. Único
+  aviso en consola ("Map error." ×2) es la llamada de mapa/geocodificación sin red
+  del sandbox, no relacionado con este cambio. 92 tests verde (sin cambios de
+  lógica, solo CSS).
+- **Propuesta próxima hora**: revisar el resto de controles pequeños fuera de la
+  cabecera (checkboxes/radios dentro de los popovers "Tus datos", filas de
+  `st.pills` en Cuadro de mando) con la misma vara de medir de 44 px; y comprobar
+  si el `stMainMenuButton` (visible pero fuera del viewport en 390 px) necesita
+  ocultarse o reposicionarse.

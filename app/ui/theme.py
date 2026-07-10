@@ -52,12 +52,19 @@ _CSS = f"""
     font-weight: 700; font-size: 1.3rem; letter-spacing: -.02em; color: {VERDE};
     padding-left: .35rem; margin-right: 1.1rem; }}
   [data-testid="stToolbar"] .rc-overflow {{ align-items: center; }}
-  [data-testid="stTopNavLink"] span, [data-testid="stTopNavSection"] button span {{
+  /* area tactil >= 44px: por defecto el enlace/boton mide ~30px de alto, muy
+     poco para dedos en tablet/movil (publico mayor, poca soltura digital) */
+  [data-testid="stTopNavLink"], [data-testid="stTopNavSection"] {{
+    min-height: 44px; padding-top: 7px; padding-bottom: 7px; box-sizing: border-box; }}
+  [data-testid="stTopNavLink"] span, [data-testid="stTopNavSection"] span {{
     color: {PIZARRA}; font-weight: 500; }}
   [data-testid="stTopNavLink"][aria-current="page"] span {{
     color: {VERDE}; font-weight: 700; }}
   [data-testid="stTopNavLink"][aria-current="page"] {{
     box-shadow: inset 0 -2px 0 {SOL}; border-radius: 0; }}
+  /* en movil la navegacion se pliega en este boton (unica forma de cambiar de
+     ventana): tambien necesita el area tactil minima */
+  [data-testid="stExpandSidebarButton"] {{ width: 44px !important; height: 44px !important; }}
   /* barra "Tus datos": chips píldora tipo filtros SaaS */
   .tb-label {{ font-size: .72rem; font-weight: 700; color: {GRIS}; text-transform: uppercase;
               letter-spacing: .1em; margin-right: .2rem; }}
