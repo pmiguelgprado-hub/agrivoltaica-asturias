@@ -490,3 +490,46 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-10 · It-17 — incidente reincidente: pictograma de vaca en el croquis de la pérgola
+
+Rutina de mejora continua. `git fetch origin main` confirmó que la rama de trabajo ya
+tenía el HEAD de main (nav superior + Comunidad de It-13); nada divergente que
+reconciliar. Lectura de DESIGN.md/PRODUCT.md/BUILD-LOG antes de tocar nada, luego
+`pytest` en verde (92) como punto de partida.
+
+- **Auditado**: arranqué el server (puerto 8531) y recorrí visualmente Inicio (portada)
+  con Playwright + Chromium preinstalado, capturando pantalla para revisar el croquis
+  hero de la pérgola contra la regla de imagen del proyecto.
+- **Problema encontrado (grave, regla ya incumplida en `main`)**: `app/ui/croquis.py`
+  tenía una función `_vaca()` que dibuja una silueta geométrica de vaca (cuerpo,
+  patas, orejas, rabo) a base de `<ellipse>`/`<rect>`/`<path>`, invocada dos veces
+  dentro de `pergola_svg()` — visible tanto en el hero de Inicio como en la ventana
+  técnica Doble uso (`.croq-tec`). Esto es exactamente el incidente que el dueño del
+  proyecto ya había rechazado explícitamente ("cualquier ilustración de vaca, no se ve
+  profesional"): había vuelto a colarse en un rediseño posterior (It-13, rebrand CERA)
+  sin que nadie lo cazara porque no hay test que vigile el contenido visual del SVG,
+  solo su validez estructural.
+- **Mejorado**: eliminada `_vaca()` y sus dos llamadas en `pergola_svg()`. La escena
+  conserva sol, postes, viga, tres módulos, haces de luz y la franja de pasto; el
+  mensaje "pasan las vacas y el tractor" queda solo en el texto ya existente de la
+  propia gráfica (`<text>`), tal como exige la regla: representar ganado con texto, no
+  con un dibujo/pictograma. Diff mínimo (solo borrado, 32 líneas, un archivo).
+- **Verificado**: 92 tests siguen en verde (`test_croquis.py` no dependía de la vaca).
+  Server relanzado en 8531, capturas antes/después en Inicio y Doble uso: sin rastro de
+  la silueta en ninguna de las dos ventanas donde se usaba `pergola_svg()`. Búsqueda
+  `grep -rn "vaca\b"` confirma que el resto de menciones son texto plano (labels,
+  "516 kWh por vaca"), no dibujo.
+- **Detectado de paso (no corregido esta pasada, fuera de alcance de una sola línea)**:
+  los botones píldora de la barra "Tus datos" (`stPopover`) miden ~42,5 px de alto
+  medidos con Playwright — por debajo del mínimo de 44 px de área táctil que pide el
+  público objetivo (ganaderos mayores, poca soltura digital). Es la barra de entrada de
+  datos más usada de toda la app.
+- **Propuesta para la próxima hora**: subir el touch target de los popover de "Tus
+  datos" a ≥44 px (min-height + padding en `theme.py`, sin tocar el resto del look
+  pill), verificado con la misma medición Playwright antes/después. Sería la línea
+  "accesibilidad" de la próxima pasada. Como guardarraíl derivado de este incidente,
+  valorar (no implementado hoy, para no ampliar el alcance) un test que impida
+  reintroducir formas de animal en `croquis.py` — por ejemplo, prohibir por grep el
+  patrón de nombres tipo `_vaca`/`_cow`/`_animal` en `app/ui/`, o un test que documente
+  la regla en el propio `test_croquis.py`.
