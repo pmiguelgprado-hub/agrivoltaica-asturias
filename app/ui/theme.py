@@ -51,19 +51,32 @@ _CSS = f"""
     content: "{BRAND}"; font-family: 'Space Grotesk', sans-serif;
     font-weight: 700; font-size: 1.3rem; letter-spacing: -.02em; color: {VERDE};
     padding-left: .35rem; margin-right: 1.1rem; }}
-  [data-testid="stToolbar"] .rc-overflow {{ align-items: center; }}
+  [data-testid="stToolbar"] .rc-overflow {{ align-items: center; overflow: visible; }}
   [data-testid="stTopNavLink"] span, [data-testid="stTopNavSection"] button span {{
     color: {PIZARRA}; font-weight: 500; }}
   [data-testid="stTopNavLink"][aria-current="page"] span {{
     color: {VERDE}; font-weight: 700; }}
   [data-testid="stTopNavLink"][aria-current="page"] {{
     box-shadow: inset 0 -2px 0 {SOL}; border-radius: 0; }}
+  /* área táctil >= 44px en toda la navegación superior, sin cambiar el alto visual
+     de la fila (Streamlit mide la altura de .rc-overflow para decidir qué enlaces
+     "desbordan" a "más »"; agrandar la caja real la rompería). Halo invisible
+     centrado vía pseudo-elemento en vez de padding. */
+  [data-testid="stTopNavLink"], [data-testid="stTopNavSection"] button,
+  [data-testid="stMainMenuButton"], [data-testid="stExpandSidebarButton"] {{
+    position: relative; }}
+  [data-testid="stTopNavLink"]::after, [data-testid="stTopNavSection"] button::after,
+  [data-testid="stMainMenuButton"]::after, [data-testid="stExpandSidebarButton"]::after {{
+    content: ""; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, 44px); height: 44px; }}
   /* barra "Tus datos": chips píldora tipo filtros SaaS */
   .tb-label {{ font-size: .72rem; font-weight: 700; color: {GRIS}; text-transform: uppercase;
               letter-spacing: .1em; margin-right: .2rem; }}
   [data-testid="stPopover"] > div > button {{
     border-radius: 999px; border: 1px solid {LINEA}; background: #fff;
-    color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .24rem .7rem;
+    color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .32rem .7rem;
+    min-height: 44px; box-sizing: border-box;
     box-shadow: 0 1px 2px rgba(15,43,31,.06);
     transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }}
   [data-testid="stPopover"] > div > button:hover {{

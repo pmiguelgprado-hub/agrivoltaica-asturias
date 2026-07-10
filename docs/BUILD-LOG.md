@@ -460,6 +460,55 @@ P90:
 - **4 tests nuevos (85 verde)**: sd_rel del fixture real, P90 Teverga = 1.102 kWh/kWp
   (verificado también en la UI), None sin dato, los 5 concejos tienen sd_rel.
 
+## 2026-07-10 · It-17 — pívot: pictograma de vaca colado (regla de imagen) + área táctil ≥44px
+
+Auditoría de accesibilidad (línea elegida: la navegación superior es de uso constante
+para el público objetivo, poca soltura digital). Con la app en un server fresco
+(`streamlit run` puerto 8511) y Playwright (Chromium preinstalado) midiendo
+`getBoundingClientRect()` de verdad, no a ojo:
+- Enlaces de nav superior (`stTopNavLink`, disparadores `stTopNavSection`): **29,75 px**
+  de alto real. Botón hamburguesa/desbordamiento móvil (`stMainMenuButton`,
+  `stExpandSidebarButton`): **29,75×29,75 px**. Ambos muy por debajo de 44 px, y en móvil
+  el botón "»" es la ÚNICA puerta a todas las páginas.
+- Chips píldora "Tus datos" (`stPopover` botón): 42,5 px, 1,5 px por debajo del mínimo.
+
+**Pívot durante la auditoría visual** (justificación): al capturar el croquis de la
+portada para revisar el layout, apareció una silueta de vaca (cuerpo, cabeza, orejas,
+cuatro patas, rabo) dibujada en `app/ui/croquis.py::_vaca()` — pictograma geométrico
+sobre el pasto, en Inicio y en Doble uso. Esto viola directamente la regla de imagen del
+proyecto ("nunca animales ilustrados, ni geométricos ni de línea, ya hubo un incidente
+por esto"), así que se corrigió antes que nada, por delante de la mejora de accesibilidad
+planeada:
+- Eliminada `_vaca()` y sus dos llamadas en `pergola_svg()`. La escena queda técnica
+  (postes, viga, placas, sombra, haces de luz); el ganado sigue mencionado, pero solo en
+  el texto ya existente ("El pasto sigue debajo: pasan las vacas y el tractor").
+- Test de regresión nuevo: `test_croquis_sin_pictograma_de_animal` (falla si alguien
+  reintroduce una función de pictograma animal en el módulo).
+
+**Accesibilidad — área táctil ≥44px, sin tocar el tamaño visual**:
+- Técnica de halo invisible: `position:relative` + `::after` centrado de
+  `44px` mínimo sobre enlaces de nav, disparadores de sección y botones de menú móvil.
+  No se agranda la caja real (Streamlit mide el alto de `.rc-overflow` para decidir qué
+  enlaces "desbordan" a "más »"; agrandarla de verdad lo habría roto).
+- **Gotcha**: el halo no respondía a clics — `.rc-overflow` tiene `overflow:hidden` y
+  recorta cualquier pseudo-elemento que sobresalga de su caja. Añadido
+  `overflow:visible` en ese contenedor (no afecta a la lógica de desbordamiento, que es
+  JS por ancho, no por overflow CSS).
+- Chips "Tus datos": subido el padding vertical (`.24rem`→`.32rem`) + `min-height:44px`
+  reales (aquí sí, son botones sueltos sin problema de medición de desbordamiento).
+- **Verificado funcional, no solo visual**: clic con Playwright 6 px por FUERA de la
+  caja visible de "Resumen" → navega a `/resumen` (antes del fix de `.rc-overflow`
+  fallaba, quedaba en `/`). En móvil 390 px, clic 6 px por encima del botón "»" abre el
+  cajón de navegación completo. Capturas desktop 1280 px y móvil 390 px en Inicio,
+  Resumen y Doble uso sin regresión visual (chips, KPI y croquis iguales salvo la vaca).
+
+**93 tests verde** (92 + 1 nueva). Servidor fresco verificado (`curl` 200 + Playwright
+en vivo, no solo captura estática).
+
+**Siguiente hora**: auditar con el mismo método las filas del menú desplegable
+(Estudio ▾ → Recurso/Economía/...) y los `st.pills` segmentadores del Cuadro de mando;
+revisar botones de fila en el `data_editor` de Cartera en móvil.
+
 ## It-13 (2026-07-06) — CERA: rebrand, nav superior, comunidad (CRM/ERP) y cuadro de mando
 
 Pablo redirigió el producto: nombre **CERA (Comunidades Energéticas Rurales
