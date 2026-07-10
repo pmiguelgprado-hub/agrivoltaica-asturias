@@ -490,3 +490,49 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-10 · It-17 — pivote: cow bug en producción + área táctil del nav
+
+Arranque de rutina estándar: `git fetch origin main` (rama de trabajo ya al día, 0
+commits de diferencia), lectura de DESIGN.md/PRODUCT.md/BUILD-LOG, pytest (92 verde,
+punto de partida limpio). Línea elegida de partida: **accesibilidad** (área táctil).
+
+- **Auditoría de accesibilidad**: server fresco + Playwright, medí el alto real de los
+  objetivos de toque de la navegación superior y la barra "Tus datos" (`stTopNavLink`,
+  `stTopNavSection`, píldoras `stPopover`). Nav superior a 29,75 px y píldoras a 42,5 px
+  — ambos por debajo del mínimo de 44 px que exige el propio encargo para un público de
+  ganaderos con poca soltura digital. Fix en `theme.py`: `min-height/height: 44px` en
+  los tres selectores de nav + `min-height: 44px` en el botón del popover; ajustado
+  `padding-top` del `block-container` (4.4rem → 5.1rem) para que la cabecera más alta
+  no se coma el hueco reservado. Verificado con Playwright tras reiniciar el server: los
+  9 objetivos (2 enlaces + 3 desplegables + 6 píldoras) miden 44 px exactos, sin solape
+  con el título de página ni con la barra "Tus datos" (capturas desktop 1440 px y móvil
+  390 px, Resumen).
+- **PIVOTE (justificado por escrito, art. 8)**: durante la captura de la portada para
+  verificar el fix anterior, apareció en pantalla una silueta de vaca de cuatro patas
+  dibujada en el croquis de la pérgola (`app/ui/croquis.py::_vaca()`, dos instancias por
+  escena) — viva en `main`, visible en Inicio y en Doble uso. Esto es exactamente el
+  incidente que el encargo señala como ya ocurrido una vez y prohíbe explícitamente
+  ("nunca un dibujo/pictograma de animal"). Al ser una violación de una regla dura ya
+  incumplida antes, tiene prioridad sobre continuar profundizando en la línea de
+  accesibilidad: la retiré en el mismo pase en vez de dejarla para otra sesión.
+  - Eliminada `_vaca()` completa (28 líneas de SVG: cuello, cabeza, oreja, cuerpo,
+    patas, rabo) y sus dos llamadas (`{_vaca(250, y_suelo)}` /
+    `{_vaca(462, y_suelo, grazing=True)}`) del croquis. El texto ya existente
+    ("El pasto sigue debajo: pasan las vacas y el tractor") se queda — cumple la regla
+    "si hace falta representar ganado, usa texto, nunca un dibujo".
+  - Barrido `grep -rniE "vaca|cow|oveja|animal"` en todo `app/`: el resto de coincidencias
+    son datos/copy legítimos (número de vacas, kWh/vaca·año, `confort.py` sobre estrés
+    térmico) — `_vaca()` era el único dibujo. Sin rastro de más incidentes.
+  - Reforzada `DESIGN.md` § Prohibido con una entrada explícita y el nombre de la
+    función retirada, para que quede trazable si se reintenta en el futuro.
+  - Verificado Playwright en server fresco: Inicio y Doble uso sin animales en la
+    escena, estructura/luz/sombra/etiquetas intactas; captura ampliada 3x confirmó la
+    silueta ANTES del fix y su ausencia DESPUÉS.
+- **92 tests verde** (sin tests nuevos: ni el fix de nav ni la retirada de `_vaca()`
+  tocan `app/core/`, y ningún test existente dependía del pictograma).
+- **Para la siguiente hora**: la línea de accesibilidad queda abierta — falta revisar
+  contraste de las píldoras `stPopover` en hover/foco y el tamaño de toque de los
+  controles dentro de los popovers (sliders, `st.pills` del Cuadro de mando). También
+  pendiente decidir si crear `docs/LICENSES.md` de antemano (vacío, con la plantilla de
+  atribución) para cuando llegue la primera foto real de lugar.

@@ -39,7 +39,7 @@ _CSS = f"""
     font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', 'Material Icons' !important;
   }}
   .stApp {{ background: #ffffff; }}
-  .block-container {{ max-width: 1180px; padding-top: 4.4rem; }}
+  .block-container {{ max-width: 1180px; padding-top: 5.1rem; }}
   /* ---- navegación superior: cabecera de web real (wordmark + menús + borde) ---- */
   [data-testid="stHeader"] {{
     background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
@@ -52,6 +52,12 @@ _CSS = f"""
     font-weight: 700; font-size: 1.3rem; letter-spacing: -.02em; color: {VERDE};
     padding-left: .35rem; margin-right: 1.1rem; }}
   [data-testid="stToolbar"] .rc-overflow {{ align-items: center; }}
+  /* área táctil >=44px en los enlaces y desplegables de navegación (ganaderos
+     mayores, poca soltura digital: nada de objetivos de toque pequeños) */
+  [data-testid="stTopNavLinkContainer"], [data-testid="stTopNavLink"],
+  [data-testid="stTopNavSection"] {{ min-height: 44px; height: 44px; }}
+  [data-testid="stTopNavLink"], [data-testid="stTopNavSection"] {{
+    display: flex; align-items: center; }}
   [data-testid="stTopNavLink"] span, [data-testid="stTopNavSection"] button span {{
     color: {PIZARRA}; font-weight: 500; }}
   [data-testid="stTopNavLink"][aria-current="page"] span {{
@@ -64,7 +70,7 @@ _CSS = f"""
   [data-testid="stPopover"] > div > button {{
     border-radius: 999px; border: 1px solid {LINEA}; background: #fff;
     color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .24rem .7rem;
-    box-shadow: 0 1px 2px rgba(15,43,31,.06);
+    min-height: 44px; box-shadow: 0 1px 2px rgba(15,43,31,.06);
     transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }}
   [data-testid="stPopover"] > div > button:hover {{
     border-color: {VERDE}; color: {VERDE};

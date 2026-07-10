@@ -102,3 +102,8 @@ rerenderiza). Las transiciones de Plotly por defecto.
 - Emojis e imágenes. Em dashes en copy de UI.
 - Colores hardcodeados en vistas (siempre tokens de theme.py).
 - Texto interno del proyecto (beca, fuentes pendientes, jerga de handoff) visible al usuario.
+- **Ilustraciones o pictogramas de animales** (ni geométricas ni de línea, tampoco en
+  SVG "técnico" como el croquis de la pérgola): rechazado explícitamente por no verse
+  profesional (incidente repetido — ver `_vaca()` retirada de `croquis.py` en el
+  BUILD-LOG). Si hace falta representar ganado, usa texto o una foto real de lugar con
+  licencia documentada en `docs/LICENSES.md`, nunca un dibujo.
