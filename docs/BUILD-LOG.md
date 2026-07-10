@@ -490,3 +490,33 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-10 · It-17 — área táctil del menú móvil (accesibilidad)
+
+Sincronizado con `origin/main` (sin cambios pendientes fuera de esta rama, 92 tests
+verde de partida). Línea elegida: **accesibilidad**, eje permanente para el público
+objetivo (ganaderos, muchos con poca soltura digital, usando el móvil en el campo).
+
+- **Auditoría**: medidos con Playwright los tapables reales de la barra "Tus datos"
+  (popovers, ~42,5 px de alto — ya casi correctos) y del menú de páginas en móvil
+  (`<390 px`, el drawer que sustituye a la nav superior). El botón que lo abre/cierra
+  (`stExpandSidebarButton`/`stBaseButton-headerNoPadding`) medía 29,75×29,75 px y cada
+  fila del menú (`stSidebarNavLink`) 237,5×29,75 px — por debajo del mínimo de 44 px
+  (Apple HIG / Material). Es el único acceso a Estudio, Comunidad e Informe en móvil
+  fuera de Inicio y Resumen: el control más crítico del recorrido, con el tapable más
+  pequeño.
+- **Fix** (`app/ui/theme.py`, CSS-only, sin tocar vistas): `min-width/min-height:44px`
+  en el botón de apertura/cierre del menú; `min-height:44px` en cada fila del drawer.
+  Sin efecto en escritorio (ese botón no se renderiza con la nav superior visible).
+- **Verificado**: 92 tests verde (sin cambio esperado, es CSS puro). Server fresco en
+  puerto 8532, Playwright real (no capturas estáticas): medido antes/después (29,75→44
+  px), clic de apertura/cierre y navegación real Inicio→Resumen→Doble uso en 390 px
+  (el dropdown se mantiene abierto, la página activa se resalta, sin roturas de layout).
+  Comprobado también que escritorio 1280 px queda idéntico (portada y Resumen, captura
+  antes/después).
+- **Sin regresiones conocidas.** Riesgo bajo: cambio aditivo de tamaño de tapable, sin
+  tocar color, tipografía ni estructura.
+- **Propuesta próxima hora**: revisar el tamaño de los `thumbs` de los `st.slider` en
+  los popovers de "Tus datos" (Ajuste fino, Sistema solar) — son el otro tapable
+  potencialmente pequeño en móvil y no se han medido todavía; si Streamlit no permite
+  agrandarlos de forma fiable por CSS, documentar la limitación y pasar a otra línea.

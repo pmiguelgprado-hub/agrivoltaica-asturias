@@ -71,6 +71,14 @@ _CSS = f"""
     box-shadow: 0 2px 6px rgba(15,43,31,.12); transform: translateY(-1px); }}
   /* sin botón Deploy (chrome de Streamlit) */
   [data-testid="stAppDeployButton"] {{ display: none; }}
+  /* área táctil >=44px: el botón que abre el menú de páginas en móvil (y su
+     cierre) es el único acceso a Estudio/Comunidad/Informe fuera de Inicio y
+     Resumen — crítico para dedos y baja destreza táctil, no solo estético */
+  [data-testid="stExpandSidebarButton"], [data-testid="stBaseButton-headerNoPadding"] {{
+    min-width: 44px; min-height: 44px; display: flex;
+    align-items: center; justify-content: center; }}
+  /* filas del menú de páginas (móvil): mismo criterio de 44px */
+  [data-testid="stSidebarNavLink"] {{ min-height: 44px; height: auto; }}
   /* marca sobre el título de cada página */
   .brandline {{ font-size: .72rem; font-weight: 700; color: {VERDE}; text-transform: uppercase;
                letter-spacing: .12em; margin-bottom: .35rem; }}
