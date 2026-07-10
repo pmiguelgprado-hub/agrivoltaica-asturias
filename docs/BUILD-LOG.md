@@ -490,3 +490,42 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-10 · It-17 — vaca en el croquis (regla de imagen) + áreas táctiles ≥44px
+
+Auditoría de accesibilidad (eje permanente para el público objetivo: ganaderos de 50-70
+años, poca soltura digital, uso frecuente en tablet/móvil en la cuadra). Server fresco +
+Playwright/Chromium para medir tamaños reales, no solo leer CSS.
+
+- **BUG DE REGLA DE IMAGEN, prioridad sobre lo planeado**: `app/ui/croquis.py` tenía una
+  función `_vaca()` que dibujaba una silueta de vaca (cabeza, cuerpo, patas, rabo) en el
+  croquis SVG de la pérgola, visible en la portada (`.croq`) y en Doble uso (`.croq-tec`)
+  — exactamente la ilustración de animal que el dueño del proyecto rechazó explícitamente
+  ("no se ve profesional"). Nadie la había señalado en pases anteriores (It-12/It-13 la
+  dieron por buena). Eliminada por completo: el croquis mantiene sol, postes, viga,
+  placas, haces de luz, pasto y cota de altura; el ganado queda solo en el texto ya
+  existente ("El pasto sigue debajo: pasan las vacas y el tractor") y en el `aria-label`,
+  que sí están permitidos (regla: texto sí, dibujo/pictograma de animal no). Verificado
+  visualmente en server fresco: portada y Doble uso sin rastro de vaca, `test_croquis.py`
+  sigue verde (no dependía del pictograma).
+- **Áreas táctiles ≥44px**: medido con Playwright que la nav superior completa (Inicio,
+  Resumen, Estudio ▾, Comunidad ▾, Informe ▾ — el control más usado de toda la app) tenía
+  solo **30px** de alto, y las píldoras "Tus datos" 42-43px; ambas por debajo del mínimo
+  táctil recomendado. Añadido `min-height:44px` en `theme.py` a
+  `stTopNavLink`/`stTopNavSection`, a los botones de popover de "Tus datos" y a los
+  botones estándar (`stBaseButton*`, cubre "Descargar informe" y "Cargar comunidad de
+  ejemplo"). Sin cambios de layout: el header crece de 63,75 a 64px (el padding-top del
+  contenido ya tenía margen de sobra) y nada se solapa ni se corta, verificado en 1280px
+  y 390px.
+- **Verificación**: 92 tests verde (sin cambios de core). Server fresco en 8511 + curl
+  200; Playwright: nav real (clic en Estudio ▾ → Doble uso) confirma el croquis limpio;
+  capturas desktop 1280px y móvil 390px de portada/Resumen/Doble uso sin regresión visual.
+
+### Propuesta para la siguiente hora
+- Repasar el resto de SVG/iconografía del proyecto (por si queda algún otro pictograma
+  de animal colado, p. ej. en informe.py o legal.py) con una búsqueda de texto amplia,
+  no solo croquis.py.
+- Los botones +/- de `st.number_input` (34×41px, Ubicación → Latitud/Longitud) y los
+  iconos del modebar de Plotly siguen por debajo de 44px; son chrome nativo de
+  Streamlit/Plotly, más delicado de tocar por CSS — evaluar si merece la pena o si el
+  texto libre ya cubre el caso de uso para el usuario mayor.

@@ -52,6 +52,9 @@ _CSS = f"""
     font-weight: 700; font-size: 1.3rem; letter-spacing: -.02em; color: {VERDE};
     padding-left: .35rem; margin-right: 1.1rem; }}
   [data-testid="stToolbar"] .rc-overflow {{ align-items: center; }}
+  /* area tactil >= 44px (usuarios mayores, tablet/movil en la cuadra): la nav superior
+     es el control mas usado de toda la app y venia a 30px de alto */
+  [data-testid="stTopNavLink"], [data-testid="stTopNavSection"] {{ min-height: 44px; }}
   [data-testid="stTopNavLink"] span, [data-testid="stTopNavSection"] button span {{
     color: {PIZARRA}; font-weight: 500; }}
   [data-testid="stTopNavLink"][aria-current="page"] span {{
@@ -64,13 +67,15 @@ _CSS = f"""
   [data-testid="stPopover"] > div > button {{
     border-radius: 999px; border: 1px solid {LINEA}; background: #fff;
     color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .24rem .7rem;
-    box-shadow: 0 1px 2px rgba(15,43,31,.06);
+    min-height: 44px; box-shadow: 0 1px 2px rgba(15,43,31,.06);
     transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }}
   [data-testid="stPopover"] > div > button:hover {{
     border-color: {VERDE}; color: {VERDE};
     box-shadow: 0 2px 6px rgba(15,43,31,.12); transform: translateY(-1px); }}
   /* sin botón Deploy (chrome de Streamlit) */
   [data-testid="stAppDeployButton"] {{ display: none; }}
+  /* botones de acción (descargar informe, cargar ejemplo): area tactil >= 44px */
+  [data-testid^="stBaseButton"] {{ min-height: 44px; }}
   /* marca sobre el título de cada página */
   .brandline {{ font-size: .72rem; font-weight: 700; color: {VERDE}; text-transform: uppercase;
                letter-spacing: .12em; margin-bottom: .35rem; }}
