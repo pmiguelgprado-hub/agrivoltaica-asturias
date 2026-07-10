@@ -490,3 +490,46 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-10 · It-17 — cazado el incidente de la vaca ilustrada + tap targets
+
+Auditoría de esta pasada: `git fetch origin main` sin cambios ajenos desde el último
+commit registrado (`b6f6083`); DESIGN.md/PRODUCT.md leídos; 92/92 tests en verde de
+partida. Al levantar el server fresco y capturar la portada para decidir la mejora,
+la propia verificación visual (paso obligatorio del gate) sacó a la luz un problema
+más grave que cualquier plan previo: **regla de imagen violada, otra vez**.
+
+- **BUG crítico — pictograma de vaca en producción**: `app/ui/croquis.py` tenía una
+  función `_vaca()` (silueta SVG, cabeza+cuerpo+4 patas+rabo) invocada dos veces en
+  `pergola_svg()` — visible en la portada (hero, primera pantalla que ve cualquiera)
+  y en Doble uso. Esto contradice el veto explícito del dueño del proyecto ("ni
+  geométricas ni de línea") que ya causó un incidente antes. No estaba en ningún
+  test (`test_croquis.py` solo comprueba viewBox/luz/altura/idioma, no contenido
+  animal) ni se detectó en pasadas anteriores porque nadie miró el render con ojo
+  crítico a esa zona del SVG. **Corregido**: `_vaca()` eliminada junto a sus dos
+  llamadas; el mensaje "el pasto sigue debajo: pasan las vacas y el tractor" ya
+  vivía como texto (`<text>` del propio SVG) — cumple la regla ("si necesitas
+  representar ganado, usa texto") sin perder el mensaje. Cero animales dibujados
+  ahora en toda la app.
+- **Accesibilidad — área táctil de la barra "Tus datos"**: los botones-píldora de
+  los popovers (Ubicación/Granja/Sistema solar/Precios y ayudas/Ajuste fino/
+  Compartir) medían ~27 px de alto (`padding:.24rem .7rem`) — muy por debajo de los
+  44 px mínimos recomendados (WCAG 2.5.5 / Apple HIG), justo el único punto de
+  entrada a los datos del escenario en 8 de las 9 ventanas, pensado para un público
+  con poca soltura digital que a menudo usará tablet o móvil en la cuadra. Subido
+  `padding` a `.55rem .9rem` + `min-height:44px` en `theme.py`; medido en Chromium
+  headless (`bounding_box`): **44,48 px** de alto, look de píldora intacto.
+- **Verificación del gate**: 92/92 tests verde tras el cambio. Server fresco en
+  8511 (HTTP 200); Playwright headless recorrió las 9 ventanas (Inicio, Resumen,
+  Recurso, Economía, Doble uso, Comparar, Cartera, Cuadro de mando, Informe) sin
+  excepciones de aplicación (los errores de red del sandbox al cargar teselas del
+  mapa OSM en Recurso son de la política de red del entorno, no de este cambio,
+  y no son nuevos). Capturas de escritorio (1440px) y móvil (390px) confirman:
+  croquis limpio en portada y Doble uso, popovers más altos sin desbordar ni
+  desalinear la barra, nav superior y responsive intactos.
+- **Propuesta siguiente hora**: auditar el resto de SVG/CSS a mano contra
+  DESIGN.md "Prohibido" (nada más apareció en la búsqueda de "vaca/animal/mascota"
+  fuera de texto/datos, pero conviene una pasada explícita de contraste de color
+  AA en los tokens actuales, y revisar si el slider/select_slider nativos de
+  Streamlit cumplen también los 44 px táctiles en móvil real, no solo los
+  popovers).

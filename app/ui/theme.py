@@ -61,9 +61,13 @@ _CSS = f"""
   /* barra "Tus datos": chips píldora tipo filtros SaaS */
   .tb-label {{ font-size: .72rem; font-weight: 700; color: {GRIS}; text-transform: uppercase;
               letter-spacing: .1em; margin-right: .2rem; }}
+  /* min-height 44px: área táctil accesible (WCAG 2.5.5) — es el único punto de
+     entrada a los datos del escenario en casi toda la app, a menudo desde tablet
+     o móvil en la cuadra. */
   [data-testid="stPopover"] > div > button {{
     border-radius: 999px; border: 1px solid {LINEA}; background: #fff;
-    color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .24rem .7rem;
+    color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .55rem .9rem;
+    min-height: 44px; display: inline-flex; align-items: center;
     box-shadow: 0 1px 2px rgba(15,43,31,.06);
     transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }}
   [data-testid="stPopover"] > div > button:hover {{
