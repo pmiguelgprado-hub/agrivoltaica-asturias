@@ -490,3 +490,47 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — pictograma de vaca colado en el croquis (regla de imagen)
+
+Auditoría de rutina: `git fetch origin main` al día con esta rama (mismo HEAD, sin
+divergencia), 92 tests verde de partida. Antes de decidir la mejora se levantó el
+server fresco (puerto 8511) y se capturaron la portada y las 9 ventanas con Playwright
+para una pasada visual — ahí apareció el hallazgo, no en el plan inicial.
+
+- **BUG de regla de imagen, no cosmético**: `app/ui/croquis.py` tenía una función
+  `_vaca()` (silueta pictograma: cuerpo, cuatro patas, orejas, rabo) que
+  `pergola_svg()` dibujaba DOS veces (una de pie, una pastando). Se renderiza en dos
+  sitios: el héroe de la portada (`inicio.py`, `.croq`) y la ventana Doble uso
+  (`dobleuso.py`, `.croq-tec`) — o sea, en la página más vista de la app. Esto
+  contradice directamente la regla de imagen del proyecto ("no se dibujan animales
+  ilustrados, ni geométricos ni de línea; el dueño ya rechazó explícitamente cualquier
+  vaca por no verse profesional") y el propio DESIGN.md nunca lo documentó como
+  excepción. Captura de pantalla confirmó el pictograma a tamaño real antes de tocar
+  nada (zoom 3x sobre la silueta: cuerpo ovalado, cuatro patas, orejas, rabo —
+  inconfundible).
+- **Fix**: eliminada `_vaca()` y sus dos llamadas en `pergola_svg()`. El croquis
+  técnico se queda con sol, haces de luz, suelo/pasto, postes, viga, módulos y cota de
+  altura — toda la información técnica de la sección transversal sigue intacta. El
+  mensaje "las vacas pastan debajo" ya vivía en texto (`El pasto sigue debajo: pasan
+  las vacas y el tractor`, etiqueta bajo el croquis) y sigue ahí sin cambios: la regla
+  permite texto, nunca dibujo.
+- **Por qué esto y no otra cosa**: es una violación activa de una regla dura del
+  proyecto (con incidente previo documentado), visible en la portada y en Doble uso, y
+  el fix es de riesgo mínimo (borrar código, cero superficie nueva). Tenía prioridad
+  sobre cualquier mejora incremental de esta pasada.
+- **Verificado**: 92 tests verde (sin tests de UI para croquis; la función eliminada no
+  tenía cobertura propia). Server relanzado matando por puerto (gotcha ya conocido: los
+  módulos importados no se recargan solos) y capturas nuevas de portada y Doble uso
+  confirmando ausencia del pictograma y el resto del croquis sin cambios visuales.
+- **Otros candidatos evaluados y descartados esta pasada**: el tamaño táctil de los
+  chips píldora de "Tus datos" se midió con Playwright (42,5 px de alto en desktop,
+  cerca ya de los 44 px objetivo) — no es el problema más urgente frente a una regla de
+  imagen rota; queda anotado para revisar si se confirma por debajo de 44 px en
+  viewport móvil real.
+- **Propuesta para la próxima hora**: (1) confirmar en viewport móvil 390px la altura
+  real de los chips "Tus datos" y subirlos a ≥44 px si hace falta; (2) barrer el resto
+  de `app/ui/` (charts.py, views/*.py) por si queda algún otro pictograma o imagen no
+  documentada en `docs/LICENSES.md`, ya que este hallazgo no estaba en ningún radar
+  previo del BUILD-LOG; (3) sin backlog técnico abierto más allá de esto — seguir
+  auditando por línea antes de añadir funcionalidad nueva.
