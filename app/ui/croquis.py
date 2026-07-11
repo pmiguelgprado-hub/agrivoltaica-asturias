@@ -13,35 +13,6 @@ PANEL = "#274653"
 CIELO_LUZ = "#f7e9c9"
 
 
-def _vaca(x: float, y: float, grazing: bool = False) -> str:
-    """Silueta pictograma de vaca (vista lateral, mirando a la izquierda).
-
-    y = línea de suelo; alzada a la cruz ~1,4 m => ~49 px.
-    """
-    if grazing:  # cuello bajando hacia el pasto
-        cuello = (f'<path d="M {x - 15} {y - 38} L {x - 28} {y - 15}" stroke="{PIZARRA}" '
-                  f'stroke-width="9" stroke-linecap="round" fill="none"/>')
-        cabeza = f'<ellipse cx="{x - 31}" cy="{y - 11}" rx="7.5" ry="5.5"/>'
-        oreja = f'<ellipse cx="{x - 27}" cy="{y - 18}" rx="3.5" ry="2.5"/>'
-    else:  # erguida, cabeza a la altura del lomo
-        cuello = (f'<path d="M {x - 14} {y - 40} L {x - 29} {y - 48}" stroke="{PIZARRA}" '
-                  f'stroke-width="9" stroke-linecap="round" fill="none"/>')
-        cabeza = f'<ellipse cx="{x - 33}" cy="{y - 49}" rx="7.5" ry="5.5"/>'
-        oreja = f'<ellipse cx="{x - 29}" cy="{y - 56}" rx="3.5" ry="2.5"/>'
-    return (
-        f'<g fill="{PIZARRA}" opacity=".85">'
-        f'{cuello}{cabeza}{oreja}'
-        f'<ellipse cx="{x}" cy="{y - 36}" rx="23" ry="13"/>'                # cuerpo
-        f'<rect x="{x - 19}" y="{y - 28}" width="5" height="28" rx="2"/>'   # patas
-        f'<rect x="{x - 10}" y="{y - 26}" width="5" height="26" rx="2"/>'
-        f'<rect x="{x + 7}" y="{y - 26}" width="5" height="26" rx="2"/>'
-        f'<rect x="{x + 15}" y="{y - 28}" width="5" height="28" rx="2"/>'
-        f'<path d="M {x + 21} {y - 42} q 9 5 7 18" stroke="{PIZARRA}" stroke-width="3" '
-        f'fill="none" stroke-linecap="round"/>'                             # rabo
-        f"</g>"
-    )
-
-
 def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
     """Sección transversal acotada de la pérgola con el reparto luz/sombra del escenario."""
     y_suelo = 252
@@ -67,7 +38,7 @@ def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
 
     # El tag de apertura va en UNA línea: los tags multilínea rompen el parser
     # markdown de Streamlit cuando el SVG no viene envuelto en un bloque <div>.
-    return f"""<svg viewBox="0 0 720 300" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Sección de la pérgola: placas a {altura_m:.0f} metros, vacas pastando debajo" style="max-width:720px;width:100%;font-family:inherit">
+    return f"""<svg viewBox="0 0 720 300" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Sección de la pérgola: placas a {altura_m:.0f} metros, pasto libre debajo" style="max-width:720px;width:100%;font-family:inherit">
   <!-- sol -->
   <circle cx="72" cy="46" r="17" fill="{SOL}"/>
   <g class="rayos" style="transform-origin:72px 46px" stroke="{SOL}" stroke-width="3"
@@ -95,9 +66,6 @@ def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
   <line x1="550" y1="{y_suelo}" x2="550" y2="{y_viga}" stroke="{GRIS}" stroke-width="7"/>
   <line x1="140" y1="{y_viga}" x2="600" y2="{y_viga}" stroke="{GRIS}" stroke-width="5"/>
   {modulos}
-  <!-- vacas -->
-  {_vaca(250, y_suelo)}
-  {_vaca(462, y_suelo, grazing=True)}
   <!-- cota de altura -->
   <g stroke="{PIZARRA}" stroke-width="1.5">
     <line x1="640" y1="{y_suelo}" x2="640" y2="{y_viga}"/>

@@ -490,3 +490,46 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-14 — fiabilidad de marca (BUG imagen) + accesibilidad táctil
+
+Sincronizado con `main` (sin divergencia, la rama de trabajo estaba al día). 92 tests
+verdes de partida. Auditoría dirigida por la regla de imagen del proyecto: repasé todo
+lo que se dibuja a código buscando siluetas de animales, y encontré una.
+
+- **BUG grave de marca — pictograma de vaca en el croquis técnico**: `app/ui/croquis.py`
+  tenía una función `_vaca()` (silueta de vaca a base de elipses y trazos SVG) que se
+  dibujaba DOS VECES en `pergola_svg()` — la sección técnica de "Doble uso" y, más
+  visible aún, la escena animada de la portada (Inicio, lo primero que ve cualquiera).
+  Esto viola directamente la norma del proyecto (nada de animales ilustrados, ni
+  geométricos ni de línea; ya hubo un incidente por esto) y llevaba ahí desde el
+  rediseño de portada de It-12 sin que ninguna pasada de pulido lo cazara — los tests
+  de croquis solo comprueban el SVG válido, la cota y el texto, no el contenido visual.
+  Fix: eliminada `_vaca()` y sus dos llamadas; el mensaje "el pasto sigue debajo" queda
+  solo en el texto (ya presente) y el `aria-label` pasa a "pasto libre debajo". El
+  diagrama se sostiene igual de bien sin figuras: sol, placas, postes, cota de altura,
+  franja de pasto con hierba. Cero tests rotos (ninguno afirmaba sobre la silueta).
+- **Accesibilidad — áreas táctiles bajo 44px en la navegación**: medido con Playwright
+  contra el server real (no estimado), los enlaces de la navegación superior
+  (Inicio/Resumen/Estudio▾/Comunidad▾/Informe▾) medían 30px de alto y los chips píldora
+  de la barra "Tus datos" 42,5px — ambos por debajo del mínimo de 44px que este
+  proyecto se exige para ganaderos mayores con poca soltura digital, sobre todo en
+  tablet/móvil. Fix en `theme.py`: `min-height:44px` en `stTopNavLink`/
+  `stTopNavSection` (con `line-height:44px`, que es lo que fija la caja real de estos
+  elementos) y en el botón de `stPopover`. Vuelto a medir tras el cambio: los 8
+  elementos dan exactamente 44px. El `stHeader` tiene margen de sobra (63,75px fijo
+  frente a los ~48px que ocupa ahora la barra de navegación centrada), así que no hace
+  falta tocar el `padding-top` del `block-container`.
+- **Verificación real, no solo pytest**: server levantado en el puerto 8501, `curl`
+  confirmó 200, Playwright (Chromium headless de este entorno) navegó Inicio, Resumen y
+  Doble uso en desktop (1280px) y Resumen en móvil (390px, con el menú "»" colapsado),
+  capturó pantalla de cada una y midió en el DOM real las alturas de los elementos
+  tocados antes y después. Sin errores de consola propios de la app (solo el ping de
+  telemetría de Streamlit, bloqueado por la red aislada del entorno, ajeno al cambio).
+  92 tests siguen verdes.
+- **Para la próxima hora**: repasar el resto de `theme.py` buscando más objetivos
+  táctiles por debajo de 44px fuera de la barra superior (botones de `data_editor` en
+  Cartera, `st.download_button` del Informe, CTAs de portada — a ojo parecían bien pero
+  no se midieron uno a uno); y de paso, ya que se ha demostrado el patrón de medir con
+  Playwright contra el DOM real, dejarlo como método estándar de verificación visual en
+  vez de solo capturas.
