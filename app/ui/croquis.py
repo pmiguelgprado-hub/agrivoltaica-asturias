@@ -13,31 +13,16 @@ PANEL = "#274653"
 CIELO_LUZ = "#f7e9c9"
 
 
-def _vaca(x: float, y: float, grazing: bool = False) -> str:
-    """Silueta pictograma de vaca (vista lateral, mirando a la izquierda).
-
-    y = línea de suelo; alzada a la cruz ~1,4 m => ~49 px.
+def _marca_ganado(x: float, y: float) -> str:
+    """Marcador de paso de ganado: etiqueta de texto, nunca un dibujo de animal
+    (norma de imagen del proyecto — DESIGN.md "Prohibido").
     """
-    if grazing:  # cuello bajando hacia el pasto
-        cuello = (f'<path d="M {x - 15} {y - 38} L {x - 28} {y - 15}" stroke="{PIZARRA}" '
-                  f'stroke-width="9" stroke-linecap="round" fill="none"/>')
-        cabeza = f'<ellipse cx="{x - 31}" cy="{y - 11}" rx="7.5" ry="5.5"/>'
-        oreja = f'<ellipse cx="{x - 27}" cy="{y - 18}" rx="3.5" ry="2.5"/>'
-    else:  # erguida, cabeza a la altura del lomo
-        cuello = (f'<path d="M {x - 14} {y - 40} L {x - 29} {y - 48}" stroke="{PIZARRA}" '
-                  f'stroke-width="9" stroke-linecap="round" fill="none"/>')
-        cabeza = f'<ellipse cx="{x - 33}" cy="{y - 49}" rx="7.5" ry="5.5"/>'
-        oreja = f'<ellipse cx="{x - 29}" cy="{y - 56}" rx="3.5" ry="2.5"/>'
     return (
-        f'<g fill="{PIZARRA}" opacity=".85">'
-        f'{cuello}{cabeza}{oreja}'
-        f'<ellipse cx="{x}" cy="{y - 36}" rx="23" ry="13"/>'                # cuerpo
-        f'<rect x="{x - 19}" y="{y - 28}" width="5" height="28" rx="2"/>'   # patas
-        f'<rect x="{x - 10}" y="{y - 26}" width="5" height="26" rx="2"/>'
-        f'<rect x="{x + 7}" y="{y - 26}" width="5" height="26" rx="2"/>'
-        f'<rect x="{x + 15}" y="{y - 28}" width="5" height="28" rx="2"/>'
-        f'<path d="M {x + 21} {y - 42} q 9 5 7 18" stroke="{PIZARRA}" stroke-width="3" '
-        f'fill="none" stroke-linecap="round"/>'                             # rabo
+        f'<g>'
+        f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y - 9}" stroke="{PASTO}" '
+        f'stroke-width="2" stroke-linecap="round"/>'
+        f'<text x="{x}" y="{y - 14}" font-size="12" font-weight="600" fill="{PIZARRA}" '
+        f'text-anchor="middle">vacas</text>'
         f"</g>"
     )
 
@@ -95,9 +80,9 @@ def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
   <line x1="550" y1="{y_suelo}" x2="550" y2="{y_viga}" stroke="{GRIS}" stroke-width="7"/>
   <line x1="140" y1="{y_viga}" x2="600" y2="{y_viga}" stroke="{GRIS}" stroke-width="5"/>
   {modulos}
-  <!-- vacas -->
-  {_vaca(250, y_suelo)}
-  {_vaca(462, y_suelo, grazing=True)}
+  <!-- paso de ganado: marcador de texto, no pictograma de animal -->
+  {_marca_ganado(250, y_suelo)}
+  {_marca_ganado(462, y_suelo)}
   <!-- cota de altura -->
   <g stroke="{PIZARRA}" stroke-width="1.5">
     <line x1="640" y1="{y_suelo}" x2="640" y2="{y_viga}"/>

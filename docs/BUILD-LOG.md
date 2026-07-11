@@ -490,3 +490,45 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — área táctil accesible + BUG grave: siluetas de vaca en el croquis
+
+Auditoría: `git fetch origin main` sin divergencia (la rama de trabajo ya estaba al día
+con `main`), DESIGN.md/PRODUCT.md/BUILD-LOG.md releídos, 92 tests verde de partida. Eje
+elegido: **accesibilidad** (público ganadero, muchos mayores y con poca soltura digital).
+
+- **Área táctil de la barra "Tus datos" y del nav superior**: medido con Playwright
+  (`bounding_box` real, no CSS de fuente) — los 6 chips píldora (Ubicación, Granja,
+  Sistema solar, Precios y ayudas, Ajuste fino, Compartir) medían 42,5 px de alto y los
+  enlaces del nav superior (Inicio, Resumen, Estudio ▾…) solo 29,75 px; ambos por debajo
+  del mínimo de 44 px (WCAG 2.5.5 / Apple HIG / Material). Es la interacción más
+  frecuente del producto: aparece en todas las páginas menos la portada. Fix en
+  `theme.py`: `min-height:44px` en `stTopNavLink`/`stTopNavSection` (la cabecera tenía
+  63,75 px de alto, sitio de sobra) y padding vertical mayor en los botones de
+  `stPopover`. Remedido tras el cambio: chips a 44,0 px, enlaces de nav a 44,0 px exactos.
+- **BUG grave encontrado durante la verificación visual (fuera del eje elegido, pero
+  guardarraíl explícito ya incumplido en `main`)**: el croquis técnico de la pérgola
+  (`app/ui/croquis.py`, usado en Doble uso Y en la portada) dibujaba una silueta
+  pictograma de vaca en SVG (`_vaca()`, elipses+rects a mano) — exactamente lo que el
+  dueño del proyecto rechazó explícitamente ("no se ven profesionales las vacas
+  dibujadas"), y que DESIGN.md prohíbe en negrita. Estaba ya mergeado en `main` desde
+  It-13, invisible en el build-log porque nadie había vuelto a mirar esa ventana con
+  ojo crítico. Fix: `_vaca()` → `_marca_ganado()`, sustituye el pictograma por una
+  etiqueta de texto "vacas" con marca de referencia (línea corta), color PIZARRA para
+  contraste AA (el verde PASTO inicial daba ~3,9:1, insuficiente en texto de 11-12px;
+  se descartó y se usó PIZARRA, que ya usan las demás etiquetas del croquis). El texto
+  "El pasto sigue debajo: pasan las vacas y el tractor" ya cubría el mensaje; ahora el
+  dibujo no contradice la norma de imagen.
+- **Verificado real, no solo tests**: server Streamlit fresco en 8511 (`curl` 200),
+  Playwright headless con el Chromium preinstalado del entorno — capturas de Resumen,
+  desplegable "Estudio" abierto, Recurso, Doble uso, portada y viewport móvil 390 px
+  antes/después de ambos cambios; medidas de `bounding_box` antes (42,5/29,75 px) y
+  después (44,0/44,0 px) de los elementos táctiles. Sin cambios de layout no deseados en
+  ninguna ventana. **92 tests verde** (sin tests nuevos: son CSS + un SVG sin API nueva;
+  `test_croquis.py` ya cubre validez/parámetros y sigue pasando).
+- **Propuesta próxima hora**: revisar el resto de la app (informe imprimible, Comunidad)
+  con la misma checklist de imagen — no se encontró nada más al gepear `ellipse`/`circle`
+  fuera de `croquis.py`, pero merece un vistazo humano a `informe.py` (HTML separado del
+  tema) por si el CSS de impresión difiere. También seguir el barrido de accesibilidad:
+  medir contraste real (no solo visual) de los pills `.delta` en la tabla Comparar y del
+  texto `.kpi-u` gris sobre blanco.
