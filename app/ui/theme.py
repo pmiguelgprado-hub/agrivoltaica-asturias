@@ -52,6 +52,10 @@ _CSS = f"""
     font-weight: 700; font-size: 1.3rem; letter-spacing: -.02em; color: {VERDE};
     padding-left: .35rem; margin-right: 1.1rem; }}
   [data-testid="stToolbar"] .rc-overflow {{ align-items: center; }}
+  /* área táctil >=44px (público mayor, poca soltura digital): Streamlit fija los
+     enlaces/desplegables del nav a ~30px de alto, insuficiente en pantallas táctiles. */
+  [data-testid="stTopNavLink"], [data-testid="stTopNavSection"] {{
+    min-height: 44px; height: 44px; display: inline-flex; align-items: center; }}
   [data-testid="stTopNavLink"] span, [data-testid="stTopNavSection"] button span {{
     color: {PIZARRA}; font-weight: 500; }}
   [data-testid="stTopNavLink"][aria-current="page"] span {{
@@ -64,6 +68,7 @@ _CSS = f"""
   [data-testid="stPopover"] > div > button {{
     border-radius: 999px; border: 1px solid {LINEA}; background: #fff;
     color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .24rem .7rem;
+    min-height: 44px; box-sizing: border-box;
     box-shadow: 0 1px 2px rgba(15,43,31,.06);
     transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }}
   [data-testid="stPopover"] > div > button:hover {{

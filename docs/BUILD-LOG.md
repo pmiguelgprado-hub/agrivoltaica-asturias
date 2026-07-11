@@ -490,3 +490,43 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — BUG regla de imagen (vacas ilustradas) + tap targets 44px
+
+Sesión de mejora continua: `git fetch origin main` (rama de trabajo ya al día, sin
+divergencia), lectura de DESIGN.md/PRODUCT.md/BUILD-LOG.md, pytest baseline **92 verde**
+en venv nuevo (`.venv` no existía en el contenedor). Auditoría visual con Playwright
+headless (server en 8511) de portada + Resumen antes de decidir la línea de la iteración.
+
+- **BUG crítico, regla de imagen**: `croquis.pergola_svg()` (portada y Doble uso)
+  dibujaba dos pictogramas de vaca (`_vaca()`, SVG a base de `<ellipse>`/`<rect>`) bajo
+  la pérgola. Viola la regla explícita del proyecto — el dueño rechazó ya una vez
+  cualquier ilustración de ganado por no verse profesional — y no estaba registrada
+  como incidente en este log, así que probablemente se coló sin más en It-12/13. Se
+  detectó al hacer zoom a la captura del croquis de portada durante la verificación
+  visual del gate. Fix: `_vaca()` eliminada del todo; el mensaje "El pasto sigue debajo:
+  pasan las vacas y el tractor" queda solo en texto (ya lo estaba, en el `<text>` de
+  debajo del croquis), que es justamente lo que pide la regla ("si necesitas
+  representar ganado, usa texto"). **Test de regresión** `test_croquis_sin_pictograma_
+  de_animal` (las `<ellipse>` eran exclusivas del pictograma de vaca; su ausencia es la
+  guarda) — **93 tests verde**.
+- **Accesibilidad, área táctil ≥44px**: medido con `getBoundingClientRect` en Playwright,
+  los enlaces/desplegables de la navegación superior (Inicio, Resumen, Estudio ▾,
+  Comunidad ▾, Informe ▾) medían ~30px de alto (altura fija de Streamlit) y los chips
+  píldora de la barra "Tus datos" 42,5px — ambos por debajo del mínimo que el propio
+  proyecto exige para el público mayor con poca soltura digital. Fix en `theme.py`:
+  `min-height`/`height: 44px` en `stTopNavLink`/`stTopNavSection` y `min-height: 44px`
+  en los botones de `stPopover`; cabe sin desbordar la cabecera (63,75px) ni solapar
+  con el wordmark o el subrayado de página activa.
+- **Verificado**: 93 tests verde; server fresco en 8511 (matado por puerto, no por
+  pidfile), capturas desktop 1440px y móvil 390px de Inicio/Resumen/Doble uso con las
+  vacas ya fuera y los tap targets en 44px, sweep de las 9 ventanas
+  (Inicio/Resumen/Recurso/Economía/Doble uso/Comparar/Cartera/Cuadro/Informe) sin
+  `stException` en consola.
+- **Encontrado, no tocado**: numeración de iteración duplicada en este log (dos
+  entradas "It-13", 2026-07-05 y 2026-07-06) — cosmético, se deja para no reescribir
+  historial en una pasada que no era de documentación.
+- **Propuesta próxima hora**: repasar el resto de SVG/iconos del producto (tarjetas de
+  granja tipo en portada, iconos de la barra "Tus datos") para confirmar que ninguno
+  cae en la misma regla; contraste de color de `GRIS` (#5c6b71) sobre blanco en texto
+  secundario/notas; tap targets dentro del `data_editor` de Cartera (botones de fila).

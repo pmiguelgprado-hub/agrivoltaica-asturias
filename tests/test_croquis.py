@@ -24,3 +24,13 @@ def test_croquis_acota_la_altura():
 def test_croquis_sin_texto_ingles_ni_placeholder():
     svg = pergola_svg(65.0).lower()
     assert "lorem" not in svg and "todo" not in svg and "placeholder" not in svg
+
+
+def test_croquis_sin_pictograma_de_animal():
+    """Regla de imagen del proyecto: nunca dibujar ganado, ni geométrico ni de línea.
+
+    El ganado se referencia solo en texto ("pasan las vacas"); las <ellipse> del SVG
+    eran exclusivas del pictograma de vaca retirado, así que su ausencia es la guarda.
+    """
+    svg = pergola_svg(65.0)
+    assert "<ellipse" not in svg
