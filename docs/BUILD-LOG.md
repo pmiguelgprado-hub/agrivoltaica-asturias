@@ -490,3 +490,39 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — accesibilidad táctil de la barra "Tus datos" + retirada de siluetas de vaca
+
+Sincronizado con `main` (sin commits pendientes fuera de esta rutina). Línea elegida:
+**accesibilidad**, eje permanente para el público objetivo (ganaderos jóvenes y
+mayores, poca soltura digital). Auditoría con Playwright (Chromium del sistema) sobre
+server fresco, midiendo `getBoundingClientRect()` de los controles reales antes de
+tocar nada.
+
+- **Píldoras "Tus datos" por debajo del mínimo táctil**: los 6 botones-disparador de
+  popover (Ubicación/Granja/Sistema solar/Precios y ayudas/Ajuste fino/Compartir) —el
+  control principal para que el ganadero ajuste los datos de su explotación, presente
+  en todas las ventanas salvo portada— medían **42,5 px** de alto en escritorio y
+  móvil (390 px), por debajo de los 44 px que el propio DESIGN.md fija como mínimo.
+  Corregido en `theme.py` (`min-height:44px; display:inline-flex; align-items:center`
+  en `[data-testid="stPopover"] > div > button`). Reverificado con el mismo script:
+  los 6 botones dan exactamente 44 px en ambos anchos, sin overlap ni recolocación
+  del resto de la barra (capturas antes/después comparadas).
+- **Hallazgo colateral, corregido por ser infracción de regla de marca**: durante la
+  verificación visual apareció `_vaca()` en `app/ui/croquis.py`, un pictograma de vaca
+  (SVG a base de elipses/rects) dibujado dos veces en `pergola_svg()` — una en la
+  escena de portada, otra en la hoja de plano de Doble uso. Va contra la regla
+  explícita del proyecto (nada de ilustraciones de animales, ya rechazadas antes por
+  no verse profesional). Retirada la función y sus dos llamadas; el mensaje
+  "pasan las vacas y el tractor" ya vivía como texto en el pie del croquis, así que no
+  hace falta ningún sustituto visual — el diagrama queda más limpio (menos ruido
+  visual en la franja de pasto, foco en la estructura y la cota de altura).
+- **Verificación**: 92 tests verde (sin cambios de comportamiento, solo CSS/SVG).
+  Server fresco levantado en puerto 8521, `curl` HTTP 200, capturas Playwright de
+  Resumen/Doble uso/Comparar/Inicio en escritorio (1280px) y móvil (390px):
+  sin animales, píldoras a 44 px, sin overflow ni solapes.
+- **Propuesta para la próxima hora**: los enlaces de navegación superior colapsan a
+  un botón `»` en móvil (< 390 px no expone `stTopNavLink` directamente) — pendiente
+  medir si ese menú colapsado también cumple 44 px antes de darlo por bueno. También
+  quedaría bien una pasada de contraste (ratio texto/fondo) en `.kpi-u` y `.subc`
+  (gris sobre blanco, tamaño pequeño) con una herramienta tipo axe, no solo a ojo.
