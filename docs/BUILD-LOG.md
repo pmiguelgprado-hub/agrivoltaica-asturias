@@ -490,3 +490,47 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — pictograma de vaca retirado + área táctil de la navegación
+
+Auditoría: `git fetch origin main` sin cambios respecto a esta rama (ya al día);
+DESIGN.md/PRODUCT.md leídos; 92 tests verde de partida. Línea elegida al arrancar:
+accesibilidad (área táctil ≥44px en la navegación superior, el control más usado).
+A media auditoría, capturando Doble uso en móvil para el gate visual, apareció un
+hallazgo de mayor prioridad y se pivotó a corregirlo primero (justificación: el propio
+backlog marca la prohibición de dibujar animales como "MUY IMPORTANTE, ya hubo un
+incidente por esto"; encontrar la regla ya violada en producción pesa más que el pulido
+de accesibilidad, así que se hizo ambas cosas en la misma pasada).
+
+- **BUG de contenido — pictograma de vaca**: `app/ui/croquis.py` tenía `_vaca()`, una
+  silueta SVG de vaca (cuerpo, patas, cabeza, oreja, rabo) usada en `pergola_svg()`, que
+  a su vez sale en la portada (`inicio.py`, sección "Sol, pasto y energía compartida") y
+  en Doble uso — las dos ventanas más vistas. Viola directamente la regla de imagen del
+  proyecto (nunca dibujar animales, ni geométricos ni de línea) y el propio backlog dice
+  que ya hubo un incidente por esto; la regla nunca había quedado escrita en DESIGN.md,
+  así que ninguna sesión anterior la detectó como deuda pendiente. Retirada la función y
+  las dos llamadas; el croquis ya comunicaba el uso ganadero en texto ("El pasto sigue
+  debajo: pasan las vacas y el tractor"), así que no hacía falta sustituir por otro
+  dibujo — menos es más aquí. Test guard nuevo (`test_croquis_sin_pictograma_de_animal`)
+  que falla si `_vaca` reaparece. **Regla documentada en DESIGN.md** ("Prohibido") para
+  que no se repita: la instrucción vivía solo en el prompt de esta rutina, no en un sitio
+  que las sesiones de producto leyeran.
+- **Accesibilidad — área táctil de la navegación**: medido con Playwright antes de
+  tocar nada — los enlaces del nav superior (`stTopNavLink`), los desplegables
+  (`stTopNavSection`) y el botón "»" que los agrupa en móvil (`stExpandSidebarButton`)
+  medían 29,75 px de alto, muy por debajo del mínimo táctil de 44 px, y son el control
+  de navegación principal para un público con poca soltura digital. Las píldoras "Tus
+  datos" ya estaban cerca (42,5 px) pero no llegaban. Añadido `min-height`/padding en
+  `theme.py` a los tres selectores; verificado tras el cambio: nav 46,75 px, píldoras
+  46,75 px, botón "»" 46,75×46,75 px — los tres por encima de 44 px sin tocar tamaño de
+  fuente ni color.
+- **Gate cumplido**: 93 tests verde (92 + 1 guard nuevo). Servidor fresco en puerto
+  8511 (matado por puerto antes de relanzar, gotcha ya conocido); verificado con
+  capturas Playwright reales antes/después en portada y Doble uso, desktop 1280 px y
+  móvil 390 px, más el menú "»" abierto — sin solapes ni recortes en cabecera ni en la
+  barra "Tus datos".
+- **Propuesta para la próxima hora**: repasar el resto de `theme.py` en busca de otros
+  controles bajo 44 px (por ejemplo los controles nativos de Streamlit — sliders,
+  selectbox — no auditados hoy); y revisar si el croquis necesita una anotación de texto
+  explícita señalando la zona de pasto ahora que no hay silueta, o si el caption actual
+  basta (decisión de hoy: basta, pero conviene confirmarlo con una relectura fresca).

@@ -1,4 +1,5 @@
 """El croquis de la pérgola debe reflejar el escenario, no ser un dibujo estático."""
+from app.ui import croquis
 from app.ui.croquis import pergola_svg
 
 
@@ -24,3 +25,11 @@ def test_croquis_acota_la_altura():
 def test_croquis_sin_texto_ingles_ni_placeholder():
     svg = pergola_svg(65.0).lower()
     assert "lorem" not in svg and "todo" not in svg and "placeholder" not in svg
+
+
+def test_croquis_sin_pictograma_de_animal():
+    """Regla del proyecto: nunca dibujar animales (ni geométricos ni de línea).
+
+    Guard directo contra la reintroducción del pictograma de vaca que motivó la regla.
+    """
+    assert not hasattr(croquis, "_vaca")
