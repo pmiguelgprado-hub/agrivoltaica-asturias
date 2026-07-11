@@ -490,3 +490,48 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — pictogramas de vaca en el croquis (pivote) + táctil 44px
+
+Auditoría arrancó en la línea de **accesibilidad**: medí con Playwright los botones
+píldora de "Tus datos" (`stPopover`, la barra de escenario que vive en 8 de 9
+ventanas) y salían a 42,5 px de alto, por debajo del mínimo táctil de 44 px — crítico
+para el público objetivo (ganaderos mayores, poca soltura digital). Al capturar la
+portada para verificar el arreglo apareció un hallazgo más grave: el croquis SVG de la
+pérgola (`app/ui/croquis.py::_vaca`) dibujaba dos siluetas-pictograma de vaca (elipses +
+patas + rabo) pastando bajo la estructura, visibles en **Inicio** (portada pública) y en
+**Doble uso**. Esto viola directamente la regla de imagen del proyecto (nunca ilustración
+de vaca, ni geométrica ni de línea; el dueño la rechazó explícitamente por no verse
+profesional) y llevaba ahí desde el commit de identidad `294bbb4`. Pivoto y priorizo
+este fix sobre seguir en la línea de accesibilidad pura, porque es una condición dura
+del proyecto incumplida en producción, no una mejora incremental.
+
+- **Fix crítico de imagen**: eliminada `_vaca()` y sus dos llamadas en
+  `pergola_svg()`. El croquis queda como plano técnico puro (sol, postes, viga, placas,
+  haces de luz, cota de altura); el ganado se sigue comunicando en texto puro, ya
+  presente: "El pasto sigue debajo: pasan las vacas y el tractor" (etiqueta SVG) y el
+  `aria-label`. Nada de imagen sustituye al pictograma — no hacía falta representarlo.
+- **Fix de accesibilidad**: `[data-testid="stPopover"] > div > button` (theme.py) pasa
+  a `min-height:44px` + `display:inline-flex; align-items:center`. Verificado con
+  Playwright: los 6 botones de "Tus datos" pasan de 42,5 a 44,0 px de alto en desktop
+  (1280px) y en móvil (390px), sin cambio visible de layout (captura antes/después
+  pixel a pixel iguales salvo el redondeo de 1,5 px).
+- **Verificación**: 92 tests verde (sin tests nuevos: `test_croquis.py` no refería a
+  `_vaca`, sigue verde tal cual). Server fresco en :8511; Playwright recorrió las 9
+  ventanas (Inicio, Resumen, Recurso, Economía, Doble uso, Comparar, Cartera, Cuadro,
+  Informe) sin excepciones de la app (los errores de consola son ruido de red del
+  proxy/telemetría de Streamlit, no de la aplicación). Capturas de Inicio y Doble uso
+  confirman el croquis sin vacas y la barra de datos con el mismo aspecto.
+- **Gotcha de sesión**: la numeración de iteraciones se reinició a "It-13" en el commit
+  de rebrand CERA (2026-07-06) reusando un número ya usado el 2026-07-05. Sigo la
+  numeración real (máximo previo + 1) en vez de repetir; próxima entrada será It-18.
+
+### Pendiente It-18
+- Auditar si quedan más ilustraciones o pictogramas prohibidos fuera de croquis.py
+  (revisión rápida por grep no encontró más, pero merece un vistazo dedicado).
+- Retomar accesibilidad: los enlaces de navegación superior (`stTopNavLinkContainer`)
+  miden ~34 px de alto, también por debajo de 44 px, pero son testids internos de
+  Streamlit (`st.navigation`) — no se tocaron esta vuelta por el riesgo de romper el
+  desplegable; requiere una sesión dedicada a probar el CSS con cuidado.
+- Revisar el touch target de los mandos dentro de cada popover (sliders, text_input)
+  para el mismo público objetivo.
