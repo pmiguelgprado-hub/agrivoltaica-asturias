@@ -490,3 +490,36 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — accesibilidad: fuera el pictograma de vaca, botones táctiles a 44px
+
+Auditoría de esta pasada: `git fetch` (main sin cambios respecto a la rama de trabajo,
+92 tests verdes de partida), lectura de DESIGN.md/PRODUCT.md/BUILD-LOG.md, y arranque de
+servidor + captura Playwright de Inicio para decidir la mejora del día por línea de
+accesibilidad (eje permanente del proyecto).
+
+- **BUG grave de imagen — pictograma de vaca en producción.** La captura de Inicio mostró
+  dos siluetas de vaca dibujadas a código bajo la pérgola (`app/ui/croquis.py::_vaca()`,
+  usada en Inicio y Doble uso). Viola directamente la regla explícita del proyecto ("el
+  dueño ha rechazado explícitamente cualquier ilustración de vaca"): ya había un
+  incidente por esto y había vuelto a colarse en una sesión posterior. Eliminada la
+  función `_vaca()` y sus dos llamadas del croquis; la información ("pasan las vacas y
+  el tractor") ya vivía en el texto de la propia escena, así que no se pierde contenido,
+  solo el dibujo prohibido. El croquis técnico (postes, viga, placas, haces de luz,
+  pasto) queda intacto.
+- **Accesibilidad: áreas táctiles de la barra "Tus datos".** Los 6 popovers píldora
+  (Ubicación/Granja/Sistema/Precios/Ajuste fino/Compartir) — el control más usado por
+  el ganadero, en todas las ventanas menos Inicio — medían ~30 px de alto, por debajo
+  del mínimo táctil de 44 px (crítico para el público mayor con poca soltura digital y
+  posible uso en tablet/móvil en el establo). Añadido `min-height:44px` + `padding`
+  horizontal algo mayor en `theme.py` (`[data-testid="stPopover"] > div > button`), sin
+  tocar la estética píldora.
+- **Verificado**: 92 tests verdes tras el cambio. Server fresco en puerto 8511, Playwright
+  headless: Inicio y Doble uso sin vacas, croquis se ve completo y coherente; medidas
+  reales de los 6 botones de la barra confirman 44 px exactos de alto en escritorio
+  (1440 px); móvil 390 px sin regresión visual en portada (la barra no pinta en Inicio).
+- **Propuesta para la próxima hora**: revisar si queda algún otro rastro de pictograma
+  de animal en el resto de vistas (Cartera, Cuadro de mando) por si acaso; después,
+  revisar el tamaño táctil de los `st.pills` del Cuadro de mando (candidatos a la misma
+  auditoría, uso más técnico por gestor de comunidad, prioridad menor que la barra
+  universal ya corregida).
