@@ -58,12 +58,19 @@ _CSS = f"""
     color: {VERDE}; font-weight: 700; }}
   [data-testid="stTopNavLink"][aria-current="page"] {{
     box-shadow: inset 0 -2px 0 {SOL}; border-radius: 0; }}
+  /* accesibilidad: area tactil minima 44px en toda la navegacion (top, desplegables
+     y menu movil comparten el mismo elemento subyacente) para dedos poco precisos
+     y pantallas tactiles de cocina/cuadra */
+  [data-testid="stTopNavLink"], [data-testid="stTopNavSection"],
+  [data-testid="stSidebarNavLink"] {{ min-height: 44px; }}
+  [data-testid="stExpandSidebarButton"] {{ min-width: 44px; min-height: 44px; }}
   /* barra "Tus datos": chips píldora tipo filtros SaaS */
   .tb-label {{ font-size: .72rem; font-weight: 700; color: {GRIS}; text-transform: uppercase;
               letter-spacing: .1em; margin-right: .2rem; }}
   [data-testid="stPopover"] > div > button {{
     border-radius: 999px; border: 1px solid {LINEA}; background: #fff;
     color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .24rem .7rem;
+    min-height: 44px;
     box-shadow: 0 1px 2px rgba(15,43,31,.06);
     transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }}
   [data-testid="stPopover"] > div > button:hover {{

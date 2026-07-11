@@ -490,3 +490,49 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — accesibilidad: área táctil ≥44px en toda la navegación
+
+Rutina de mejora continua. `git fetch` sin cambios respecto a la rama de trabajo (misma
+punta que `origin/main`); DESIGN.md/PRODUCT.md sin decisiones nuevas que revisar; 92
+tests verdes de partida. Línea elegida: **accesibilidad** (eje permanente para ganaderos
+mayores con poca soltura digital, muchos en pantallas táctiles de cocina/cuadra).
+
+Auditoría con Playwright (server real en :8511, sin inyección): el rediseño de nav
+superior de It-13 (CERA) dejó los enlaces de navegación con área clicable de solo
+**29,75 px de alto** — bastante por debajo del mínimo de 44 px recomendado (WCAG 2.5.5 /
+Material touch target) para gente con poca precisión de dedo. Afecta a los mismos
+elementos en tres sitios porque comparten clase interna de Streamlit:
+- Nav superior (`stTopNavLink`, `stTopNavSection`): Inicio/Resumen/Estudio ▾/etc.
+- Ítems de los desplegables (Recurso y mercado, Economía, Doble uso...): mismo
+  `stTopNavLink`, heredan el fix gratis.
+- Menú móvil (`stSidebarNavLink`, el mismo listado pero en panel lateral colapsable):
+  en pantallas <640 px es el ÚNICO camino para navegar, y estaba igual de apretado.
+- El botón que abre ese menú móvil (`stExpandSidebarButton`, el icono «) también medía
+  29,75×29,75 px, y es el punto de entrada a toda la navegación en móvil.
+- De propina, los chips píldora de la barra "Tus datos" (`stPopover`) estaban a 42,5 px,
+  a un pelo del mínimo; se subieron también a 44 px exactos.
+
+Fix en `app/ui/theme.py` (única capa de estilo, cero cambios en vistas): `min-height:
+44px` en los cuatro selectores. Cambio puramente aditivo (no toca padding horizontal,
+color ni tipografía), así que no hay riesgo de romper el 60/30/10 ni la jerarquía visual
+de DESIGN.md.
+
+**Verificación** (server fresco tras el cambio, no memoria caché de módulos): medidas
+Playwright confirman 44 px exactos en los cinco enlaces del nav de escritorio, los 6
+chips de "Tus datos", el botón » móvil y los 9 ítems del menú lateral móvil. Capturas
+de pantalla en escritorio (nav, desplegable Estudio abierto, popover Ubicación abierto)
+y móvil 390 px (barra colapsada y menú lateral abierto): sin solapes, sin recortes, sin
+desplazamiento del resto del layout — el `block-container` ya tenía holgura de sobra en
+el `padding-top`. Las 9 ventanas (`/`, resumen, recurso, economía, doble uso, comparar,
+cartera, cuadro, informe) responden HTTP 200 en el server reiniciado. 92 tests siguen
+en verde (cambio solo de CSS, sin tocar `app/core/`).
+
+### Propuesto para la siguiente hora
+- Mismo eje accesibilidad: revisar contraste de `.kpi-l`/`.subc` (gris sobre blanco) con
+  una regla WCAG AA real, no solo a ojo.
+- Los segmentadores `st.pills` del Cuadro de mando no se han medido con la misma regla
+  de 44 px; no es tan crítico (perfil "gestor de comunidad", más soltura digital) pero
+  merece una pasada.
+- Backlog de producto (no accesibilidad): sigue pendiente decidir si el nombre "CERA"
+  es definitivo antes de imprimir la memoria final de la beca.
