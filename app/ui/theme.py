@@ -64,6 +64,7 @@ _CSS = f"""
   [data-testid="stPopover"] > div > button {{
     border-radius: 999px; border: 1px solid {LINEA}; background: #fff;
     color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .24rem .7rem;
+    min-height: 2.75rem; /* area tactil >=44px: publico mayor con poca soltura digital */
     box-shadow: 0 1px 2px rgba(15,43,31,.06);
     transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }}
   [data-testid="stPopover"] > div > button:hover {{

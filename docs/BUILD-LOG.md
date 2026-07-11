@@ -490,3 +490,33 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — accesibilidad: área táctil de la barra "Tus datos"
+
+Sync con main al día (nada nuevo desde el rebrand CERA de It-13); 92 tests verde de
+partida. Línea elegida: accesibilidad, eje permanente por el público objetivo
+(ganaderos mayores con poca soltura digital).
+
+- **Auditoría con Playwright**: medí las áreas táctiles de los controles visibles de
+  la barra "Tus datos" (Ubicación/Granja/Sistema solar/Precios y ayudas/Ajuste
+  fino/Compartir) — la superficie de entrada de datos principal, presente en todas
+  las ventanas menos la portada. Los seis pills medían 42,5 px de alto en desktop y
+  en móvil (390px), por debajo del mínimo de 44 px que exige el proyecto.
+  (Los enlaces del nav superior también miden ~30px pero son chrome nativo de
+  `st.navigation`, con line-height fijado por Streamlit; agrandarlos toca la altura
+  del header fijo y no pude verificarlo con garantías en esta pasada — queda pendiente
+  con más margen de tiempo.)
+- **Fix**: `min-height: 2.75rem` en `[data-testid="stPopover"] > div > button`
+  (theme.py, única fuente de estilo — no se tocó ninguna vista). Una línea.
+- **Verificado**: server fresco en :8511 (matado por puerto, no por pidfile, por el
+  gotcha ya conocido de módulos cacheados). Medido con Playwright antes/después en
+  1280px y 390px: los seis pills pasan de 42,5 a 46,8 px, holgado sobre el mínimo.
+  Popover abre y sus sliders responden con normalidad (capturado). Capturas de
+  Resumen desktop y móvil sin solapes ni saltos de línea. 92 tests verde (sin
+  cambios de núcleo).
+
+**Propuesta próxima hora**: revisar el alto de los enlaces del nav superior (~30px,
+chrome de `st.navigation`) con más tiempo para comprobar que agrandar la cabecera no
+rompe el `padding-top` fijo del `block-container` ni el menú desplegable en móvil; si
+no compensa el riesgo, pasar a otra línea (rendimiento de la carga inicial o limpieza
+de `app/ui/views/`, que no se ha auditado desde el rebrand).
