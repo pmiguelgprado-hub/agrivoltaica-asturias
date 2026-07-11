@@ -490,3 +490,44 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — croquis: fuera el pictograma de vaca (reincidencia de la regla)
+
+Sincronizado con main (sin commits nuevos fuera de esta rama) y con los 92 tests en
+verde de partida. Auditoría de imagen previa a decidir la línea de la iteración:
+`app/ui/croquis.py` dibujaba una silueta SVG de vaca (función `_vaca`, cuerpo/cabeza/
+orejas/patas/rabo) en dos sitios — la escena animada de la portada y el plano técnico
+de Doble uso. Esto viola directamente la regla de imagen del proyecto (DESIGN.md
+"Prohibido": nunca pictogramas de animales; el dueño del proyecto ya rechazó una vez
+una ilustración de vaca por no verse profesional). Como es una violación de una regla
+dura ya incidentada antes, se trató como el punto de mayor impacto de esta pasada,
+por delante de cualquier otra mejora incremental.
+
+- **Fix**: `_vaca()` eliminada; sustituida por `_marca_ganado()` — una marca de plano
+  técnico (línea de referencia discontinua + punto + etiqueta de texto "Ganado"), en el
+  mismo lenguaje visual que la cota de altura ya existente en el croquis. Cero trazos
+  de animal; la información de que el ganado sigue pastando debajo se transmite en
+  texto (el pie del croquis y el copy de la ventana ya lo decían en llano).
+- **Riesgo**: bajo — cambio contenido a un único archivo, sin tocar `app/core/` ni la
+  API de `pergola_svg()` (misma firma, mismo viewBox); los 4 tests de `test_croquis.py`
+  siguen verdes sin tocarlos.
+- **Verificación del gate**: 92 tests verdes. Server fresco en 8511, `curl` HTTP 200,
+  Playwright real: portada (croquis animado) y Doble uso (croq-tec) sin la vaca,
+  marcas "Ganado" legibles, sin errores de consola; repetido en viewport 390 px
+  (chips "Tus datos" envuelven bien, croquis se reduce sin solaparse). Capturas en
+  `/tmp/after_home.png`, `/tmp/after_dobleuso2.png`, `/tmp/after_dobleuso_mobile.png`
+  (no versionadas, solo evidencia de la pasada).
+- **Detectado de paso, no abordado esta pasada** (línea distinta, para no mezclar
+  cambios): los botones píldora de la barra "Tus datos" (`stPopover`) miden ~30 px de
+  alto (padding .24rem + fuente .85rem) — por debajo del área táctil ≥44px recomendada,
+  relevante para el público mayor con tablets/móvil en la cuadra. Candidato claro para
+  la próxima pasada de accesibilidad.
+
+### Propuesto para la próxima hora
+1. **Accesibilidad — área táctil de la barra "Tus datos"**: subir el `min-height` de
+   los botones `stPopover` (y revisar `stTopNavLink`) a ≥44px sin romper el look de
+   chip compacto; verificar que la fila no rompe línea de más en 1180px ni en 390px.
+2. Revisar `PROJECT.md` (dice "47 tests verde", desactualizado desde hace varias
+   iteraciones; no es visible al usuario pero despista a quien retome el proyecto).
+3. Seguir cerrando el backlog de accesibilidad: contraste de `GRIS` (#5c6b71) sobre
+   blanco en texto pequeño (`.subc`, `.kpi-l`) — medir ratio real antes de tocar nada.
