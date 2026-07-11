@@ -490,3 +490,35 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — auditoría de imagen: vaca ilustrada en el croquis (regla rota)
+
+Sincronizado con `origin/main` (rama de trabajo ya al día, 0 commits de diferencia).
+Leídos DESIGN.md/PRODUCT.md/BUILD-LOG antes de tocar nada; 92 tests verdes de partida.
+Arranqué el servidor y audité con Playwright (screenshot + medición de áreas táctiles)
+como paso previo a decidir la mejora — la captura de la portada reveló el problema real.
+
+- **BUG de imagen, el que ya causó incidente antes**: `app/ui/croquis.py` tenía una
+  función `_vaca()` que dibujaba una silueta pictograma de vaca (cuerpo, patas, cuello,
+  rabo en SVG) y se pintaba dos veces en `pergola_svg()` — usado tanto en la portada
+  (Inicio) como en Doble uso. Va directo contra la regla "no animales ilustrados, ni
+  geométricos ni de línea". Captura de pantalla lo confirmó a simple vista (zoom sobre
+  la escena de portada).
+- **Fix**: eliminada `_vaca()` y sus dos llamadas. El croquis técnico queda igual de
+  legible sin la silueta: pasto, postes, viga, placas y cota de altura se mantienen;
+  el texto "El pasto sigue debajo: pasan las vacas y el tractor" ya comunicaba el
+  mensaje en llano (el texto no ilustrado no viola la regla). Un solo punto de fallo
+  (`croquis.pergola_svg`) alimentaba las dos vistas, así que el fix corrige ambas a la
+  vez.
+- **Verificado**: 92 tests siguen verdes (sin cobertura de UI, esperado). Server
+  relanzado en frío (el gotcha conocido: `croquis`/`theme` no recargan en caliente) y
+  capturado con Playwright headless en Inicio y Doble uso — sin rastro de silueta
+  animal en ninguna de las dos.
+- **Hallazgo aparcado para la próxima iteración (línea UX/accesibilidad)**: medí áreas
+  táctiles con Playwright. Los chips píldora de "Tus datos" ya rondan el umbral
+  (42,5 px de alto, cerca de 44 px). Los enlaces de la navegación superior nativa de
+  Streamlit (`stTopNavLink`) miden solo ~29,75 px de alto — por debajo de 44 px, en
+  todas las ventanas. No lo toqué esta vuelta porque exige tocar el chrome de
+  navegación de Streamlit sin certeza de no romper el layout del wordmark/dropdowns;
+  mejor abordarlo como su propia iteración con verificación visual dedicada
+  (desktop + móvil 390 px) en vez de colarlo junto a un fix de otra naturaleza.
