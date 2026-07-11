@@ -490,3 +490,37 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — fiabilidad de marca: siluetas de vaca coladas en el croquis
+
+Sincronizado con `main` (rama de trabajo ya al día, sin commits pendientes de esta
+rutina); 92 tests en verde de partida. Auditoría visual rápida de la portada antes de
+decidir la línea de esta pasada (accesibilidad estaba en el radar: contraste de paleta
+OK — GRIS 5,53:1 y demás tokens de texto pasan AA sobre blanco; único borde es el acento
+SOL en `.hero-brand span`, decorativo y de bajo riesgo) y ahí saltó algo más grave.
+
+- **Hallazgo**: `app/ui/croquis.py` tenía una función `_vaca()` que dibujaba una silueta
+  de vaca (cuerpo, cabeza, orejas, patas, rabo) a base de `<ellipse>`/`<rect>`/`<path>`
+  SVG, invocada dos veces dentro de `pergola_svg()` — la sección técnica de la pérgola
+  que se ve tanto en la portada (Inicio) como en Doble uso. Visible en todo momento en
+  dos ventanas clave, contradice directamente la regla de imagen del proyecto: "por
+  defecto NO se dibujan animales ni mascotas ilustradas (ni geométricas ni de línea)",
+  la misma que ya causó un incidente previo. No estaba en el DESIGN.md ni mencionada en
+  el build-log; se coló en un commit de rebrand/nav sin pasar por este check.
+- **Arreglo**: eliminada `_vaca()` y sus dos llamadas (`{_vaca(250, y_suelo)}` /
+  `{_vaca(462, y_suelo, grazing=True)}`) de `pergola_svg()`. El resto del croquis técnico
+  (postes, viga, placas, haces de luz, pasto, sombras, cota de altura) queda intacto; el
+  texto "El pasto sigue debajo: pasan las vacas y el tractor" se conserva porque es
+  texto, no dibujo, y describe con exactitud el uso ganadero — cumple la regla ("usa
+  texto ... nunca un dibujo/pictograma de animal").
+- **Verificado**: 92 tests verdes tras el cambio (sin tests que dependieran de `_vaca`).
+  Server Streamlit levantado en el puerto 8534, capturado con Playwright antes/después en
+  Inicio y Doble uso — confirmado que las siluetas desaparecieron y el resto de la
+  escena (sol, rayos, huecos de luz, cota "4 m", etiquetas) se renderiza igual que antes.
+  Página completa sin excepciones ni huecos visuales.
+- **Propuesta para la siguiente hora**: retomar la línea de accesibilidad que estaba
+  planeada — medir con Playwright el tamaño real de área táctil de los botones píldora
+  de la barra "Tus datos" (`[data-testid="stPopover"] > div > button`, candidatos a
+  quedar por debajo de 44px con el padding actual `.24rem .7rem`) y de los enlaces del
+  nav superior (`stTopNavLink`, medidos en ~30px de alto en esta pasada), y ampliarlos
+  si procede sin romper el aspecto de "fila de filtros SaaS" ya validado.
