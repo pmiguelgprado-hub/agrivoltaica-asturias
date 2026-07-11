@@ -15,7 +15,8 @@ VERDE = "#15734a"      # brand primario
 VERDE2 = "#2e9e6b"     # energía / positivo
 MUSGO = "#eaf3ee"      # tinte verde claro
 TEAL = "#2b7a78"       # secundario frío
-SOL = "#d98a26"        # acento solar (uso puntual)
+SOL = "#d98a26"        # acento solar (uso puntual, NUNCA como color de texto: 2,76:1 sobre blanco)
+SOL_TEXTO = "#8f5a10"  # variante de SOL apta para texto (5,77:1 sobre blanco, AA)
 PIZARRA = "#1c2a30"    # texto
 GRIS = "#5c6b71"
 LINEA = "#e3e9e7"
@@ -63,7 +64,8 @@ _CSS = f"""
               letter-spacing: .1em; margin-right: .2rem; }}
   [data-testid="stPopover"] > div > button {{
     border-radius: 999px; border: 1px solid {LINEA}; background: #fff;
-    color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .24rem .7rem;
+    color: {PIZARRA}; font-weight: 600; font-size: .85rem; padding: .5rem 1rem;
+    min-height: 2.75rem; display: inline-flex; align-items: center;
     box-shadow: 0 1px 2px rgba(15,43,31,.06);
     transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }}
   [data-testid="stPopover"] > div > button:hover {{
@@ -77,7 +79,7 @@ _CSS = f"""
   /* títulos de sección: etiqueta alta, sin adornos */
   .sech {{ font-size: .8rem; font-weight: 700; color: {VERDE}; text-transform: uppercase;
           letter-spacing: .08em; margin: 1.7rem 0 .2rem 0; }}
-  .sech.teal {{ color: {TEAL}; }} .sech.sol {{ color: #8f5a10; }}
+  .sech.teal {{ color: {TEAL}; }} .sech.sol {{ color: {SOL_TEXTO}; }}
   .subc {{ color: {GRIS}; font-size: .88rem; margin: .15rem 0 .9rem 0; }}
   /* KPI cards: sombra tintada de verde, respuesta al cursor, numerales display */
   .kpi {{ background:#fff; border:1px solid {LINEA}; border-top:3px solid {GRIS};
@@ -171,7 +173,7 @@ _CSS = f"""
              padding:.32rem .85rem; }}
   .hero-brand {{ font-family:'Space Grotesk', sans-serif; font-weight:700;
                 font-size:1.3rem; letter-spacing:-.02em; color:{VERDE}; margin-top:1rem; }}
-  .hero-brand span {{ color:{SOL}; }}
+  .hero-brand span {{ color:{SOL_TEXTO}; }}
   .hero-h1 {{ font-family:'Space Grotesk', sans-serif; font-size:clamp(2.3rem, 4.6vw, 3.7rem);
              font-weight:700; letter-spacing:-.03em; line-height:1.04; color:{PIZARRA};
              margin:.5rem 0 .8rem; text-wrap:balance; }}
@@ -182,7 +184,8 @@ _CSS = f"""
   .cta-row {{ display:flex; gap:.8rem; flex-wrap:wrap; margin-bottom:1rem; }}
   .cta {{ display:inline-flex; align-items:center; gap:.7rem; background:{VERDE};
          color:#fff !important; font-weight:600; text-decoration:none !important;
-         border-radius:999px; padding:.62rem .62rem .62rem 1.35rem;
+         border-radius:999px; padding:.62rem .62rem .62rem 1.35rem; min-height:2.75rem;
+         box-sizing:border-box;
          box-shadow:0 1px 2px rgba(15,43,31,.18), 0 8px 24px -8px rgba(21,115,74,.45);
          transition:transform .5s cubic-bezier(.32,.72,0,1),
                     box-shadow .5s cubic-bezier(.32,.72,0,1); }}

@@ -490,3 +490,42 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — accesibilidad: objetivo táctil ≥44px + vaca dibujada eliminada
+
+Sincronizado con `origin/main` (rama de trabajo ya al día, sin commits pendientes) y
+92 pruebas verdes de partida. Línea elegida: **accesibilidad**, eje permanente para el
+público objetivo (ganaderos mayores, poca soltura digital, uso frecuente en móvil).
+
+- **Objetivo táctil de la barra "Tus datos"**: los botones píldora de `stPopover`
+  medían ~24 px de alto (`padding:.24rem .7rem`, sin `min-height`) — muy por debajo del
+  suelo de 44 px que exige DESIGN.md/PRODUCT.md para el público objetivo. Ahora
+  `padding:.5rem 1rem; min-height:2.75rem` (44 px) con `display:inline-flex` para
+  centrar el texto. Mismo ajuste en los CTA de portada (`.cta`), que quedaban en ~39 px.
+- **Contraste de texto corregido**: `SOL` (#d98a26) usado como color de texto en
+  `.hero-brand span` (la "RA" del wordmark de portada) daba 2,76:1 sobre blanco — no
+  llega ni al mínimo de 3:1 para texto grande en negrita. Nuevo token `SOL_TEXTO`
+  (#8f5a10, 5,77:1, AA) para todo texto en tono solar; `.sech.sol` (ya usaba ese hex a
+  mano) ahora referencia el mismo token.
+- **BUG de marca encontrado en verificación visual — corregido**: al levantar el
+  server para el gate visual, la portada y Doble uso mostraban dos siluetas de vaca
+  dibujadas a código (`_vaca()` en `croquis.py`, elipses+rects, en el corte de la
+  pérgola). Viola directamente la regla de imagen del proyecto (no se dibuja ganado,
+  nunca un pictograma de animal; el ganado se nombra en texto). Eliminada la función
+  `_vaca` y sus dos llamadas; el corte técnico ahora rotula "Ganado" como texto con
+  línea de cota, en el hueco entre postes (se probó primero en el centro y chocaba con
+  el poste central — reposicionado a x=265, limpio en las dos vistas que comparten
+  `pergola_svg()`). Las menciones en texto ("pasan las vacas y el tractor", aria-label)
+  se mantienen: la norma prohíbe el dibujo, no la palabra.
+- **Verificado**: 92 tests verdes (sin tests que dependieran de `_vaca`, ninguno roto).
+  Server fresco en puerto 8511, capturado con Playwright headless: portada desktop y
+  390 px móvil, Resumen (barra de pills) desktop y móvil, Doble uso desktop — pills con
+  aire suficiente, CTA sin recorte, corte de pérgola sin ganado dibujado y etiqueta
+  "Ganado" legible sin chocar con la estructura.
+- **Para la próxima hora**: quedan sin token `SOL_TEXTO` los usos sueltos de `#8f5a10`
+  en `app/ui/croquis.py` (etiqueta de luz) y `app/core/legal.py` (estado "Principio
+  aprobado") — mismo valor, sin romper nada, pero sería más limpio importarlo si se
+  toca esa zona por otro motivo. Revisar también el objetivo táctil real de los
+  controles nativos de Streamlit (`st.slider`, `st.selectbox`) que no pasan por
+  theme.py; no se tocaron esta vez por ser chrome del framework y no medirse fácil sin
+  inspección de accesibilidad dedicada.
