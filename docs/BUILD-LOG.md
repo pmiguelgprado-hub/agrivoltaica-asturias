@@ -490,3 +490,36 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — área táctil de la barra "Tus datos" a norma de accesibilidad
+
+Iteración de mejora continua (línea: accesibilidad). Sincronizado con `main` (sin
+divergencia, ya al día en `b6f6083`), 92 tests verdes de partida.
+
+- **Auditoría dirigida al público objetivo**: la barra "Tus datos" (6 popovers:
+  Ubicación, Granja, Sistema solar, Precios y ayudas, Ajuste fino, Compartir) es el
+  control de entrada de datos que ve el ganadero en todas las ventanas de trabajo
+  menos la portada. Medido con Playwright en server fresco: los botones renderizaban
+  a **42,5 px de alto**, por debajo del mínimo táctil de 44 px que pide el propio
+  criterio de accesibilidad del proyecto (relevante para usuarios mayores con menos
+  precisión táctil, a menudo en tablet/móvil).
+- **Fix en `app/ui/theme.py`** (única fuente de estilo, sin tocar vistas): botón de
+  `stPopover` con `padding:.4rem .8rem` (antes `.24rem .7rem`), `min-height:2.75rem`
+  explícito (44 px, a prueba de cambios de versión de Streamlit) y `font-size:.88rem`
+  (antes `.85rem`, dentro de la escala ya documentada en DESIGN.md). Cambio de una
+  sola regla CSS, sin tocar lógica ni otras vistas.
+- **Verificado**: re-medido con Playwright tras el cambio → los 6 botones a 46,75 px
+  de alto (cumple el mínimo). Capturas desktop (Resumen, Economía con popover
+  abierto) y móvil 390 px: sin solapes, sin rotura de layout, la barra gana algo de
+  aire sin desequilibrar la jerarquía visual. 92 tests siguen en verde (cambio
+  puramente visual, sin superficie de test).
+
+### Propuesta para la siguiente hora
+- Los enlaces de navegación superior (`stTopNavLink`: Inicio, Resumen, Estudio...)
+  miden solo **29,75 px** de alto, también por debajo de 44 px. Es chrome nativo de
+  Streamlit dentro de una cabecera de altura fija (`block-container padding-top`
+  coordinado con la altura del header) — mismo problema, pero el riesgo de romper el
+  layout fijo en las 9 ventanas es mayor; requiere su propia iteración con
+  verificación visual dedicada en vez de colarlo en este cambio ya cerrado.
+- Revisar el tamaño táctil de controles nativos de Streamlit dentro de los propios
+  popovers (sliders, checkboxes) con el mismo criterio ≥44 px.
