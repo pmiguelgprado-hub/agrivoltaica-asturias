@@ -490,3 +490,41 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-17 — fuera el pictograma de vaca del croquis + pills táctiles a 44px
+
+Auditoría: `git fetch origin main` sin cambios ajenos a esta rutina (HEAD ya al día en
+`b6f6083`); DESIGN.md/PRODUCT.md/BUILD-LOG leídos; 92 tests verde de partida. Revisando
+la portada (única ventana totalmente accesible para el ganadero) encontré una infracción
+real de la regla de imagen: `app/ui/croquis.py` tenía una función `_vaca()` que dibujaba,
+a base de `<ellipse>`/`<rect>`/`<path>`, una silueta pictográfica de vaca (cabeza, orejas,
+4 patas, rabo), instanciada dos veces dentro de `pergola_svg()` — visible tanto en la
+escena de portada como en el croquis técnico de Doble uso. Es justo el tipo de ilustración
+de ganado que el dueño del proyecto rechazó explícitamente (geométrica, no foto, no
+texto). Prioridad sobre cualquier otra mejora de esta pasada.
+
+- **Fix**: eliminada `_vaca()` y sus dos llamadas en `pergola_svg()`. El croquis queda
+  como plano técnico puro (postes, viga, placas, haces de luz, pasto) y el uso ganadero
+  se comunica solo por texto, ya presente: "El pasto sigue debajo: pasan las vacas y el
+  tractor" (aria-label del SVG también en texto). Sin tests que dependieran de `_vaca`
+  (ninguno la nombraba); 92 tests siguen verdes.
+- **Barrido del resto de `app/ui`**: `grep` de primitivas SVG (`ellipse`/`path`/`circle`/
+  `rect`/`polygon`) confirma que `croquis.py` es el único módulo que dibuja SVG a mano;
+  no hay más pictogramas de animal en el proyecto.
+- **Accesibilidad, segunda mejora (bajo riesgo, acumulativa)**: los pills de la barra
+  "Tus datos" (Ubicación/Granja/Sistema solar/Precios y ayudas/Ajuste fino/Compartir) —el
+  punto de entrada de datos del ganadero en toda ventana salvo portada— medían ~26-28px
+  de alto (`padding:.24rem .7rem`, sin `min-height`), por debajo del mínimo táctil de
+  44px que exige el propio DESIGN.md para este público. `theme.py`: `min-height:44px`,
+  `box-sizing:border-box`, padding a `.5rem 1rem`, fuente `.85rem→.88rem`, más
+  `display:flex` centrado para que el icono no se descuadre con la caja más alta.
+- **Verificado en server fresco** (relanzado tras el cambio en `croquis.py`, que no
+  recarga en caliente — gotcha ya conocido): HTTP 200; Playwright confirma los 6 pills a
+  exactamente 44px de alto en desktop (1280px) y en móvil 390px (envuelven en 3 filas sin
+  desbordar); capturas de Inicio y Doble uso muestran el croquis sin ninguna silueta de
+  animal. 92 tests verde tras ambos cambios.
+- **Para la próxima hora**: el mislabel "It-13" en la entrada de 2026-07-06 (rebrand CERA,
+  línea 463) duplica el It-13 real de 2026-07-05 — renumerar cuando se toque esa zona del
+  log, no vale la pena un commit solo para eso. Seguir el barrido de accesibilidad táctil
+  a otros controles con padding ajustado (tarjetas `.preset`, `st.pills` del Cuadro de
+  mando) si en algún momento se ven pequeños en captura móvil real.
