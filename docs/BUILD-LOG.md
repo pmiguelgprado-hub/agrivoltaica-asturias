@@ -490,3 +490,45 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-11 · It-18 — auditoría de accesibilidad táctil (áreas de toque ≥44px)
+
+Rutina de mejora continua. `git fetch`/log de `main` sin novedad respecto a esta rama
+(rama ya al día); 92 tests verde de partida. Línea elegida: **accesibilidad** (eje
+permanente para el público objetivo: ganaderos mayores con poca soltura digital).
+
+- **Auditado con Playwright** (`bounding_box`/`getComputedStyle`) el tamaño real de
+  toque de todos los controles interactivos de la cabecera, en Resumen: los 6 chips
+  píldora de la barra "Tus datos" (Ubicación/Granja/Sistema solar/Precios y
+  ayudas/Ajuste fino/Compartir) medían **42,5 px** de alto — 1,5 px por debajo del
+  mínimo de 44 px (WCAG 2.5.5), en la barra que se usa en todas las ventanas menos la
+  portada.
+- **Corregido**: `min-height: 44px` en el botón disparador de `stPopover`
+  (`app/ui/theme.py`). Cambio de una línea, sin tocar radio/color/tipografía; verificado
+  en desktop (1280px) y móvil (390px) que los 6 chips miden ahora 44px, que el popover
+  sigue abriendo y su contenido interactuando con normalidad, y que el envoltorio en
+  móvil no se rompe (capturas en el registro de la sesión).
+- **Investigado y descartado en este pase**: los enlaces de la navegación superior
+  (Inicio/Resumen/Estudio▾/Comunidad▾/Informe▾) miden solo **29,75 px** de alto, peor
+  aún que los chips. Probé ampliar solo la zona de toque con un pseudo-elemento
+  `::after` fuera de flujo (sin tocar el alto visual) — pero el contenedor que los
+  envuelve (`.rc-overflow`, la librería que calcula qué enlaces caben y cuáles van al
+  menú "»") tiene `overflow: hidden` y una altura fija de 34px medida por su propio
+  JS: cualquier zona de toque que se salga de esos 34px se recorta y deja de ser
+  clicable (comprobado con `elementFromPoint`: a partir de 6px por encima del enlace
+  visible, el clic ya no llega). Forzar ese contenedor a más alto es tocar un
+  componente medido dinámicamente por JS para decidir el colapso responsive, con
+  riesgo real de romper el menú "»" en pantallas estrechas sin forma barata de
+  verificarlo a fondo en esta pasada — así que revertí el cambio y lo dejo documentado
+  en vez de forzarlo a ciegas.
+- **Gate cumplido**: 92 tests verde (sin cambios en `app/core/`, solo CSS). Servidor
+  Streamlit fresco en 8511, verificado que sirve (200), capturas desktop/móvil de
+  Resumen con los chips corregidos y el popover abierto, sin regresiones visuales.
+
+### Propuesta para la siguiente hora
+- Resolver el enlace de navegación superior con calma: o bien un rediseño deliberado
+  de la cabecera con fila más alta (probado en todos los breakpoints, incluido el
+  colapso a "»"), o cambiar de componente de navegación si `st.navigation` no permite
+  suficiente control de estilo del `rc-overflow` interno.
+- Seguir la auditoría de áreas táctiles al resto de ventanas (sliders y botones de
+  `st.pills` en Cuadro de mando no revisados todavía).
