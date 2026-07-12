@@ -490,3 +490,38 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-12 · It-17 — área táctil ≥44px en la navegación superior (accesibilidad)
+
+Auditoría de esta pasada: `git fetch origin main` al día (rama de trabajo ya sobre el
+último commit de main, nav superior + Comunidad). 92 tests verde de partida. Medí con
+Playwright (Chromium headless, sin descarga: browsers ya instalados en
+`/opt/pw-browsers`) el tamaño real en píxel de cada control de la cabecera, la línea
+permanente de accesibilidad del proyecto (público mayor, poca soltura digital, tablet/
+móvil en cocina).
+
+- **Hallazgo**: toda la navegación superior medía ~30px de alto — enlaces Inicio/
+  Resumen, botones de sección Estudio/Comunidad/Informe, los ítems de sus desplegables,
+  y el botón "»" que en móvil es la ÚNICA forma de abrir el menú (mide 29,75×29,75 px).
+  Muy por debajo de los 44px mínimos (WCAG 2.5.5 / Apple HIG) para un dedo en pantalla.
+  La barra "Tus datos" (popovers píldora) medía 42,5px, casi bien pero corta.
+- **Fix (`app/ui/theme.py`, solo CSS)**: `min-height:44px` en `stTopNavLink`,
+  `stTopNavSection`, `stTopNavDropdownLink`; `min-width/min-height:44px` en
+  `stExpandSidebarButton` (el "»" móvil); padding de las píldoras "Tus datos" de
+  `.24rem` a `.34rem` → 44px exactos. Sin tocar el markup ni las clases propias.
+- **Verificado real, no solo teórico**: server fresco en 8511 (curl 200), medidas
+  Playwright antes/después de cada control (todos a 44px exactos tras el cambio),
+  cabecera sigue en 63,75px (tenía holgura, no creció ni se rompió el layout fijo),
+  capturas desktop 1440px (Resumen con y sin desplegable abierto — idéntico al pixel
+  salvo la altura del target) y móvil 390px (botón "»" abre el cajón de navegación
+  igual que antes, ahora con área de toque de sobra). Cuadro de mando y el popover de
+  Ubicación comprobados aparte para descartar efectos colaterales de la regla CSS
+  global. 92 tests verde (cambio solo de estilo, sin tocar `app/core/`).
+- **Fuera de alcance esta vez**: el cajón de navegación móvil completo (lista vertical
+  al abrir "»") usa otro componente interno de Streamlit sin los testids anteriores;
+  su espaciado ya parece generoso a ojo pero no lo medí con Playwright — candidato para
+  una próxima pasada de accesibilidad si se quiere ser exhaustivo.
+- **Propuesta próxima hora**: revisar contraste de color real (ratio WCAG AA) de
+  `GRIS` sobre blanco en los textos secundarios (`.subc`, `.kpi-l`) — es la otra mitad
+  del eje de accesibilidad permanente que aún no se ha auditado con una herramienta,
+  solo a ojo.
