@@ -100,5 +100,9 @@ rerenderiza). Las transiciones de Plotly por defecto.
 ## Prohibido
 
 - Emojis e imágenes. Em dashes en copy de UI.
+- **Ilustraciones de animales o mascotas** (geométricas o de línea, en cualquier SVG o
+  croquis). Decisión explícita del propietario: no se ve profesional. Si hace falta
+  representar ganado, texto (p. ej. "pasan las vacas") o foto real de lugar con
+  licencia documentada — nunca un dibujo/pictograma de animal.
 - Colores hardcodeados en vistas (siempre tokens de theme.py).
 - Texto interno del proyecto (beca, fuentes pendientes, jerga de handoff) visible al usuario.

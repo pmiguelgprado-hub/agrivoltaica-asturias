@@ -490,3 +490,35 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-12 · It-14 — cumplimiento de reglas de imagen: fuera el pictograma de vaca
+
+Auditoría de rutina: `git fetch` confirma que la rama de trabajo ya incluye todo `main`
+(último commit b6f6083, nav superior). 92 tests verde de partida. Con playwright +
+Chromium preinstalado levanté el server y capturé Inicio y Doble uso para inspección
+visual real antes de tocar nada.
+
+- **Hallazgo**: `app/ui/croquis.py` tenía una función `_vaca()` que dibujaba una
+  silueta pictograma de vaca (cuerpo, patas, orejas, rabo) a base de `<ellipse>`/`<rect>`
+  SVG, usada dos veces en `pergola_svg()` — el croquis técnico que aparece tanto en la
+  **portada** como en la ventana **Doble uso**. Esto viola directamente la regla del
+  propietario ("nunca ilustraciones de vaca, no se ve profesional"), y no estaba
+  recogido en el "Prohibido" de DESIGN.md (solo prohibía emojis/imágenes en general).
+- **Corregido**: eliminada `_vaca()` y sus dos llamadas en `pergola_svg()`. El croquis
+  se queda con la sección técnica (postes, viga, placas, haces de luz, pasto, cota de
+  altura) y las etiquetas de texto ya existentes ("pasan las vacas y el tractor") — que
+  sí cumplen la regla (texto, no dibujo). Verificado visualmente: portada y Doble uso
+  se ven limpios y equilibrados sin las siluetas, de hecho leen mejor como plano técnico.
+- **Documentado**: añadida entrada explícita en el "Prohibido" de DESIGN.md para que
+  esta regla no se pierda en una futura iteración del loop.
+- **Gate**: 92 tests verde (sin cambios de comportamiento testeado, solo trazo SVG),
+  server levantado en puerto 8734, capturas de Inicio y Doble uso confirmando el
+  resultado antes de dar la mejora por buena.
+- **No tocado**: no se abordó nada más en esta pasada (una sola línea por iteración);
+  quedó pendiente de explorar el tamaño de área táctil (~25px) de los botones-píldora
+  de la barra "Tus datos" y de los enlaces del menú superior (~30px), por debajo del
+  mínimo de 44px táctil — candidato claro para la próxima pasada de accesibilidad.
+- **Propuesta siguiente hora**: subir el `padding`/`min-height` de
+  `[data-testid="stPopover"] > div > button` y de los enlaces `stTopNavLink` en
+  `theme.py` hasta los 44px de área táctil, sin romper el layout de la barra en móvil
+  (ya hay un `@media (max-width: 640px)` de referencia en `.cmp`).
