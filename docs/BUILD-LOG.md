@@ -490,3 +490,36 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-12 · It-17 — auditoría y corrección: pictograma de vaca colado en el croquis
+
+Sincronizado con `main` (al día, sin commits nuevos desde el rebrand CERA). Leídos
+DESIGN.md/PRODUCT.md/BUILD-LOG antes de tocar nada; entorno recreado desde cero
+(`uv venv` + `requirements.txt`+`requirements-dev.txt`, el contenedor no traía
+dependencias) para poder correr pytest y levantar Streamlit.
+
+- **Auditoría visual con Playwright en server fresco** (desktop 1440px, Inicio y
+  Resumen): Resumen e identidad correctos, pero la portada (`Inicio`) y la ventana
+  técnica `Doble uso` dibujaban **dos siluetas de vaca** (SVG a código, `_vaca()` en
+  `croquis.py`) bajo la pérgola. Esto viola directamente la regla ya fijada por Pablo
+  ("el dueño del proyecto ha rechazado explícitamente cualquier ilustración de vaca
+  por no verse profesional") — regresión colada en algún momento antes de este loop,
+  sin entrada previa en este log.
+- **Fix**: eliminada `_vaca()` (siluetas con `<ellipse>`/`<rect>`/`<path>` a modo de
+  pictograma de ganado) y sus dos llamadas en `pergola_svg()`. Se conserva el suelo,
+  la estructura de postes/viga, los haces de luz y el texto "El pasto sigue debajo:
+  pasan las vacas y el tractor" (texto sí permitido; el dibujo, no). El `aria-label`
+  del SVG también es solo texto descriptivo, se mantiene.
+- **Test de regresión** (`test_croquis_sin_pictograma_de_animal`, `test_croquis.py`):
+  el SVG de la pérgola no debe contener `<ellipse` ni rastro de `_vaca` — así una
+  futura reintroducción del pictograma rompe la suite en vez de colarse en visual.
+  **93 tests verde** (92 + 1).
+- **Verificado e2e en server fresco** (puerto 8511, tras el fix): capturas Playwright
+  de Inicio y Doble uso confirman que ya no hay animales dibujados, el resto del
+  croquis (pérgola, luz, cota de 4 m) queda intacto. Sin regresión de layout.
+- **No tocado**: iconos Material Symbols en la barra "Tus datos" (`:material/...:`,
+  Streamlit nativo) revisados por si acaso — no son emoji ni imagen, cumplen DESIGN.md.
+- **Propuesta próxima hora**: auditar el resto de `app/ui/` (charts.py, theme.py, las
+  demás vistas) por si quedan más pictogramas o iconografía no revisada desde el
+  rebrand CERA; y verificar accesibilidad táctil (áreas ≥44px) de los popovers
+  "Tus datos" en móvil real, que no se ha comprobado desde que dejaron de ser sidebar.

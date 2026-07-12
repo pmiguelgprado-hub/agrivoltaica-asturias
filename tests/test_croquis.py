@@ -24,3 +24,11 @@ def test_croquis_acota_la_altura():
 def test_croquis_sin_texto_ingles_ni_placeholder():
     svg = pergola_svg(65.0).lower()
     assert "lorem" not in svg and "todo" not in svg and "placeholder" not in svg
+
+
+def test_croquis_sin_pictograma_de_animal():
+    """El dueño del proyecto rechazó cualquier ilustración de vaca: nada de siluetas
+    dibujadas, solo la estructura, el pasto y el texto que la describe."""
+    svg = pergola_svg(65.0)
+    assert "_vaca" not in svg
+    assert "<ellipse" not in svg
