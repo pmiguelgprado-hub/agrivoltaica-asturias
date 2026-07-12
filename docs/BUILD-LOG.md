@@ -490,3 +490,46 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-12 · It-17 — fuera las siluetas de vaca del croquis (incumplían la regla de imagen)
+
+Auditoría de rutina: `git fetch origin main` al día con la rama de trabajo (mismo HEAD,
+`b6f6083`), 92 tests verde de partida. Al levantar el server fresco y capturar la portada
+para decidir la línea de esta hora, la captura mostró **dos siluetas de vaca dibujadas a
+código** (cuerpo, patas, cabeza con orejas, rabo) en el croquis de la pérgola — visibles
+tanto en la portada como en Doble uso. Esto incumple directamente la regla de imagen del
+proyecto ("por defecto NO se dibujan animales ni mascotas ilustradas, ni geométricas ni
+de línea; el dueño del proyecto rechazó explícitamente cualquier ilustración de vaca").
+Pivote de plan: la línea prevista para esta hora (accesibilidad de los objetivos táctiles
+de la barra "Tus datos") pasa a propuesta para la siguiente iteración; corregir esta
+regresión de imagen es más urgente y de menor riesgo.
+
+- **`app/ui/croquis.py`**: eliminada la función `_vaca()` (pictograma SVG de vaca, vista
+  lateral con cuello/cabeza/orejas/patas/rabo) y sus dos llamadas en `pergola_svg()`. El
+  croquis técnico de la pérgola queda solo con la estructura (postes, viga, placas, haces
+  de luz, pasto) — estilo hoja de plano, sin figuras. El mensaje "el pasto sigue debajo:
+  pasan las vacas y el tractor" se queda como texto (ya lo era), que es justo lo que pide
+  la regla ("si necesitas representar ganado, usa texto... nunca un dibujo de animal").
+  El `aria-label` del SVG no cambia (ya era texto descriptivo, no imagen).
+- **Sin cambios de test**: `tests/test_croquis.py` no comprobaba las vacas (solo
+  validez del SVG, luz del escenario, cota de altura, ausencia de texto en inglés); las
+  4 pruebas siguen verdes tal cual. 92 tests verde, sin tests nuevos (es una resta de
+  código, no una función nueva).
+- **Verificado**: server fresco en el puerto 8511 (gotcha ya conocido — Streamlit cachea
+  módulos importados como `croquis`, hay que matar por puerto `lsof -ti tcp:8511 | xargs
+  kill` y relanzar, no basta con guardar el archivo) + Playwright capturó Inicio y Doble
+  uso tras el reinicio: el croquis se ve limpio (postes, viga, placas, luz, pasto, cota
+  "4 m", texto), sin ninguna figura de animal, en ambas ventanas.
+- **Grep de todo `app/`** por `vaca|oveja|animal|cow|sheep|ganado` y por partes de cuerpo
+  (`pata|cuerno|oreja|rabo|hocico`): no queda ningún otro pictograma de animal en el
+  código: el resto de menciones son texto plano ("40 vacas", "vacas pastando").
+
+### Propuesto para la siguiente hora
+- **Objetivos táctiles de la barra "Tus datos"**: medido con Playwright en viewport móvil
+  (390 px), los botones píldora de los popovers (Ubicación/Granja/Sistema/Precios/Ajuste
+  fino/Compartir) miden 42,5 px de alto — por debajo del mínimo de 44 px recomendado para
+  toque, relevante porque es el control que el ganadero usa en cada visita para meter sus
+  datos. Cambio pequeño y de bajo riesgo: subir el padding vertical de
+  `[data-testid="stPopover"] > div > button` en `theme.py` unos ~2 px.
+- Repasar si el mismo criterio de 44 px aplica a los enlaces de navegación superior
+  (Inicio/Resumen/Estudio▾/Comunidad▾/Informe▾, ~30 px de alto en desktop).
