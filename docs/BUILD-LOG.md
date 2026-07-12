@@ -490,3 +490,33 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-12 · It-18 — accesibilidad: área táctil de la barra "Tus datos"
+
+Rutina de mejora continua. `git fetch origin main` sin divergencia (rama de trabajo ya
+al día); 92 tests verde de partida. Línea elegida: **accesibilidad**, eje permanente
+para el público de ganaderos con poca soltura digital que nunca se había auditado de
+forma explícita (sin rastro de "44px"/"táctil" en el repo).
+
+- **Auditoría con Playwright** (Chromium preinstalado, server real en :8511): medí con
+  `getBoundingClientRect()` los botones píldora de la barra "Tus datos"
+  (`app/ui/scenario.py::render_toolbar`) — la superficie de entrada de datos principal,
+  presente en todas las ventanas menos la portada. Altura real 42,5 px, por debajo del
+  mínimo táctil de 44 px que exige el proyecto para este público. Los enlaces del menú
+  superior (`stTopNavLink`, nativos de `st.navigation`) miden 29,75 px; los dejo para
+  otra pasada porque tocar el chrome del framework pesa más y quiero verificarlo con
+  calma, no de pasada.
+- **Fix** (`app/ui/theme.py`, regla `[data-testid="stPopover"] > div > button`):
+  padding `.24rem .7rem` → `.5rem .85rem` + `min-height: 44px`. Solo CSS, sin tocar
+  lógica; consistente con los demás tokens de `theme.py` (única fuente de estilo).
+- **Verificado real, no solo visual**: reconstruí el server (`lsof -ti tcp:8511 | xargs
+  kill` antes de relanzar — el gotcha ya conocido de módulos cacheados), remedí los
+  botones (ahora 44,0 px exactos por el `min-height`), capturé Resumen/Economía
+  desktop 1280px y Resumen móvil 390px (chips siguen envolviendo bien, sin overlap),
+  y simulé un clic real sobre "Ubicación": el popover se abre y el selector de concejo
+  responde. 92 tests verde tras el cambio.
+- **Propuesta próxima hora**: mismo criterio de 44px para los enlaces del menú superior
+  (`stTopNavLink`/`stTopNavSection`) — hoy 29,75 px; requiere comprobar que no rompe el
+  colapso "»" en móvil ni la cabecera fija (63,75 px de alto, hay margen). También
+  revisar el tamaño de los controles nativos de Streamlit (radio/checkbox) que se usan
+  en Ajuste fino, más difíciles de estilar pero mismo eje.
