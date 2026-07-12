@@ -490,3 +490,53 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-12 · It-17 — pictogramas de vaca en el croquis (violación de la regla de imagen)
+
+Rutina de mejora continua. `git fetch origin main` confirmó la rama de trabajo ya al día
+con `main` (último commit `b6f6083`, el rebrand CERA de It-13/2026-07-06); `pip install
+-r requirements-dev.txt` + `pytest` para partir de un punto de partida real: **92/92
+verde**.
+
+Auditoría de las ventanas visibles al usuario (Playwright, server fresco, captura de
+Inicio y Doble uso) para decidir la línea de esta pasada. La captura de portada mostró
+dos siluetas de vaca dibujadas bajo la pérgola del croquis — algo que DESIGN.md prohíbe
+explícitamente y que el dueño del proyecto ya había rechazado antes ("ya hubo un
+incidente por esto"). Pivota la iteración de la línea prevista (accesibilidad de áreas
+táctiles) a corregir esto primero, por ser una violación activa y visible de una regla
+ya cerrada, no una preferencia de diseño discutible.
+
+- **Encontrado**: `app/ui/croquis.py` tenía una función `_vaca()` (pictograma SVG:
+  cuerpo, cuatro patas, cabeza, oreja, rabo) invocada dos veces en `pergola_svg()` —
+  la única función que dibuja la pérgola, usada tanto en el hero de la portada
+  (`views/inicio.py`) como en la lámina técnica de Doble uso (`views/dobleuso.py`).
+  Visible en ambas ventanas, la portada es lo primero que ve cualquier visitante.
+- **Corregido**: eliminada `_vaca()` y sus dos llamadas. El croquis sigue comunicando
+  "el pasto sigue debajo" solo con lo ya permitido: el texto bajo el diagrama ("El
+  pasto sigue debajo: pasan las vacas y el tractor", ya existía) y el `aria-label` del
+  SVG — texto, no dibujo, que es exactamente lo que pide la regla como alternativa. No
+  se ha añadido ningún reemplazo gráfico: quitar el pictograma era la corrección
+  completa, no hacía falta rellenar el hueco con otra pieza visual.
+- Revisado el resto del código (`grep -rniE "vaca|cow|animal"` en `app/`) para
+  descartar otros pictogramas de animal agazapados en otras vistas: el resto de
+  menciones a "vaca" son texto/datos (número de vacas, kWh/vaca) o el `docstring` de
+  `confort.py` sobre confort animal, ningún otro SVG dibuja un animal.
+- `tests/test_croquis.py` no afirmaba nada sobre el pictograma → **92/92 verde** sin
+  tocar tests.
+- **Verificación visual** (gate obligatorio): server fresco en puerto libre (8620),
+  `curl` confirmó 200 OK, Playwright cargó Inicio y Doble uso tras el cambio — croquis
+  limpio en ambas, sin vacas, sin huecos ni roturas de layout; también verificado en
+  390 px (portada apila bien, sin errores de consola de la app; los únicos errores de
+  consola son el ping de telemetría de Streamlit bloqueado por el proxy del sandbox,
+  no relacionados con el cambio). Servidor parado al terminar (puerto liberado).
+
+### Propuesta para la siguiente hora
+- **Áreas táctiles ≥44px** (línea accesibilidad, la prevista para esta pasada y
+  aplazada por el hallazgo anterior): los disparadores píldora de la barra "Tus datos"
+  (`[data-testid="stPopover"] > div > button`, `.tb-label`) están hoy en
+  `padding:.24rem .7rem` con texto `.85rem` — bastante por debajo de 44px de alto, y es
+  la superficie de interacción principal en todas las ventanas salvo la portada. Mismo
+  chequeo pendiente en `st.pills` del Cuadro de mando y en `st.button`/
+  `st.download_button` nativos. Añadir además un `:focus-visible` visible (hoy no hay
+  ninguno definido a medida) para navegación por teclado. Cambio de solo CSS en
+  `theme.py`, bajo riesgo, requiere verificación visual con Playwright antes de cerrarlo.
