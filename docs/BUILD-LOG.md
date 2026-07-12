@@ -490,3 +490,40 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-12 · It-17 — fix: pictograma de vaca vivo en main (regla de imagen)
+
+Sync con main + lectura de DESIGN.md/PRODUCT.md + pytest (92 verde) al arrancar la
+sesión. Al revisar la captura `docs/screenshots/desktop.png` para orientar la pasada,
+apareció una silueta de vaca dibujada en el croquis de la pérgola — viva en `main`,
+visible en Inicio y en Doble uso. Viola directamente la regla de imagen del proyecto
+("nunca ilustraciones de animales, el dueño ya rechazó esto una vez"): máxima prioridad
+de la pasada, por encima de cualquier otra línea de mejora.
+
+- **`app/ui/croquis.py`**: eliminada la función `_vaca()` (pictograma hecho de
+  `<ellipse>`/`<rect>`, cabeza/orejas/patas/rabo) y sus dos llamadas (Inicio y Doble
+  uso comparten `pergola_svg()`). El mensaje "el pasto sigue debajo" ya vivía en texto
+  (`<text>` de la propia imagen) — no hacía falta el dibujo para transmitirlo. Se
+  añadieron matas de hierba extra donde estaban las vacas para no dejar un hueco visual;
+  sigue siendo 100 % geometría técnica (líneas, polígonos, texto), cero pictogramas.
+- **Test de regresión** (`tests/test_croquis.py`): `test_croquis_sin_pictograma_de_ganado`
+  comprueba que `_vaca` no existe y que el SVG no contiene ningún `<ellipse>` (la forma
+  base del pictograma retirado). Sin esto, un futuro pase de "mejorar el croquis" podría
+  reintroducir el mismo problema sin darse cuenta.
+- **DESIGN.md**: la regla "sin ilustraciones de animales" pasa de instrucción verbal a
+  documentada en `## Prohibido`, con el incidente citado, para que las próximas pasadas
+  la lean antes de tocar diseño.
+- **Screenshots desactualizadas**: `docs/screenshots/desktop.png` y `movil.png` (las que
+  enlaza el README) todavía mostraban la vaca — regeneradas con Playwright headless
+  contra un server fresco, mismo encuadre/viewport que las originales (1200×800 y
+  390×844) para no romper el README.
+- **Verificado**: 93 tests verde (92 + 1 nuevo). Server Streamlit fresco en :8511,
+  capturas reales de Inicio y Doble uso confirmando visualmente que ya no hay ningún
+  dibujo de animal y que el plano técnico se sigue leyendo bien (matas de hierba,
+  haces de luz, cota de 4 m, etiquetas).
+- **Propuesta próxima hora**: auditar el resto de vistas (Recurso, Economía, Comunidad)
+  por si hay algún otro rastro visual heredado de sesiones anteriores que contradiga
+  reglas de marca ya fijadas — esta captura desactualizada llevaba ahí varias
+  iteraciones sin que nadie la mirara con lupa. Si no aparece nada, siguiente línea:
+  accesibilidad (contraste y áreas táctiles) en la barra "Tus datos", que tiene chips
+  pequeños en móvil.

@@ -2,6 +2,9 @@
 
 Dibujado a código para que las cifras (altura, luz al pasto) salgan del escenario del
 usuario, no de una imagen estática. Escala: 35 px por metro sobre suelo en y=252.
+
+Sin pictogramas de ganado (regla de imagen del proyecto): el uso ganadero del suelo se
+comunica en texto ("El pasto sigue debajo..."), no dibujado.
 """
 from __future__ import annotations
 
@@ -11,35 +14,6 @@ SOL = "#d98a26"
 PASTO = "#3d8f5f"
 PANEL = "#274653"
 CIELO_LUZ = "#f7e9c9"
-
-
-def _vaca(x: float, y: float, grazing: bool = False) -> str:
-    """Silueta pictograma de vaca (vista lateral, mirando a la izquierda).
-
-    y = línea de suelo; alzada a la cruz ~1,4 m => ~49 px.
-    """
-    if grazing:  # cuello bajando hacia el pasto
-        cuello = (f'<path d="M {x - 15} {y - 38} L {x - 28} {y - 15}" stroke="{PIZARRA}" '
-                  f'stroke-width="9" stroke-linecap="round" fill="none"/>')
-        cabeza = f'<ellipse cx="{x - 31}" cy="{y - 11}" rx="7.5" ry="5.5"/>'
-        oreja = f'<ellipse cx="{x - 27}" cy="{y - 18}" rx="3.5" ry="2.5"/>'
-    else:  # erguida, cabeza a la altura del lomo
-        cuello = (f'<path d="M {x - 14} {y - 40} L {x - 29} {y - 48}" stroke="{PIZARRA}" '
-                  f'stroke-width="9" stroke-linecap="round" fill="none"/>')
-        cabeza = f'<ellipse cx="{x - 33}" cy="{y - 49}" rx="7.5" ry="5.5"/>'
-        oreja = f'<ellipse cx="{x - 29}" cy="{y - 56}" rx="3.5" ry="2.5"/>'
-    return (
-        f'<g fill="{PIZARRA}" opacity=".85">'
-        f'{cuello}{cabeza}{oreja}'
-        f'<ellipse cx="{x}" cy="{y - 36}" rx="23" ry="13"/>'                # cuerpo
-        f'<rect x="{x - 19}" y="{y - 28}" width="5" height="28" rx="2"/>'   # patas
-        f'<rect x="{x - 10}" y="{y - 26}" width="5" height="26" rx="2"/>'
-        f'<rect x="{x + 7}" y="{y - 26}" width="5" height="26" rx="2"/>'
-        f'<rect x="{x + 15}" y="{y - 28}" width="5" height="28" rx="2"/>'
-        f'<path d="M {x + 21} {y - 42} q 9 5 7 18" stroke="{PIZARRA}" stroke-width="3" '
-        f'fill="none" stroke-linecap="round"/>'                             # rabo
-        f"</g>"
-    )
 
 
 def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
@@ -87,6 +61,12 @@ def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
     <line x1="420" y1="{y_suelo}" x2="420" y2="{y_suelo - 6}"/>
     <line x1="583" y1="{y_suelo}" x2="583" y2="{y_suelo - 7}"/>
     <line x1="648" y1="{y_suelo}" x2="648" y2="{y_suelo - 6}"/>
+    <line x1="228" y1="{y_suelo}" x2="228" y2="{y_suelo - 6}"/>
+    <line x1="250" y1="{y_suelo}" x2="250" y2="{y_suelo - 8}"/>
+    <line x1="272" y1="{y_suelo}" x2="272" y2="{y_suelo - 6}"/>
+    <line x1="440" y1="{y_suelo}" x2="440" y2="{y_suelo - 6}"/>
+    <line x1="462" y1="{y_suelo}" x2="462" y2="{y_suelo - 8}"/>
+    <line x1="484" y1="{y_suelo}" x2="484" y2="{y_suelo - 6}"/>
   </g>
   {sombras}
   <!-- estructura: postes + viga -->
@@ -95,9 +75,6 @@ def pergola_svg(luz_pasto_pct: float, altura_m: float = 4.0) -> str:
   <line x1="550" y1="{y_suelo}" x2="550" y2="{y_viga}" stroke="{GRIS}" stroke-width="7"/>
   <line x1="140" y1="{y_viga}" x2="600" y2="{y_viga}" stroke="{GRIS}" stroke-width="5"/>
   {modulos}
-  <!-- vacas -->
-  {_vaca(250, y_suelo)}
-  {_vaca(462, y_suelo, grazing=True)}
   <!-- cota de altura -->
   <g stroke="{PIZARRA}" stroke-width="1.5">
     <line x1="640" y1="{y_suelo}" x2="640" y2="{y_viga}"/>

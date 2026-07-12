@@ -102,3 +102,8 @@ rerenderiza). Las transiciones de Plotly por defecto.
 - Emojis e imágenes. Em dashes en copy de UI.
 - Colores hardcodeados en vistas (siempre tokens de theme.py).
 - Texto interno del proyecto (beca, fuentes pendientes, jerga de handoff) visible al usuario.
+- **Ilustraciones de animales/ganado**, ni geométricas ni de línea (incidente real: silueta
+  de vaca en `croquis.py`, retirada en It-17). Por defecto no hay imágenes en absoluto (todo
+  a código: gradientes, SVG técnico); si hace falta representar ganado, texto o una foto
+  real de LUGAR con licencia documentada en `docs/LICENSES.md` (nunca de producto/animales,
+  nunca stock genérico), vía `theme.foto_b64()` sin red en tiempo de ejecución.
