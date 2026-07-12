@@ -490,3 +490,30 @@ CTA sólido, animación sutil — síntesis en DESIGN.md "Principios de web real
 - **92 tests verde** (7 nuevos de cartera + 1 de fundamento). Verificado Playwright en
   server fresco: 9 ventanas sin excepciones, dropdown superior, e2e cartera (ejemplo →
   tabla → cuadro con 66 kWp/7.029 €/20,1 t), móvil 390px (chips envuelven, nav en »).
+
+## 2026-07-12 · It-17 — accesibilidad: área táctil de la barra "Tus datos"
+
+Sesión de mejora continua (loop automático). Sincronizado con `origin/main` (sin
+divergencia, la rama de trabajo ya estaba al día). Auditoría rápida de DESIGN.md,
+PRODUCT.md y BUILD-LOG antes de tocar nada; 92 tests verdes de partida.
+
+- **Foco elegido: accesibilidad.** Los 6 botones píldora de la barra "Tus datos"
+  (Ubicación, Granja, Sistema solar, Precios y ayudas, Ajuste fino, Compartir) son el
+  punto de entrada de datos más usado de toda la app, presente en todas las ventanas
+  salvo Inicio, y el más tocado por el usuario menos ducho en digital (ganadero/a
+  mayor). Medían solo ≈26 px de alto (`padding:.24rem .7rem` + texto .85rem) — muy por
+  debajo del mínimo de 44 px que exige el eje permanente de accesibilidad del proyecto.
+- **Fix**: `[data-testid="stPopover"] > div > button` en `app/ui/theme.py` pasa a
+  `min-height:44px; display:inline-flex; align-items:center` y algo más de padding
+  horizontal (.7rem → .9rem). Selector exclusivo de la barra de escenario (no toca
+  ningún otro botón de la app). Sin cambios de core.
+- **Verificado**: 92 tests siguen verdes. Server fresco en puerto libre (8521),
+  capturado con Playwright: `bounding_box()` de los 6 botones confirma 44 px exactos de
+  alto en desktop (1440 px); en móvil (390 px) los chips siguen envolviendo en dos
+  columnas sin solape y el popover "Ubicación" abre y funciona igual que antes.
+  Comparado visualmente con la captura anterior: mismo lenguaje visual, sin regresión.
+- **Propuesta para la próxima hora**: revisar el resto de controles nativos de
+  Streamlit (`st.button`, `st.download_button`, `st.file_uploader`) contra el mismo
+  criterio de 44 px — hoy heredan el tamaño por defecto de Streamlit, no verificado;
+  si están por debajo, un ajuste CSS global de `.stButton button`/`.stDownloadButton
+  button` sería el siguiente paso natural de la misma línea de accesibilidad.
